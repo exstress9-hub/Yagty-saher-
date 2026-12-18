@@ -1,0 +1,275 @@
+[
+  {
+    "id": "ys-01",
+    "sku": "YS-KR-801",
+    "model3d": "1",
+    "featured": true,
+    "studio": true,
+    "category": "crystal",
+    "image": "assets/images/studio-avize1-dual.jpg",
+    "contain": false,
+    "power": "110W · 3000K–6000K LED",
+    "dimensions": "Ø 80 × 75 sm",
+    "price": "16 800 TMT",
+    "area": "30–45 m²",
+    "name": {
+      "tm": "Altyn Täç Royal Kristal",
+      "ru": "Корона Роял Хрусталь",
+      "en": "Royal Diamond Crown Crystal"
+    },
+    "material": {
+      "tm": "Şampan altyny burünç · K9 Kristal",
+      "ru": "Латунь шампань · Хрусталь K9",
+      "en": "Champagne Gold Brass · K9 Crystal"
+    },
+    "desc": {
+      "tm": "Romb şekilli kristal täç we köp gatly dik prizmalar bilen bezelen bu lýustra myhman otagynda patyşa derejesindäki şöhle döredýär.",
+      "ru": "Многоярусная люстра с ромбовидной короной и прямоугольными кристаллами K9 создаёт торжественное сияние в гостиной.",
+      "en": "Multi-tiered K9 crystal chandelier crowned with diamond-cut facets and champagne gold metalwork for majestic dining and living rooms."
+    }
+  },
+  {
+    "id": "ys-02",
+    "sku": "YS-KR-802",
+    "model3d": "2",
+    "featured": true,
+    "studio": true,
+    "category": "crystal",
+    "image": "assets/images/studio-avize2-dual.jpg",
+    "contain": false,
+    "power": "125W · 3000K–6000K LED",
+    "dimensions": "Ø 85 × 80 sm",
+    "price": "19 400 TMT",
+    "area": "35–50 m²",
+    "name": {
+      "tm": "Aýna Ýelek Imperial",
+      "ru": "Империал Хрустальное Перо",
+      "en": "Frosted Feather Imperial"
+    },
+    "material": {
+      "tm": "Mat aýna ýelek · K9 Kristal · Altyn karkas",
+      "ru": "Матовое стекло-перо · Хрусталь K9 · Золото",
+      "en": "Frosted Glass Feathers · K9 Crystal · Gold Frame"
+    },
+    "desc": {
+      "tm": "El bilen işlenen mat aýna ýelekler we ýalpyldawuk kristal gatlaklaryň utgaşmasy neoklassyky interýerler üçin ajaýyp merkez bolýar.",
+      "ru": "Уникальное сочетание рельефных матовых перьев и каскада прозрачных кристаллов идеально дополняет неоклассический интерьер.",
+      "en": "Sculpted frosted glass feathers surround a radiant cascade of K9 crystal prisms, delivering soft luxury light for neoclassical spaces."
+    }
+  },
+  {
+    "id": "ys-08",
+    "sku": "YS-DX-904",
+    "model3d": "3",
+    "featured": true,
+    "studio": true,
+    "category": "duplex",
+    "image": "assets/images/studio-avize3-dual.jpg",
+    "contain": true,
+    "power": "280W · 3000K–6000K LED",
+    "dimensions": "Ø 95 × 260 sm",
+    "price": "54 500 TMT",
+    "area": "50–100 m²",
+    "name": {
+      "tm": "Ýyldyzly Şa Kaskady",
+      "ru": "Звёздный Королевский Каскад",
+      "en": "Starlit Royal Spire Cascade"
+    },
+    "material": {
+      "tm": "Ýokary dury K9 Kristal · Altyn ýyldyz bezegleri",
+      "ru": "Хрусталь K9 высшей чистоты · Золотые звёзды",
+      "en": "High-Clarity K9 Crystal · Gilded Star Motifs"
+    },
+    "desc": {
+      "tm": "2.6 metr boýly dik kaskad gurluşy we altyn ýyldyz detallary bilen iki gatly jaýlaryň merdiwan boşlugyny täsin sungat eserine öwürýär.",
+      "ru": "Вертикальный каскад высотой 2,6 метра с золотыми звёздными акцентами превращает второй свет и лестничный холл в дворец.",
+      "en": "Towering 2.6-meter vertical crystal cascade accented with gilded star motifs, engineered specifically for double-height foyers and stairwells."
+    }
+  },
+  {
+    "id": "ys-09",
+    "sku": "YS-AP-201",
+    "studio": true,
+    "category": "sconce",
+    "image": "assets/images/sconce-royal-crystal.jpg",
+    "contain": false,
+    "power": "18W · 3000K Ýyly LED",
+    "dimensions": "18 × 52 sm",
+    "price": "3 400 TMT",
+    "area": "8–14 m²",
+    "name": {
+      "tm": "Altyn Prizma Diwar Apligi",
+      "ru": "Бра Золотая Призма K9",
+      "en": "Gilded Prism Crystal Sconce"
+    },
+    "material": {
+      "tm": "Fırçalanan şampan altyny · K9 Kristal taýajyklar",
+      "ru": "Матовая латунь шампань · Хрустальные стержни K9",
+      "en": "Brushed Champagne Gold · K9 Crystal Rods"
+    },
+    "desc": {
+      "tm": "Ýokary we aşak tarapa ýumşak binagärlik şöhlesini ýaýýan dik kristal diwar apligi — koridorlar, ýatylýan otaglar we aýna gapdallary üçin.",
+      "ru": "Вертикальное хрустальное бра с двусторонней архитектурной подсветкой вверх и вниз для спален, холлов и зеркальных зон.",
+      "en": "Vertical faceted K9 crystal wall sconce casting warm dual-beam architectural light up and down luxury hallways and bedrooms."
+    }
+  },
+  {
+    "id": "ys-10",
+    "sku": "YS-AP-205",
+    "studio": true,
+    "category": "sconce",
+    "image": "assets/images/sconce-modern-halo.jpg",
+    "contain": false,
+    "power": "16W · 3500K Tebigy LED",
+    "dimensions": "26 × 26 sm",
+    "price": "2 950 TMT",
+    "area": "6–12 m²",
+    "name": {
+      "tm": "Solis Halo Diwar Apligi",
+      "ru": "Настенное Бра Solis Halo",
+      "en": "Solis Halo Modern Wall Sconce"
+    },
+    "material": {
+      "tm": "Altyn halka · Buzly kristal diffuzor",
+      "ru": "Золотое кольцо · Матовый хрустальный диффузор",
+      "en": "Brushed Gold Halo · Frosted Crystal Diffuser"
+    },
+    "desc": {
+      "tm": "Minimalistik altyn halka we dokumaly kristal aýnasy bilen döwrebap diwar panellerine we mermer bezeglerine nepis öwüşgin goşýar.",
+      "ru": "Минималистичное золотое кольцо с фактурным хрусталём мягко подчёркивает мраморные и декоративные стеновые панели.",
+      "en": "Minimalist brushed gold ring paired with a softly illuminated frosted crystal diffuser for refined marble and timber accent walls."
+    }
+  },
+  {
+    "id": "ys-03",
+    "sku": "YS-MD-401",
+    "category": "modern",
+    "image": "assets/images/lyustra-modern-ring.jpg",
+    "contain": false,
+    "power": "72W · 3000K–6000K Dimmer LED",
+    "dimensions": "Ø 70 × 120 sm",
+    "price": "11 900 TMT",
+    "area": "22–32 m²",
+    "name": {
+      "tm": "Aura Halo LED Halka",
+      "ru": "Световое Кольцо Aura Halo",
+      "en": "Aura Halo Sculpted LED Ring"
+    },
+    "material": {
+      "tm": "Dokumaly kristal aýna · Şampan altyny",
+      "ru": "Фактурное хрустальное стекло · Шампань золото",
+      "en": "Textured Crystal Glass · Champagne Gold"
+    },
+    "desc": {
+      "tm": "Buzly kristal teksturaly şöhle halkasy we şampan altyny guşagy bilen minimalistik naharhanada we döwrebap myhman otagynda ajaýyp görünýär.",
+      "ru": "Парящее кольцо из фактурного хрустального стекла с золотой окантовкой и плавной регулировкой яркости LED.",
+      "en": "Floating halo ring crafted from ice-textured crystal glass segments and champagne gold bands with stepless dimmable LED output."
+    }
+  },
+  {
+    "id": "ys-04",
+    "sku": "YS-KR-805",
+    "category": "crystal",
+    "image": "assets/images/lyustra-gold-drum.jpg",
+    "contain": false,
+    "power": "96W · 3000K Ýyly Altyn LED",
+    "dimensions": "Ø 75 × 65 sm",
+    "price": "15 200 TMT",
+    "area": "25–40 m²",
+    "name": {
+      "tm": "Şampan Altyn Baraban",
+      "ru": "Золотой Барабан Шампань",
+      "en": "Champagne Gold Tiered Drum"
+    },
+    "material": {
+      "tm": "Ýyly altyn burünç · Galyň K9 kristal",
+      "ru": "Тёплая латунь · Массивный хрусталь K9",
+      "en": "Warm Gold Brass · Heavy-Cut K9 Crystal"
+    },
+    "desc": {
+      "tm": "Üç gatly galyň kristal bloklaryň içinden geçýän ýyly 3000K şöhle otaga ýumşak altyn öwüşgin we rahatlyk berýär.",
+      "ru": "Три концентрических яруса массивных хрустальных призм мягко рассеивают тёплый золотистый свет 3000K.",
+      "en": "Three concentric tiers of thick-cut crystal blocks softly diffuse 3000K warm architectural illumination across the room."
+    }
+  },
+  {
+    "id": "ys-05",
+    "sku": "YS-MD-408",
+    "category": "modern",
+    "image": "assets/images/lyustra-ice-aura.jpg",
+    "contain": false,
+    "power": "84W · 3000K–6000K Dual LED",
+    "dimensions": "Ø 65 × 60 sm",
+    "price": "13 600 TMT",
+    "area": "20–30 m²",
+    "name": {
+      "tm": "Nordic Ice Kristal LED",
+      "ru": "Nordic Ice Кристалл LED",
+      "en": "Nordic Ice Architectural LED"
+    },
+    "material": {
+      "tm": "Buzly kristal blok · Hrom we altyn",
+      "ru": "Ледяной хрусталь · Хром и золото",
+      "en": "Ice-Cut Crystal Blocks · Brushed Alloy"
+    },
+    "desc": {
+      "tm": "Sowuk 6000K we ýyly 3000K arasynda pult bilen üýtgeýän döwrebap kristal LED model — ýatylýan otaglar we iş kabinetleri üçin ideal.",
+      "ru": "Современный хрустальный LED-светильник с переключением спектра 3000K–6000K — идеальный акцент для спальни и кабинета.",
+      "en": "Crisp architectural crystal LED fixture with seamless 3000K–6000K switching, tailored for modern suites and executive offices."
+    }
+  },
+  {
+    "id": "ys-06",
+    "sku": "YS-KR-812",
+    "category": "crystal",
+    "image": "assets/images/lyustra-imperial-oval.jpg",
+    "contain": false,
+    "power": "150W · 3000K–6000K LED",
+    "dimensions": "Ø 100 × 90 sm",
+    "price": "24 500 TMT",
+    "area": "45–65 m²",
+    "name": {
+      "tm": "Grand Versailles Prizma",
+      "ru": "Гранд Версаль Призма",
+      "en": "Grand Versailles Prism"
+    },
+    "material": {
+      "tm": "Polirlenen altyn polat · K9 Owal Kristal",
+      "ru": "Полированная золотая сталь · Овальный хрусталь K9",
+      "en": "Polished Gold Steel · Oval K9 Crystal"
+    },
+    "desc": {
+      "tm": "Giň zallar we kaşaň kabulhanalar üçin niýetlenen 100 sm diametrli köp gatly owal prizmaly flagman kristal lýustra.",
+      "ru": "Величественная люстра диаметром 100 см с овальными хрустальными медальонами и многоуровневым каскадом для просторных залов.",
+      "en": "A commanding 100 cm diameter centerpiece adorned with oval crystal medallions and five luminous tiers for grand living halls."
+    }
+  },
+  {
+    "id": "ys-07",
+    "sku": "YS-DX-901",
+    "featured": true,
+    "studio": true,
+    "category": "duplex",
+    "image": "assets/images/studio-duplex-lotus.jpg",
+    "contain": false,
+    "power": "240W · 3000K–4500K LED",
+    "dimensions": "Ø 120 × 210 sm",
+    "price": "48 000 TMT",
+    "area": "60–110 m²",
+    "name": {
+      "tm": "Imperial Lotus Dubleks",
+      "ru": "Империал Лотос Дуплекс",
+      "en": "Imperial Lotus Grand Duplex"
+    },
+    "material": {
+      "tm": "El işlenen Murano lotus aýnasy · 24K altyn öwüşgin · K9 Kristal",
+      "ru": "Стекло-лотос ручной работы · Позолота 24K · Хрусталь K9",
+      "en": "Artisan Lotus Glass · 24K Gold Finish · K9 Crystal"
+    },
+    "desc": {
+      "tm": "Belent potolokly willalar, dubleks merdiwan boşluklary we myhmanhana foýeleri üçin ýörite döredilen monumental lotus dizaýn.",
+      "ru": "Монументальная двухуровневая люстра с янтарными лепестками лотоса для вилл, атриумов и лестничных пролётов с высокими потолками.",
+      "en": "Monumental high-ceiling masterpiece featuring sculpted lotus petals, amber-gold accents, and cascading K9 crystal tiers for grand villas."
+    }
+  }
+]

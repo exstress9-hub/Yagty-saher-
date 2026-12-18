@@ -1,0 +1,82 @@
+"""
+Ýagty Şäher — E-posta gönderimi (mailer.py)
+Gmail için: SMTP_USER = gmail adresi, SMTP_PASS = Google "Uygulama şifresi" (16 karakter).
+"""
+
+from __future__ import annotations
+
+import logging
+import smtplib
+import ssl
+from email.message import EmailMessage
+
+from . import config
+
+log = logging.getLogger("ys.mailer")
+
+
+class MailError(RuntimeError):
+    pass
+
+
+def send_mail(to: str, subject: str, text: str, html: str | None = None) -> None:
+    if not (config.SMTP_USER and config.SMTP_PASS):
+        raise MailError("SMTP is not configured")
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = config.SMTP_FROM or config.SMTP_USER
+    msg["To"] = to
+    msg.set_content(text)
+    if html:
+        msg.add_alternative(html, subtype="html")
+    ctx = ssl.create_default_context()
+    try:
+        if config.SMTP_PORT == 465:
+            with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, context=ctx, timeout=20) as s:
+                s.login(config.SMTP_USER, config.SMTP_PASS)
+                s.send_message(msg)
+        else:
+            with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=20) as s:
+                s.starttls(context=ctx)
+                s.login(config.SMTP_USER, config.SMTP_PASS)
+                s.send_message(msg)
+    except (smtplib.SMTPException, OSError) as exc:
+        log.error("E-posta gönderilemedi: %s", exc)
+        raise MailError(str(exc)) from exc
+
+
+def send_login_code(code: str, who: str, role: str, ip: str, device: str, minutes: int) -> None:
+    """Giriş kodunu ADMIN_CODE_EMAIL adresine gönderir. SMTP yoksa (geliştirme) konsola yazar."""
+    role_label = "Müdür" if role == "director" else "Admin"
+    subject = f"Ýagty Şäher giriş kodu: {code}"
+    text = (
+        f"Dolandyryş paneline giriş synanyşygy / Попытка входа / Login attempt\n\n"
+        f"Ulanyjy: {who} ({role_label})\n"
+        f"IP: {ip}\nEnjam: {device}\n\n"
+        f"Kod: {code}\n"
+        f"Kod {minutes} minut güýjündedir.\n\n"
+        f"Eger bu siz däl bolsaňyz ýa-da rugsat bermeýän bolsaňyz, kody hiç kime bermäň."
+    )
+    html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;background:#14120f;color:#f4eee4;border-radius:14px">
+      <h2 style="color:#d9be89;margin:0 0 12px">Ýagty Şäher</h2>
+      <p style="margin:0 0 6px">Ulanyjy: <b>{who}</b> ({role_label})</p>
+      <p style="margin:0 0 6px;color:#a89f90">IP: {ip} · {device}</p>
+      <div style="font-size:34px;letter-spacing:10px;font-weight:bold;color:#efe0c2;background:#0c0b0a;
+                  padding:16px;text-align:center;border-radius:10px;margin:18px 0">{code}</div>
+      <p style="color:#a89f90;font-size:13px">Kod {minutes} minut güýjündedir. Eger bu synanyşyga rugsat
+      bermeýän bolsaňyz, kody hiç kime bermäň.</p>
+    </div>"""
+    if config.DEV_PRINT_CODES and not (config.SMTP_USER and config.SMTP_PASS):
+        print(f"\n[DEV] SMTP ayarlı değil — giriş kodu ({who}): {code}\n", flush=True)
+        return
+    send_mail(config.ADMIN_CODE_EMAIL, subject, text, html)
+
+
+def mask_email(email: str) -> str:
+    try:
+        name, domain = email.split("@", 1)
+    except ValueError:
+        return "***"
+    visible = name[:2] if len(name) > 3 else name[:1]
+    return f"{visible}{'*' * max(3, len(name) - len(visible))}@{domain}"

@@ -1,0 +1,4178 @@
+/* ==========================================================================
+   ÝAGTY ŞÄHER — Ana Uygulama Mantığı (OPTIMIZED GLB + Live Server + file://)
+   - Three.js 3D Showroom (OrbitControls + GLTFLoader + YagtyPostFX AgX/Karis Bloom)
+   - Optimize edilmiş Blender modelleri: OPTIMIZED/avize1..3.glb (.glb.js)
+   - Lazy-init (IntersectionObserver + etkileşim anında başlatma) & idle prefetch
+   - Gerçek Çift Kanallı LED Işık Kontrolü: Soğuk (6000K) / Sıcak (3000K) / Dual
+   - Uyarlanabilir GPU Kalite Katmanı, Zero-GC döngü, tam GPU dispose()
+   - Filtrelenebilir Katalog, Erişilebilir Modal (Focus Trap), Kompakt Video
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const DATA = window.YAGTY_DATA;
+  if (!DATA || !DATA.TRANSLATIONS || !DATA.CATEGORY_LABELS || !DATA.PRODUCTS) {
+    return;
+  }
+  const { TRANSLATIONS, CATEGORY_LABELS, PRODUCTS } = DATA;
+  const STORAGE_LANG_KEY = 'yagty_saher_lang';
+  const STORAGE_FAV_KEY = 'yagty_saher_favorites';
+  let WHATSAPP_NUMBER = '99363752949';
+  let siteSettings = null;
+  const MAX_CUSTOM_GLB_BYTES = 50 * 1024 * 1024;
+
+  const MODEL_SHORTCUT_PATHS = {
+    '1': 'OPTIMIZED/avize1.glb',
+    '2': 'OPTIMIZED/avize2.glb',
+    '3': 'OPTIMIZED/avize3.glb',
+  };
+
+  function normalizeProduct(p) {
+    const nameObj =
+      typeof p.name === 'string'
+        ? { tm: p.name, ru: p.name, en: p.name }
+        : {
+            tm: (p.name && p.name.tm) || '',
+            ru: (p.name && (p.name.ru || p.name.tm)) || '',
+            en: (p.name && (p.name.en || p.name.tm)) || '',
+          };
+    const matObj =
+      typeof p.material === 'string'
+        ? { tm: p.material, ru: p.material, en: p.material }
+        : {
+            tm: (p.material && p.material.tm) || '',
+            ru: (p.material && (p.material.ru || p.material.tm)) || '',
+            en: (p.material && (p.material.en || p.material.tm)) || '',
+          };
+    const descObj =
+      typeof p.desc === 'string'
+        ? { tm: p.desc, ru: p.desc, en: p.desc }
+        : {
+            tm: (p.desc && p.desc.tm) || '',
+            ru: (p.desc && (p.desc.ru || p.desc.tm)) || '',
+            en: (p.desc && (p.desc.en || p.desc.tm)) || '',
+          };
+    return {
+      ...p,
+      in_stock: p.in_stock !== false,
+      glbPath: p.glbPath || p.glb_path || (p.model3d && MODEL_SHORTCUT_PATHS[p.model3d]) || null,
+      name: nameObj,
+      material: matObj,
+      desc: descObj,
+    };
+  }
+
+  let catalogProducts = PRODUCTS.map(normalizeProduct);
+
+  function loadStoredFavorites() {
+    try {
+      const raw = safeGetStorage(STORAGE_FAV_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveStoredFavorites(ids) {
+    safeSetStorage(STORAGE_FAV_KEY, JSON.stringify(ids));
+  }
+
+  function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    if (!container || !message) return;
+    const toast = document.createElement('div');
+    toast.className = `toast${type ? ` toast--${type}` : ''}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `<span class="toast__dot" aria-hidden="true"></span><span>${escapeHtml(message)}</span>`;
+    container.appendChild(toast);
+    window.setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-6px)';
+      toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+      window.setTimeout(() => toast.remove(), 260);
+    }, 3600);
+  }
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }
+
+  const reducedMotionQuery =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+
+  function prefersReducedMotion() {
+    return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  const state = {
+    lang: safeGetStorage(STORAGE_LANG_KEY) || 'tm',
+    category: 'all',
+    activeProductId: null,
+    activeModelId: '1',
+    heroPiece: '1',
+    heroTemp: 'dual',
+    lightTemp: 'dual', // 'cool' | 'warm' | 'dual'
+    autoRotate: !prefersReducedMotion(),
+    viewerSourceMode: 'demo', // 'demo' | 'local' | 'custom'
+    customFileName: '',
+    favorites: [],
+    calcFilterActive: false,
+    calcInteracted: false,
+    calc: {
+      width: 5.0,
+      length: 6.0,
+      ceiling: 3.2,
+      area: 30,
+      idealDiam: 92,
+      minDiam: 80,
+      maxDiam: 104,
+      minDrop: 70,
+      maxDrop: 105,
+      isDuplex: false,
+    },
+  };
+  state.favorites = loadStoredFavorites();
+
+  if (!TRANSLATIONS[state.lang]) {
+    state.lang = 'tm';
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const iconSvgCache = {};
+  function getLucideIconHtml(pascalName, fallbackLabel) {
+    if (iconSvgCache[pascalName]) return iconSvgCache[pascalName];
+    if (window.lucide && window.lucide.createElement && window.lucide.icons && window.lucide.icons[pascalName]) {
+      try {
+        const el = window.lucide.createElement(window.lucide.icons[pascalName]);
+        el.setAttribute('aria-hidden', 'true');
+        iconSvgCache[pascalName] = el.outerHTML;
+        return iconSvgCache[pascalName];
+      } catch {
+        // Fallback below
+      }
+    }
+    return fallbackLabel ? `<span aria-hidden="true">${escapeHtml(fallbackLabel)}</span>` : '';
+  }
+
+  /* ========================================================================
+     1. I18N (TM / RU / EN) SYSTEM
+     ======================================================================== */
+  function getNested(obj, path) {
+    return path.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), obj);
+  }
+
+  function t(key) {
+    return getNested(TRANSLATIONS[state.lang], key) ?? key;
+  }
+
+  function applyLanguage(lang) {
+    if (!TRANSLATIONS[lang]) return;
+    state.lang = lang;
+    safeSetStorage(STORAGE_LANG_KEY, lang);
+    document.documentElement.lang = lang === 'tm' ? 'tk' : lang;
+    document.title = t('meta.title');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      const translated = t(key);
+      if (translated) {
+        el.textContent = translated;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      const translated = t(key);
+      if (translated) {
+        el.setAttribute('aria-label', translated);
+      }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      const isMatch = btn.dataset.lang === lang;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    updateViewerMeta();
+    syncHeroStageUI();
+    updateFullscreenButtonLabel();
+    updateCalculatorOutputs();
+    renderCatalog();
+    syncFavoritesUI();
+    if (state.activeProductId) {
+      populateModal(state.activeProductId);
+    }
+    if (siteSettings) {
+      applySiteSettings(siteSettings);
+    }
+    window.dispatchEvent(new CustomEvent('yagty:langchange', { detail: { lang } }));
+  }
+
+  /* ========================================================================
+     2. NAVIGATION & SCROLL REVEAL
+     ======================================================================== */
+  function initNavigation() {
+    const navbar = document.getElementById('navbar');
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileNav = document.getElementById('mobileNav');
+
+    if (navbar) {
+      window.addEventListener(
+        'scroll',
+        () => {
+          navbar.classList.toggle('is-scrolled', window.scrollY > 24);
+        },
+        { passive: true }
+      );
+    }
+
+    function closeMobileNav() {
+      if (!mobileNav || !menuToggle) return;
+      mobileNav.classList.remove('is-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    if (menuToggle && mobileNav) {
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobileNav.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      mobileNav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', closeMobileNav);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileNav.classList.contains('is-open')) {
+          closeMobileNav();
+          menuToggle.focus();
+        }
+      });
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+  }
+
+  function initScrollReveal() {
+    const items = Array.from(document.querySelectorAll('.reveal'));
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    document.documentElement.classList.add('js-reveal');
+    const pending = new Set(items);
+
+    function revealEl(el) {
+      el.classList.add('is-visible');
+      pending.delete(el);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            revealEl(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: '180px 0px 180px 0px' }
+    );
+
+    function checkVisibleNow() {
+      const vh = window.innerHeight || 900;
+      pending.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 1.15 && rect.bottom > -120) {
+          revealEl(el);
+          observer.unobserve(el);
+        }
+      });
+      if (pending.size === 0) {
+        window.removeEventListener('scroll', checkVisibleNow);
+        window.removeEventListener('hashchange', checkVisibleNow);
+      }
+    }
+
+    items.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.15) {
+        revealEl(el);
+      } else {
+        observer.observe(el);
+      }
+    });
+
+    if (pending.size > 0) {
+      window.addEventListener('scroll', checkVisibleNow, { passive: true });
+      window.addEventListener('hashchange', checkVisibleNow);
+    }
+  }
+
+  /* ========================================================================
+     3. PRODUCT CATALOG, ROOM CALCULATOR, FAVORITES & MODAL
+     ======================================================================== */
+  function openModelInShowroom(modelOrPath, customLabel) {
+    closeModal();
+    const target = String(modelOrPath || '1');
+    const isBuiltIn = target === '1' || target === '2' || target === '3';
+
+    if (!showroomInitialized) {
+      ensureShowroomInitialized(isBuiltIn ? target : '1');
+    }
+
+    if (isBuiltIn) {
+      selectShowroomModel(target);
+    } else {
+      loadCustomGlbUrl(target, customLabel || target.split('/').pop());
+    }
+
+    const section = document.getElementById('showroom-3d');
+    if (section) {
+      section.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  }
+
+  function localizePower(powerStr) {
+    if (state.lang === 'ru') {
+      return powerStr
+        .replace('Ýyly Altyn LED', 'Тёплый Золотой LED')
+        .replace('Ýyly LED', 'Тёплый LED')
+        .replace('Tebigy LED', 'Нейтральный LED')
+        .replace('Dimmer LED', 'Диммер LED')
+        .replace('Dual LED', 'Двойной LED');
+    }
+    if (state.lang === 'en') {
+      return powerStr
+        .replace('Ýyly Altyn LED', 'Warm Gold LED')
+        .replace('Ýyly LED', 'Warm LED')
+        .replace('Tebigy LED', 'Neutral LED');
+    }
+    return powerStr;
+  }
+
+  function localizeDimension(dimStr) {
+    if (state.lang === 'ru') return dimStr.replace(/\bsm\b/g, 'см');
+    if (state.lang === 'en') return dimStr.replace(/\bsm\b/g, 'cm');
+    return dimStr;
+  }
+
+  function localizeArea(areaStr) {
+    if (state.lang === 'ru') return areaStr.replace(/m²/g, 'м²');
+    return areaStr;
+  }
+
+  function getProductImageSize(item) {
+    if (item.image && item.image.indexOf('studio-avize3') !== -1) return { w: 720, h: 1280 };
+    if (item.image && item.image.indexOf('studio-avize') !== -1) return { w: 1024, h: 1280 };
+    if (item.contain) return { w: 720, h: 1280 };
+    if (item.category === 'sconce') return { w: 864, h: 1152 };
+    return { w: 768, h: 1024 };
+  }
+
+  function parseProductDiameter(dimStr) {
+    if (!dimStr) return null;
+    const diamMatch = dimStr.match(/Ø\s*(\d+(?:\.\d+)?)/i);
+    if (diamMatch) return parseFloat(diamMatch[1]);
+    const firstNum = dimStr.match(/(\d+(?:\.\d+)?)/);
+    return firstNum ? parseFloat(firstNum[1]) : null;
+  }
+
+  function parseAreaRange(areaStr) {
+    if (!areaStr) return null;
+    const nums = areaStr.match(/\d+(?:\.\d+)?/g);
+    if (!nums || !nums.length) return null;
+    const min = parseFloat(nums[0]);
+    const max = nums.length > 1 ? parseFloat(nums[1]) : min + 15;
+    return { min, max };
+  }
+
+  function productMatchesCalculator(item) {
+    const c = state.calc;
+    if (c.isDuplex) {
+      if (item.category === 'duplex') return true;
+      const d = parseProductDiameter(item.dimensions);
+      return Boolean(d && d >= c.minDiam - 10);
+    }
+    if (item.category === 'duplex' && c.ceiling < 3.6) return false;
+    if (item.category === 'sconce') {
+      return c.area <= 18;
+    }
+
+    const diam = parseProductDiameter(item.dimensions);
+    const areaRange = parseAreaRange(item.area);
+    const diamMatch = diam !== null && diam >= c.minDiam - 15 && diam <= c.maxDiam + 15;
+    const areaMatch = areaRange !== null && c.area >= areaRange.min - 8 && c.area <= areaRange.max + 10;
+    return diamMatch || areaMatch;
+  }
+
+  function computeRoomRecommendation() {
+    const w = Math.min(15, Math.max(2, Number(state.calc.width) || 5.0));
+    const l = Math.min(18, Math.max(2, Number(state.calc.length) || 6.0));
+    const h = Math.min(7.0, Math.max(2.4, Number(state.calc.ceiling) || 3.2));
+
+    const area = Math.round(w * l * 10) / 10;
+    const rawIdeal = Math.round((w + l) * 8.33);
+    const idealDiam = Math.min(145, Math.max(40, rawIdeal));
+    const minDiam = Math.max(35, Math.round((idealDiam - 10) / 5) * 5);
+    const maxDiam = Math.min(160, Math.round((idealDiam + 10) / 5) * 5);
+
+    const headroomCm = 215;
+    const availableDrop = Math.max(35, Math.round(h * 100 - headroomCm));
+    const isDuplex = h >= 4.0;
+    let minDrop;
+    let maxDrop;
+    if (isDuplex) {
+      minDrop = Math.min(140, Math.max(110, availableDrop - 70));
+      maxDrop = Math.min(280, Math.max(minDrop + 30, availableDrop));
+    } else if (h >= 3.0) {
+      minDrop = Math.min(65, Math.max(45, availableDrop - 30));
+      maxDrop = Math.min(115, Math.max(minDrop + 15, availableDrop));
+    } else {
+      minDrop = 30;
+      maxDrop = Math.min(70, Math.max(40, availableDrop));
+    }
+
+    state.calc = {
+      width: w,
+      length: l,
+      ceiling: h,
+      area,
+      idealDiam,
+      minDiam,
+      maxDiam,
+      minDrop: Math.round(minDrop / 5) * 5,
+      maxDrop: Math.round(maxDrop / 5) * 5,
+      isDuplex,
+    };
+  }
+
+  function updateCalculatorOutputs() {
+    computeRoomRecommendation();
+    const c = state.calc;
+    const cmUnit = t('calculator.unitCm');
+    const m2Unit = t('calculator.unitM2');
+
+    const diamEl = document.getElementById('calcDiameterOut');
+    const dropEl = document.getElementById('calcDropOut');
+    const areaEl = document.getElementById('calcAreaOut');
+    const typeEl = document.getElementById('calcTypeOut');
+    const countEl = document.getElementById('calcMatchCount');
+    const resetBtn = document.getElementById('calcResetBtn');
+    const banner = document.getElementById('calcActiveBanner');
+    const summaryEl = document.getElementById('calcActiveSummary');
+
+    if (diamEl) diamEl.textContent = `Ø ${c.minDiam} – ${c.maxDiam} ${cmUnit}`;
+    if (dropEl) dropEl.textContent = `${c.minDrop} – ${c.maxDrop} ${cmUnit}`;
+    if (areaEl) areaEl.textContent = `${c.area.toFixed(1)} ${m2Unit}`;
+
+    if (typeEl) {
+      if (c.isDuplex) {
+        typeEl.textContent = t('calculator.styleDuplex');
+      } else if (c.area >= 42) {
+        typeEl.textContent = t('calculator.styleGrand');
+      } else {
+        typeEl.textContent = t('calculator.styleStandard');
+      }
+    }
+
+    const matchingCount = catalogProducts.filter(productMatchesCalculator).length;
+    if (countEl) countEl.textContent = String(matchingCount);
+    if (resetBtn) resetBtn.hidden = !state.calcFilterActive;
+
+    if (banner && summaryEl) {
+      banner.hidden = !state.calcFilterActive;
+      if (state.calcFilterActive) {
+        summaryEl.textContent = `${t('catalog.calcActiveFilter')}: ${c.width.toFixed(1)}×${c.length.toFixed(1)} m (${c.area.toFixed(1)} ${m2Unit}) · Ø ${c.minDiam}–${c.maxDiam} ${cmUnit}`;
+      }
+    }
+  }
+
+  function initCalculator() {
+    const pairs = [
+      { key: 'width', numId: 'calcWidth', rangeId: 'calcWidthRange' },
+      { key: 'length', numId: 'calcLength', rangeId: 'calcLengthRange' },
+      { key: 'ceiling', numId: 'calcCeiling', rangeId: 'calcCeilingRange' },
+    ];
+
+    pairs.forEach(({ key, numId, rangeId }) => {
+      const numEl = document.getElementById(numId);
+      const rangeEl = document.getElementById(rangeId);
+      if (!numEl || !rangeEl) return;
+
+      const onChange = (val) => {
+        const parsed = parseFloat(val);
+        if (Number.isNaN(parsed)) return;
+        state.calc[key] = parsed;
+        state.calcInteracted = true;
+        numEl.value = parsed.toFixed(1);
+        rangeEl.value = String(parsed);
+        updateCalculatorOutputs();
+        if (state.calcFilterActive) {
+          renderCatalog();
+        }
+        syncFavoritesUI();
+      };
+
+      rangeEl.addEventListener('input', () => onChange(rangeEl.value));
+      numEl.addEventListener('change', () => onChange(numEl.value));
+      numEl.addEventListener('input', () => {
+        const parsed = parseFloat(numEl.value);
+        if (!Number.isNaN(parsed)) {
+          state.calc[key] = parsed;
+          state.calcInteracted = true;
+          rangeEl.value = String(parsed);
+          updateCalculatorOutputs();
+          if (state.calcFilterActive) renderCatalog();
+        }
+      });
+    });
+
+    const filterBtn = document.getElementById('calcFilterBtn');
+    const resetBtn = document.getElementById('calcResetBtn');
+    const bannerResetBtn = document.getElementById('calcBannerResetBtn');
+
+    if (filterBtn) {
+      filterBtn.addEventListener('click', () => {
+        state.calcFilterActive = true;
+        state.calcInteracted = true;
+        state.category = 'all';
+        document.querySelectorAll('#catalogFilters .filter-pill').forEach((btn) => {
+          const isAll = btn.dataset.category === 'all';
+          btn.classList.toggle('is-active', isAll);
+          btn.setAttribute('aria-selected', String(isAll));
+        });
+        updateCalculatorOutputs();
+        renderCatalog();
+        const grid = document.getElementById('catalogGrid');
+        if (grid) {
+          grid.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    const clearCalcFilter = () => {
+      state.calcFilterActive = false;
+      updateCalculatorOutputs();
+      renderCatalog();
+    };
+
+    if (resetBtn) resetBtn.addEventListener('click', clearCalcFilter);
+    if (bannerResetBtn) bannerResetBtn.addEventListener('click', clearCalcFilter);
+
+    updateCalculatorOutputs();
+  }
+
+  /* ---------- Favorites / Shortlist ("Halanlarym") ---------- */
+  function isFavorite(productId) {
+    return state.favorites.includes(String(productId));
+  }
+
+  function buildFavoritesWhatsappUrl() {
+    const selected = state.favorites
+      .map((id) => catalogProducts.find((p) => p.id === id))
+      .filter(Boolean);
+    if (!selected.length) return `https://wa.me/${WHATSAPP_NUMBER}`;
+
+    const lines = [t('favorites.whatsappIntro'), ''];
+    selected.forEach((p, idx) => {
+      const title = p.name[state.lang] || p.name.tm;
+      lines.push(`${idx + 1}. ${title} (${p.sku}) — ${localizeDimension(p.dimensions)} · ${p.price}`);
+    });
+    if (state.calcInteracted) {
+      const c = state.calc;
+      lines.push('');
+      lines.push(
+        `${t('favorites.whatsappRoomNote')} ${c.width.toFixed(1)}×${c.length.toFixed(1)} m, potolok ${c.ceiling.toFixed(1)} m (Ø ${c.minDiam}–${c.maxDiam} sm)`
+      );
+    }
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function syncFavoritesUI() {
+    const validIds = new Set(catalogProducts.map((p) => p.id));
+    const pruned = state.favorites.filter((id) => validIds.has(id));
+    if (pruned.length !== state.favorites.length) {
+      state.favorites = pruned;
+      saveStoredFavorites(pruned);
+    }
+
+    const count = state.favorites.length;
+    const navBtn = document.getElementById('favoritesToggleBtn');
+    const navBadge = document.getElementById('favoritesBadge');
+    const floatBar = document.getElementById('favoritesFloatingBar');
+    const floatCount = document.getElementById('favoritesFloatingCount');
+    const floatWa = document.getElementById('favoritesFloatingWa');
+
+    if (navBtn) navBtn.classList.toggle('has-items', count > 0);
+    if (navBadge) {
+      navBadge.textContent = String(count);
+      navBadge.hidden = count === 0;
+    }
+    if (floatBar) floatBar.hidden = count === 0;
+    if (floatCount) floatCount.textContent = String(count);
+    const waHref = buildFavoritesWhatsappUrl();
+    if (floatWa) floatWa.href = waHref;
+
+    document.querySelectorAll('[data-toggle-fav]').forEach((btn) => {
+      const id = btn.getAttribute('data-toggle-fav');
+      const fav = isFavorite(id);
+      btn.classList.toggle('is-favorited', fav);
+      btn.setAttribute('aria-pressed', String(fav));
+    });
+
+    if (state.activeProductId) {
+      syncModalFavoriteBtn(state.activeProductId);
+    }
+
+    renderFavoritesModalList();
+  }
+
+  function syncModalFavoriteBtn(productId) {
+    const btn = document.getElementById('modalFavBtn');
+    const label = document.getElementById('modalFavBtnText');
+    if (!btn || !label) return;
+    const fav = isFavorite(productId);
+    btn.classList.toggle('is-favorited', fav);
+    btn.setAttribute('aria-pressed', String(fav));
+    label.textContent = fav ? t('favorites.inFav') : t('favorites.addToFav');
+  }
+
+  function toggleFavorite(productId) {
+    const id = String(productId);
+    const idx = state.favorites.indexOf(id);
+    if (idx === -1) {
+      state.favorites.push(id);
+    } else {
+      state.favorites.splice(idx, 1);
+    }
+    saveStoredFavorites(state.favorites);
+    syncFavoritesUI();
+  }
+
+  function renderFavoritesModalList() {
+    const listEl = document.getElementById('favoritesList');
+    const footerEl = document.getElementById('favoritesFooter');
+    const waBtn = document.getElementById('favoritesWhatsappBtn');
+    if (!listEl) return;
+
+    const items = state.favorites
+      .map((id) => catalogProducts.find((p) => p.id === id))
+      .filter(Boolean);
+
+    if (!items.length) {
+      const heartIcon = getLucideIconHtml('Heart', '');
+      listEl.innerHTML = `
+        <div class="fav-empty">
+          ${heartIcon}
+          <strong>${escapeHtml(t('favorites.emptyTitle'))}</strong>
+          <p>${escapeHtml(t('favorites.emptyDesc'))}</p>
+        </div>
+      `;
+      if (footerEl) footerEl.hidden = true;
+      return;
+    }
+
+    const xIcon = getLucideIconHtml('X', '×');
+    listEl.innerHTML = items
+      .map((item) => {
+        const title = escapeHtml(item.name[state.lang] || item.name.tm);
+        return `
+          <div class="fav-item">
+            <img src="${escapeHtml(item.image)}" alt="${title}" class="fav-item__img" loading="lazy" />
+            <div class="fav-item__info">
+              <div class="fav-item__name">${title}</div>
+              <div class="fav-item__meta">${escapeHtml(item.sku)} · ${escapeHtml(localizeDimension(item.dimensions))}</div>
+              <div class="fav-item__price">${escapeHtml(item.price)}</div>
+            </div>
+            <button type="button" class="fav-item__remove" data-remove-fav="${escapeHtml(item.id)}" aria-label="Remove">
+              ${xIcon}
+            </button>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (footerEl) footerEl.hidden = false;
+    if (waBtn) waBtn.href = buildFavoritesWhatsappUrl();
+  }
+
+  function openFavoritesModal() {
+    renderFavoritesModalList();
+    const modal = document.getElementById('favoritesModal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+  }
+
+  function closeFavoritesModal() {
+    const modal = document.getElementById('favoritesModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  function initFavorites() {
+    const navBtn = document.getElementById('favoritesToggleBtn');
+    const floatOpen = document.getElementById('favoritesFloatingOpen');
+    const clearBtn = document.getElementById('favoritesClearBtn');
+    const listEl = document.getElementById('favoritesList');
+    const modalFavBtn = document.getElementById('modalFavBtn');
+
+    if (navBtn) navBtn.addEventListener('click', openFavoritesModal);
+    if (floatOpen) floatOpen.addEventListener('click', openFavoritesModal);
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        state.favorites = [];
+        saveStoredFavorites([]);
+        syncFavoritesUI();
+      });
+    }
+
+    if (listEl) {
+      listEl.addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-remove-fav]');
+        if (rm) {
+          toggleFavorite(rm.getAttribute('data-remove-fav'));
+        }
+      });
+    }
+
+    if (modalFavBtn) {
+      modalFavBtn.addEventListener('click', () => {
+        if (state.activeProductId) {
+          toggleFavorite(state.activeProductId);
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-close-modal="favoritesModal"]').forEach((el) => {
+      el.addEventListener('click', closeFavoritesModal);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const favModal = document.getElementById('favoritesModal');
+        if (favModal && !favModal.hidden) closeFavoritesModal();
+      }
+    });
+
+    syncFavoritesUI();
+  }
+
+  function updateFilterCounts() {
+    document.querySelectorAll('.filter-pill__count[data-count-for]').forEach((el) => {
+      const cat = el.getAttribute('data-count-for');
+      let count = 0;
+      if (cat === 'all') {
+        count = catalogProducts.length;
+      } else if (cat === '3d') {
+        count = catalogProducts.filter((p) => Boolean(p.model3d || p.glbPath)).length;
+      } else {
+        count = catalogProducts.filter((p) => p.category === cat).length;
+      }
+      el.textContent = String(count);
+    });
+  }
+
+  const cardLightState = {};
+
+  function renderCatalog() {
+    const grid = document.getElementById('catalogGrid');
+    if (!grid) return;
+
+    updateFilterCounts();
+    updateCalculatorOutputs();
+
+    let filtered =
+      state.category === 'all'
+        ? catalogProducts
+        : state.category === '3d'
+          ? catalogProducts.filter((p) => Boolean(p.model3d || p.glbPath))
+          : catalogProducts.filter((p) => p.category === state.category);
+
+    if (state.calcFilterActive) {
+      filtered = filtered.filter(productMatchesCalculator);
+    }
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div class="catalog-empty">
+          <p>${escapeHtml(t('catalog.noMatches'))}</p>
+          <button type="button" class="btn btn--soft btn--sm" id="emptyResetFilterBtn">
+            ${escapeHtml(t('catalog.calcClearFilter'))}
+          </button>
+        </div>
+      `;
+      const emptyBtn = document.getElementById('emptyResetFilterBtn');
+      if (emptyBtn) {
+        emptyBtn.addEventListener('click', () => {
+          state.calcFilterActive = false;
+          state.category = 'all';
+          document.querySelectorAll('#catalogFilters .filter-pill').forEach((btn) => {
+            const isAll = btn.dataset.category === 'all';
+            btn.classList.toggle('is-active', isAll);
+            btn.setAttribute('aria-selected', String(isAll));
+          });
+          renderCatalog();
+        });
+      }
+      return;
+    }
+
+    const boxIcon = getLucideIconHtml('Box', '');
+    const sunIcon = getLucideIconHtml('Sun', '');
+    const rulerIcon = getLucideIconHtml('Ruler', '');
+    const arrowIcon = getLucideIconHtml('ArrowUpRight', '');
+    const heartIcon = getLucideIconHtml('Heart', '');
+    const pencilIcon = getLucideIconHtml('Pencil', '');
+    const trashIcon = getLucideIconHtml('Trash2', '');
+
+    const inStockLabel = escapeHtml(t('catalog.inStock'));
+    const waitingLabel = escapeHtml(t('catalog.waiting'));
+    const editLabel = escapeHtml(t('admin.editBtn'));
+    const deleteLabel = escapeHtml(t('admin.deleteBtn'));
+
+    grid.innerHTML = filtered
+      .map((item) => {
+        const catObj = CATEGORY_LABELS[item.category] || CATEGORY_LABELS.crystal;
+        const catLabel = escapeHtml(catObj[state.lang] || catObj.tm);
+        const title = escapeHtml((item.name && (item.name[state.lang] || item.name.tm)) || '');
+        const detailsLabel = escapeHtml(t('catalog.detailsBtn'));
+        const view3dShort = escapeHtml(t('catalog.view3dShort'));
+        const cardClass = item.studio ? 'product-card' : 'product-card product-card--vignette';
+        const imgClass = item.contain
+          ? 'product-card__img product-card__img--contain'
+          : 'product-card__img';
+        const imgSize = getProductImageSize(item);
+        const isBuiltin3d = item.model3d === '1' || item.model3d === '2' || item.model3d === '3';
+        const usesStudioLight = isBuiltin3d && (!item.image || item.image.startsWith('assets/images/studio-avize'));
+        const activeTemp = usesStudioLight ? (cardLightState[item.id] || 'dual') : '';
+        const imgSrc = usesStudioLight
+          ? `assets/images/studio-avize${item.model3d}-${activeTemp}.jpg`
+          : item.image;
+        const fav = isFavorite(item.id);
+        const inStock = item.in_stock !== false;
+        const modelTarget = isBuiltin3d ? item.model3d : (item.glbPath || item.model3d || '');
+
+        const badge3dHtml = modelTarget
+          ? `<button type="button" class="product-card__3d-badge" data-jump-3d="${escapeHtml(modelTarget)}" data-card-id="${escapeHtml(item.id)}" data-card-title="${title}">
+               ${boxIcon}
+               <span>${view3dShort}</span>
+             </button>`
+          : '';
+
+        const lightBarHtml = usesStudioLight
+          ? `<div class="card-light-bar" role="group" aria-label="Light tone">
+               <button type="button" class="card-light-btn${activeTemp === 'warm' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="warm" title="3000K" aria-pressed="${activeTemp === 'warm'}">
+                 <span class="temp-dot temp-dot--warm"></span>
+               </button>
+               <button type="button" class="card-light-btn${activeTemp === 'dual' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="dual" title="Dual" aria-pressed="${activeTemp === 'dual'}">
+                 <span class="temp-dot temp-dot--dual"></span>
+               </button>
+               <button type="button" class="card-light-btn${activeTemp === 'cool' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="cool" title="6000K" aria-pressed="${activeTemp === 'cool'}">
+                 <span class="temp-dot temp-dot--cool"></span>
+               </button>
+             </div>`
+          : '';
+
+        const favBtnHtml = `
+          <button
+            type="button"
+            class="product-card__fav-btn${fav ? ' is-favorited' : ''}"
+            data-toggle-fav="${escapeHtml(item.id)}"
+            aria-label="${escapeHtml(t('favorites.addToFav'))}"
+            aria-pressed="${fav}"
+            title="${escapeHtml(t('favorites.navLabel'))}"
+          >
+            ${heartIcon}
+          </button>
+        `;
+
+        const stockClass = inStock ? 'stock-pill stock-pill--in' : 'stock-pill stock-pill--out';
+        const stockText = inStock ? inStockLabel : waitingLabel;
+        const adminStockClass = inStock ? 'admin-chip-btn admin-chip-btn--stock-in' : 'admin-chip-btn admin-chip-btn--stock-out';
+
+        return `
+          <article class="${cardClass}" data-id="${escapeHtml(item.id)}"${activeTemp ? ` data-card-light="${escapeHtml(activeTemp)}"` : ''}>
+            <div class="product-card__media" data-open-modal="${escapeHtml(item.id)}">
+              <div class="product-card__glow" aria-hidden="true"></div>
+              <img
+                src="${escapeHtml(imgSrc)}"
+                alt="${title}"
+                class="${imgClass}"
+                width="${imgSize.w}"
+                height="${imgSize.h}"
+                loading="lazy"
+                decoding="async"
+              />
+              ${favBtnHtml}
+              ${badge3dHtml}
+              ${lightBarHtml}
+            </div>
+            <div class="product-card__body">
+              <div class="product-card__toprow">
+                <span class="product-card__cat-inline">${catLabel}</span>
+                <span class="product-card__area">${escapeHtml(localizeArea(item.area))}</span>
+              </div>
+              <div class="product-card__stock-row">
+                <span class="${stockClass}">${stockText}</span>
+              </div>
+              <h3 class="product-card__title">${title}</h3>
+              <div class="product-card__meta">
+                <div class="meta-row">
+                  ${sunIcon}
+                  <span>${escapeHtml(localizePower(item.power))}</span>
+                </div>
+                <div class="meta-row">
+                  ${rulerIcon}
+                  <span>${escapeHtml(localizeDimension(item.dimensions))}</span>
+                </div>
+              </div>
+              <div class="product-card__footer">
+                <span class="product-card__price">${escapeHtml(item.price)}</span>
+                <button type="button" class="product-card__btn" data-open-modal="${escapeHtml(item.id)}">
+                  <span>${detailsLabel}</span>
+                  ${arrowIcon}
+                </button>
+              </div>
+              <div class="product-card__admin-bar admin-only">
+                <button type="button" class="${adminStockClass}" data-admin-toggle-stock="${escapeHtml(item.id)}" data-current-stock="${inStock ? '1' : '0'}">
+                  <span>${stockText}</span>
+                </button>
+                <div class="admin-card-actions">
+                  <button type="button" class="admin-chip-btn admin-chip-btn--edit" data-admin-edit="${escapeHtml(item.id)}">
+                    ${pencilIcon}
+                    <span>${editLabel}</span>
+                  </button>
+                  <button type="button" class="admin-chip-btn admin-chip-btn--delete" data-admin-delete="${escapeHtml(item.id)}">
+                    ${trashIcon}
+                    <span>${deleteLabel}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function initCatalog() {
+    const filterWrap = document.getElementById('catalogFilters');
+    const grid = document.getElementById('catalogGrid');
+    if (!filterWrap || !grid) return;
+
+    filterWrap.addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+
+      state.category = pill.dataset.category;
+      filterWrap.querySelectorAll('.filter-pill').forEach((btn) => {
+        const isMatch = btn === pill;
+        btn.classList.toggle('is-active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+      });
+      renderCatalog();
+    });
+
+    grid.addEventListener('click', (e) => {
+      if (e.target.closest('.product-card__admin-bar')) {
+        return;
+      }
+
+      const favBtn = e.target.closest('[data-toggle-fav]');
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFavorite(favBtn.getAttribute('data-toggle-fav'));
+        return;
+      }
+
+      const lightBtn = e.target.closest('[data-card-light-btn]');
+      if (lightBtn) {
+        e.stopPropagation();
+        const cardId = lightBtn.getAttribute('data-card-light-btn');
+        const modelNum = lightBtn.getAttribute('data-model-num');
+        const temp = lightBtn.getAttribute('data-temp');
+        if (!cardId || !modelNum || !temp) return;
+        cardLightState[cardId] = temp;
+        const cardEl = lightBtn.closest('.product-card');
+        if (cardEl) {
+          cardEl.setAttribute('data-card-light', temp);
+          const img = cardEl.querySelector('.product-card__img');
+          if (img) {
+            img.src = `assets/images/studio-avize${modelNum}-${temp}.jpg`;
+          }
+          cardEl.querySelectorAll('[data-card-light-btn]').forEach((b) => {
+            const match = b === lightBtn;
+            b.classList.toggle('is-active', match);
+            b.setAttribute('aria-pressed', String(match));
+          });
+        }
+        return;
+      }
+
+      const btn3d = e.target.closest('[data-jump-3d]');
+      if (btn3d) {
+        e.stopPropagation();
+        const cardId = btn3d.getAttribute('data-card-id');
+        if (cardId && cardLightState[cardId]) {
+          state.lightTemp = cardLightState[cardId];
+        }
+        openModelInShowroom(
+          btn3d.getAttribute('data-jump-3d'),
+          btn3d.getAttribute('data-card-title') || ''
+        );
+        if (showroomInitialized && cardId && cardLightState[cardId]) {
+          applyLightTemperature(cardLightState[cardId]);
+        }
+        return;
+      }
+
+      const btn = e.target.closest('[data-open-modal]');
+      if (btn) {
+        openModal(btn.getAttribute('data-open-modal'));
+      }
+    });
+  }
+
+  let lastFocusedBeforeModal = null;
+
+  function populateModal(productId) {
+    const product = catalogProducts.find((p) => p.id === productId);
+    if (!product) return;
+
+    const imgEl = document.getElementById('modalImage');
+    const imgSize = getProductImageSize(product);
+    imgEl.src = product.image;
+    imgEl.alt = product.name[state.lang] || product.name.tm;
+    imgEl.width = imgSize.w;
+    imgEl.height = imgSize.h;
+    imgEl.className = product.contain ? 'modal__img modal__img--contain' : 'modal__img';
+
+    document.getElementById('modalSku').textContent = product.sku;
+    const catObj = CATEGORY_LABELS[product.category] || CATEGORY_LABELS.crystal;
+    document.getElementById('modalCategory').textContent = catObj[state.lang] || catObj.tm;
+    document.getElementById('modalTitle').textContent = product.name[state.lang] || product.name.tm;
+    document.getElementById('modalPrice').textContent = product.price;
+    document.getElementById('modalDesc').textContent = product.desc[state.lang] || product.desc.tm;
+    document.getElementById('modalPower').textContent = localizePower(product.power);
+    document.getElementById('modalDimensions').textContent = localizeDimension(product.dimensions);
+    document.getElementById('modalMaterial').textContent = product.material[state.lang] || product.material.tm;
+    document.getElementById('modalArea').textContent = localizeArea(product.area);
+
+    const stockBadge = document.getElementById('modalStockBadge');
+    if (stockBadge) {
+      const inStock = product.in_stock !== false;
+      stockBadge.className = `stock-pill modal__stock ${inStock ? 'stock-pill--in' : 'stock-pill--out'}`;
+      stockBadge.textContent = inStock ? t('catalog.inStock') : t('catalog.waiting');
+    }
+
+    syncModalFavoriteBtn(productId);
+
+    const btn3d = document.getElementById('modalView3DBtn');
+    const modelTarget = product.model3d || product.glbPath;
+    if (btn3d) {
+      if (modelTarget) {
+        btn3d.hidden = false;
+        btn3d.dataset.model3d = modelTarget;
+        btn3d.dataset.modelLabel = product.name[state.lang] || product.name.tm;
+      } else {
+        btn3d.hidden = true;
+      }
+    }
+
+    const waText = encodeURIComponent(
+      `${t('modal.whatsappTemplate')} ${product.name[state.lang] || product.name.tm} (${product.sku} · ${product.price})`
+    );
+    document.getElementById('modalWhatsappBtn').href =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+  }
+
+  function getModalFocusable(modal) {
+    return Array.from(
+      modal.querySelectorAll('a[href], button:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => !el.hidden && el.offsetParent !== null);
+  }
+
+  function openModal(productId) {
+    lastFocusedBeforeModal = document.activeElement;
+    state.activeProductId = productId;
+    populateModal(productId);
+    const modal = document.getElementById('productModal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    const closeBtn = document.getElementById('modalClose');
+    if (closeBtn) {
+      requestAnimationFrame(() => closeBtn.focus());
+    }
+  }
+
+  function closeModal() {
+    if (!state.activeProductId) return;
+    state.activeProductId = null;
+    const modal = document.getElementById('productModal');
+    if (modal) modal.hidden = true;
+    const imgEl = document.getElementById('modalImage');
+    if (imgEl) imgEl.removeAttribute('src');
+    document.body.classList.remove('modal-open');
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
+  }
+
+  function initModal() {
+    const modal = document.getElementById('productModal');
+    const closeBtn = document.getElementById('modalClose');
+    const backdrop = document.getElementById('modalBackdrop');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (backdrop) backdrop.addEventListener('click', closeModal);
+
+    const modalView3DBtn = document.getElementById('modalView3DBtn');
+    if (modalView3DBtn) {
+      modalView3DBtn.addEventListener('click', () => {
+        if (modalView3DBtn.dataset.model3d) {
+          openModelInShowroom(
+            modalView3DBtn.dataset.model3d,
+            modalView3DBtn.dataset.modelLabel || ''
+          );
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (!state.activeProductId || !modal || modal.hidden) return;
+      if (e.key === 'Escape') {
+        closeModal();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusable = getModalFocusable(modal);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+
+  /* ========================================================================
+     4. VIDEO SHOWCASE CONTROLS (RELIABLE PLAYBACK + VIEWPORT AUTO-PLAY)
+     ======================================================================== */
+  function initVideoShowcase() {
+    const video = document.getElementById('showroomVideo');
+    const frame = document.getElementById('videoFrame');
+    const errorBox = document.getElementById('videoError');
+    const retryBtn = document.getElementById('videoRetryBtn');
+    const centerPlayBtn = document.getElementById('videoCenterPlay');
+    const playToggleBtn = document.getElementById('videoPlayToggle');
+    const muteToggleBtn = document.getElementById('videoMuteToggle');
+    const fullscreenBtn = document.getElementById('videoFullscreenToggle');
+    const progressBar = document.getElementById('videoProgress');
+    const progressFill = document.getElementById('videoProgressFill');
+
+    if (!video || !frame) return;
+
+    let userPaused = false;
+
+    function hideError() {
+      if (errorBox) errorBox.hidden = true;
+    }
+
+    function showError() {
+      if (errorBox) errorBox.hidden = false;
+      syncPlayIcons();
+    }
+
+    function syncPlayIcons() {
+      const playing = !video.paused && !video.ended;
+      frame.classList.toggle('is-playing', playing);
+      if (playToggleBtn) playToggleBtn.setAttribute('aria-pressed', String(playing));
+      if (centerPlayBtn) centerPlayBtn.setAttribute('aria-pressed', String(playing));
+    }
+
+    function syncMuteIcon() {
+      if (muteToggleBtn) {
+        muteToggleBtn.classList.toggle('is-muted', video.muted);
+        muteToggleBtn.setAttribute('aria-pressed', String(!video.muted));
+      }
+    }
+
+    function playVideo() {
+      hideError();
+      if (video.error || video.readyState === 0) {
+        video.load();
+      }
+      const promise = video.play();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => {
+          syncPlayIcons();
+        });
+      }
+    }
+
+    function togglePlay() {
+      if (video.paused || video.ended) {
+        userPaused = false;
+        playVideo();
+      } else {
+        userPaused = true;
+        video.pause();
+      }
+    }
+
+    function toggleFullscreen() {
+      if (document.fullscreenElement === frame) {
+        document.exitFullscreen().catch(() => {});
+      } else if (frame.requestFullscreen) {
+        frame.requestFullscreen().catch(() => {});
+      }
+    }
+
+    video.addEventListener('error', () => {
+      if (video.error) {
+        showError();
+      }
+    });
+    video.addEventListener('loadeddata', hideError);
+    video.addEventListener('canplay', hideError);
+    video.addEventListener('playing', () => {
+      hideError();
+      syncPlayIcons();
+    });
+    video.addEventListener('play', syncPlayIcons);
+    video.addEventListener('pause', syncPlayIcons);
+    video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
+      const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
+      if (progressFill) progressFill.style.width = `${pct}%`;
+      if (progressBar) progressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    });
+
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        userPaused = false;
+        playVideo();
+      });
+    }
+
+    if (centerPlayBtn) centerPlayBtn.addEventListener('click', togglePlay);
+    if (playToggleBtn) playToggleBtn.addEventListener('click', togglePlay);
+    video.addEventListener('click', togglePlay);
+
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+    }
+
+    frame.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button') || e.target.closest('#videoProgress')) return;
+      toggleFullscreen();
+    });
+
+    if (muteToggleBtn) {
+      muteToggleBtn.addEventListener('click', () => {
+        video.muted = !video.muted;
+        syncMuteIcon();
+      });
+    }
+
+    if (progressBar) {
+      progressBar.addEventListener('click', (e) => {
+        if (!video.duration) return;
+        const rect = progressBar.getBoundingClientRect();
+        const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+        video.currentTime = ratio * video.duration;
+      });
+
+      progressBar.addEventListener('keydown', (e) => {
+        if (!video.duration) return;
+        const step = Math.max(2, video.duration * 0.05);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          video.currentTime = Math.min(video.duration, video.currentTime + step);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          video.currentTime = Math.max(0, video.currentTime - step);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          video.currentTime = 0;
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          video.currentTime = video.duration;
+        }
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+            if (!userPaused && !prefersReducedMotion() && video.paused) {
+              playVideo();
+            }
+          } else if (!entry.isIntersecting && !video.paused) {
+            video.pause();
+          }
+        },
+        { threshold: [0.05, 0.35] }
+      ).observe(frame);
+    }
+
+    syncPlayIcons();
+    syncMuteIcon();
+  }
+
+  /* ========================================================================
+     5. INTERACTIVE 3D SHOWROOM — OPTIMIZED GLB + BLENDER CYCLES LOOK
+     - Gerçek Blender modelleri: OPTIMIZED/avize1..3.glb (.glb.js)
+       · Live Server / http  -> OPTIMIZED/avizeN.glb doğrudan yüklenir
+       · file:/// (çift tık) -> OPTIMIZED/avizeN.glb.js kullanılır
+     - Tam Optik Kalite:
+       · GPU 512×256 HDR stüdyo yansıma kubbesi + PMREM (Model 1 sonrası cool/warm ön-ısıtma)
+       · K9 kristal shader (3-tap RGB dispersiyon + TIR + transmission + coreLights)
+       · Satine tüy shader (Avize 2: yarı saydam cam + _tmp_feather_normal + subsurface)
+       · AgX Medium High Contrast + Karis ortalamalı Bloom (YagtyPostFX)
+     ======================================================================== */
+  const MODEL_PATHS = {
+    1: 'OPTIMIZED/avize1.glb',
+    2: 'OPTIMIZED/avize2.glb',
+    3: 'OPTIMIZED/avize3.glb',
+  };
+
+  const MODEL_EMBED_PATHS = {
+    1: 'OPTIMIZED/avize1.glb.js',
+    2: 'OPTIMIZED/avize2.glb.js',
+    3: 'OPTIMIZED/avize3.glb.js',
+  };
+
+  const EMISSION_SCALE = 0.14;
+  const MAX_CORE_LIGHTS = 4;
+
+  const LIGHT_COLOR_KEYS = [
+    'key', 'rim', 'top', 'core', 'crystalCore', 'featherCore', 'sparkle', 'halo',
+  ];
+  const LIGHT_SCALAR_KEYS = [
+    'keyInt', 'rimInt', 'topInt', 'coreInt', 'crystalPower',
+    'featherPower', 'coolEmission', 'warmEmission', 'haloInt',
+  ];
+
+  const LIGHT_PRESETS = {
+    cool: {
+      key: [0.86, 0.94, 1.0], keyInt: 1.55,
+      rim: [0.78, 0.90, 1.0], rimInt: 1.45,
+      top: [0.92, 0.97, 1.0], topInt: 0.72,
+      core: [0.76, 0.91, 1.0], coreInt: 1.65,
+      crystalCore: [0.78, 0.92, 1.0], crystalPower: 1.28,
+      featherCore: [0.88, 0.95, 1.0], featherPower: 0.40,
+      coolEmission: 58, warmEmission: 0,
+      sparkle: [0.88, 0.96, 1.0],
+      halo: [0.45, 0.70, 1.0], haloInt: 0.007,
+      bgGlow:
+        'radial-gradient(circle at 50% 48%, rgba(120, 185, 255, 0.05) 0%, rgba(2, 3, 5, 0.98) 44%, #000001 100%)',
+    },
+    warm: {
+      key: [1.0, 0.78, 0.40], keyInt: 1.70,
+      rim: [1.0, 0.72, 0.34], rimInt: 1.35,
+      top: [1.0, 0.82, 0.46], topInt: 0.78,
+      core: [1.0, 0.68, 0.22], coreInt: 1.80,
+      crystalCore: [1.0, 0.78, 0.38], crystalPower: 1.38,
+      featherCore: [1.0, 0.86, 0.60], featherPower: 0.42,
+      coolEmission: 0, warmEmission: 60,
+      sparkle: [1.0, 0.86, 0.54],
+      halo: [1.0, 0.64, 0.22], haloInt: 0.008,
+      bgGlow:
+        'radial-gradient(circle at 50% 48%, rgba(235, 168, 52, 0.06) 0%, rgba(4, 3, 2, 0.98) 44%, #000001 100%)',
+    },
+    dual: {
+      key: [1.0, 0.91, 0.72], keyInt: 1.62,
+      rim: [0.84, 0.93, 1.0], rimInt: 1.45,
+      top: [1.0, 0.94, 0.84], topInt: 0.75,
+      core: [1.0, 0.91, 0.70], coreInt: 1.85,
+      crystalCore: [1.0, 0.94, 0.80], crystalPower: 1.38,
+      featherCore: [1.0, 0.97, 0.92], featherPower: 0.42,
+      coolEmission: 38, warmEmission: 42,
+      sparkle: [1.0, 0.96, 0.88],
+      halo: [1.0, 0.85, 0.58], haloInt: 0.007,
+      bgGlow:
+        'radial-gradient(circle at 50% 48%, rgba(230, 198, 124, 0.05) 0%, rgba(3, 3, 4, 0.98) 44%, #000001 100%)',
+    },
+  };
+
+  const MATERIAL_TUNING = {
+    Mat_RoyalBrassGold22K: { metalness: 1.0, roughness: 0.11, env: 1.35, clearcoat: 0.35, clearcoatRoughness: 0.05 },
+    Mat_CrownDarkBrass: { metalness: 0.98, roughness: 0.14, env: 1.25, clearcoat: 0.55, clearcoatRoughness: 0.04 },
+    Mat_ChampagneBrass: { metalness: 1.0, roughness: 0.12, env: 1.30, clearcoat: 0.30, clearcoatRoughness: 0.05 },
+    Mat_AntiqueGoldStars: { metalness: 1.0, roughness: 0.14, env: 1.55, clearcoat: 0.42, clearcoatRoughness: 0.06 },
+    Mat_PolishedChromeCanopy: { metalness: 1.0, roughness: 0.032, env: 1.12 },
+    Mat_ChampagneMirrorCanopy: { metalness: 1.0, roughness: 0.042, env: 1.12 },
+    Mat_E14BrassSocket: { metalness: 0.98, roughness: 0.22, env: 1.0 },
+    Mat_GoldenSilkSleeve: { roughness: 0.52, env: 0.65 },
+  };
+
+  const TEXTURE_PROPS = [
+    'map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap',
+    'aoMap', 'alphaMap', 'bumpMap', 'specularMap', 'envMap',
+    'transmissionMap', 'thicknessMap', 'clearcoatMap', 'clearcoatNormalMap',
+    'clearcoatRoughnessMap', 'specularIntensityMap', 'specularColorMap',
+  ];
+
+  const isMobileDevice =
+    /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
+  const deviceMemGb = Number(navigator.deviceMemory || 8);
+  const isLowMemDevice = deviceMemGb <= 4;
+
+  let showroomInitialized = false;
+  let webglFailed = false;
+  let contextLost = false;
+  let hasCompiledInitial = false;
+  let idlePrefetchScheduled = false;
+
+  let scene, camera, renderer, controls, gltfLoader, postFx;
+  let swayPivot, modelHolder;
+  let activeModelGroup = null;
+  let activeModelInfo = null;
+  let keyLight, rimLight, topLight, ambientLight;
+  let staticLightDirs = null;
+  const coreLights = [];
+  let matGroups = { ledCool: [], ledWarm: [], crystal: [], feather: [] };
+  let sparkleMaterial = null;
+  let defaultCameraPos = null;
+  let defaultTarget = null;
+  let loadRequestToken = 0;
+  let cameraTween = null;
+  let viewerVisible = true;
+  let rafId = null;
+  let clock = null;
+  let qualityTier = 0;
+  let fpsAccumTime = 0;
+  let fpsAccumFrames = 0;
+  let sparkleIntensityScale = 1.0;
+
+  const cachedModels = {};
+  const prefetchPromises = {};
+  const envCache = {};
+  const embeddedStore = {};
+  const embeddedWaiters = {};
+  const embeddedScriptRequested = {};
+
+  let opticalUniforms = null;
+
+  const lightNow = {
+    key: [0, 0, 0], rim: [0, 0, 0], top: [0, 0, 0], core: [0, 0, 0],
+    crystalCore: [0, 0, 0], featherCore: [0, 0, 0], sparkle: [1, 1, 1], halo: [0, 0, 0],
+    keyInt: 0, rimInt: 0, topInt: 0, coreInt: 0,
+    crystalPower: 0, featherPower: 0,
+    coolEmission: 0, warmEmission: 0, haloInt: 0,
+  };
+  let lightTarget = LIGHT_PRESETS.dual;
+  let lightsConverged = false;
+
+  function ensureOpticalUniforms() {
+    if (opticalUniforms) return opticalUniforms;
+    const THREE = window.THREE;
+    opticalUniforms = {
+      uCorePos: {
+        value: [
+          new THREE.Vector3(),
+          new THREE.Vector3(),
+          new THREE.Vector3(),
+          new THREE.Vector3(),
+        ],
+      },
+      uCoreCount: { value: 2 },
+      uCoreColor: { value: new THREE.Color(1, 0.95, 0.82) },
+      uCorePower: { value: 1.7 },
+      uFeatherColor: { value: new THREE.Color(1, 0.97, 0.92) },
+      uFeatherPower: { value: 0.66 },
+      uDispersion: { value: 0.52 },
+    };
+    return opticalUniforms;
+  }
+
+  function updateViewerMeta() {
+    const badge = document.getElementById('viewerSourceBadge');
+    const specEl = document.getElementById('viewerModelSpec');
+
+    if (badge) {
+      if (state.viewerSourceMode === 'custom') {
+        badge.textContent = `${t('showroom.badgeCustom')}: ${state.customFileName}`;
+      } else if (state.viewerSourceMode === 'local') {
+        const piece = HERO_PIECE_MAP[state.activeModelId];
+        const prod = piece ? PRODUCTS.find((p) => p.id === piece.productId) : null;
+        badge.textContent = prod ? prod.name[state.lang] : t(`showroom.model${state.activeModelId}`);
+      } else {
+        badge.textContent = t('showroom.badgeDemo');
+      }
+    }
+
+    if (specEl) {
+      specEl.textContent =
+        state.viewerSourceMode === 'custom'
+          ? state.customFileName
+          : t(`showroom.spec${state.activeModelId}`);
+    }
+  }
+
+  function setViewerNotice(message, showRetry) {
+    const notice = document.getElementById('viewerNotice');
+    const textEl = document.getElementById('viewerNoticeText');
+    const retryBtn = document.getElementById('viewerNoticeRetryBtn');
+    if (!notice || !textEl) return;
+    if (!message) {
+      notice.hidden = true;
+      return;
+    }
+    textEl.textContent = message;
+    if (retryBtn) retryBtn.hidden = !showRetry;
+    notice.hidden = false;
+  }
+
+  function setLoaderVisible(visible, progressPct) {
+    const loader = document.getElementById('viewerLoader');
+    const textEl = document.getElementById('viewerLoaderText');
+    const progressFill = document.getElementById('viewerProgressFill');
+
+    if (loader) {
+      loader.classList.toggle('is-visible', visible);
+      loader.setAttribute('aria-hidden', String(!visible));
+    }
+    if (textEl) {
+      const base = t('showroom.loading');
+      textEl.textContent =
+        typeof progressPct === 'number' && progressPct > 0 && progressPct < 100
+          ? `${base} (${progressPct}%)`
+          : base;
+    }
+    if (progressFill) {
+      const pct = typeof progressPct === 'number' ? Math.max(0, Math.min(100, progressPct)) : 0;
+      progressFill.style.width = `${pct}%`;
+    }
+  }
+
+  function showWebglFallback() {
+    webglFailed = true;
+    setLoaderVisible(false);
+    setViewerNotice(null);
+    const fb = document.getElementById('viewerFallback');
+    if (fb) fb.hidden = false;
+    const canvas = document.getElementById('chandelierCanvas');
+    if (canvas) canvas.style.display = 'none';
+  }
+
+  /* ---------- Embedded (file:///) GLB loading: <script> + gzip + base64 ---------- */
+  function resolveEmbeddedWaiters(id) {
+    const list = embeddedWaiters[id] || [];
+    embeddedWaiters[id] = [];
+    list.forEach((w) => w.resolve(embeddedStore[id]));
+  }
+
+  window.YAGTY_GLB_REGISTER = function (id, enc, data) {
+    embeddedStore[String(id)] = { enc, data };
+    resolveEmbeddedWaiters(String(id));
+  };
+
+  if (window.YAGTY_GLB_PENDING) {
+    Object.keys(window.YAGTY_GLB_PENDING).forEach((id) => {
+      embeddedStore[id] = window.YAGTY_GLB_PENDING[id];
+    });
+    window.YAGTY_GLB_PENDING = null;
+  }
+
+  function base64ToBytes(b64) {
+    const bin = window.atob(b64);
+    const len = bin.length;
+    const out = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  async function decodeEmbeddedEntry(entry) {
+    const bytes = base64ToBytes(entry.data);
+    if (entry.enc === 'gzip-base64') {
+      if (!('DecompressionStream' in window)) {
+        throw new Error('DecompressionStream not supported in this browser');
+      }
+      const stream = new Blob([bytes]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+      return new Response(stream).arrayBuffer();
+    }
+    return bytes.buffer;
+  }
+
+  function requestEmbeddedGlb(id) {
+    if (embeddedStore[id]) return Promise.resolve(embeddedStore[id]);
+    return new Promise((resolve, reject) => {
+      (embeddedWaiters[id] = embeddedWaiters[id] || []).push({ resolve, reject });
+      if (embeddedScriptRequested[id]) return;
+      embeddedScriptRequested[id] = true;
+      const script = document.createElement('script');
+      script.src = MODEL_EMBED_PATHS[id];
+      script.async = true;
+      script.onload = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      script.onerror = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        embeddedScriptRequested[id] = false;
+        const list = embeddedWaiters[id] || [];
+        embeddedWaiters[id] = [];
+        list.forEach((w) => w.reject(new Error(`Embedded model ${id} could not be loaded`)));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function loadEmbeddedGltf(id) {
+    const entry = await requestEmbeddedGlb(id);
+    const buffer = await decodeEmbeddedEntry(entry);
+    delete embeddedStore[id];
+    embeddedScriptRequested[id] = false;
+    return parseGltfBuffer(buffer);
+  }
+
+  function parseGltfBuffer(buffer) {
+    return new Promise((resolve, reject) => {
+      gltfLoader.parse(buffer, '', resolve, reject);
+    });
+  }
+
+  function loadGltfUrl(url, onProgress) {
+    return new Promise((resolve, reject) => {
+      gltfLoader.load(url, resolve, onProgress, reject);
+    });
+  }
+
+  /* ---------- True Optical K9 Crystal & Frosted Satin Feather Shaders ---------- */
+  function patchCrystalMaterial(mat, isSmoked) {
+    const opt = ensureOpticalUniforms();
+    const smokedFlag = isSmoked ? 1.0 : 0.0;
+    mat.customProgramCacheKey = () => (isSmoked ? 'yagty_k9_smoked_v2' : 'yagty_k9_crystal_v2');
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCorePos = opt.uCorePos;
+      shader.uniforms.uCoreCount = opt.uCoreCount;
+      shader.uniforms.uCoreColor = opt.uCoreColor;
+      shader.uniforms.uCorePower = opt.uCorePower;
+      shader.uniforms.uDispersion = opt.uDispersion;
+      shader.uniforms.uSmoked = { value: smokedFlag };
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <transmission_pars_fragment>',
+        `#include <transmission_pars_fragment>
+        uniform vec3 uCorePos[4];
+        uniform int uCoreCount;
+        uniform vec3 uCoreColor;
+        uniform float uCorePower;
+        uniform float uDispersion;
+        uniform float uSmoked;`
+      );
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <transmission_fragment>',
+        `#include <transmission_fragment>
+        #ifdef USE_TRANSMISSION
+        {
+          vec3 refrDir = refract( -v, n, 1.0 / 1.72 );
+          vec3 backRefl = normalize( reflect( refrDir, -n ) );
+          float ndv = saturate( abs( dot( n, v ) ) );
+          float fres = pow( 1.0 - ndv, 2.5 );
+
+          #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+            vec3 dispAxis = normalize( cross( v, n ) + vec3( 0.0002, 0.001, 0.0 ) );
+            float dispAmt = uDispersion * ( 0.022 + 0.040 * fres );
+            vec3 tirCol = vec3(
+              textureCubeUV( envMap, normalize( backRefl + dispAxis * dispAmt ), 0.012 ).r,
+              textureCubeUV( envMap, backRefl, 0.012 ).g,
+              textureCubeUV( envMap, normalize( backRefl - dispAxis * dispAmt ), 0.012 ).b
+            ) * envMapIntensity;
+
+            vec3 reflDir = reflect( -v, n );
+            vec3 prismSpec = vec3(
+              textureCubeUV( envMap, normalize( reflDir + dispAxis * dispAmt * 0.80 ), 0.006 ).r,
+              textureCubeUV( envMap, reflDir, 0.006 ).g,
+              textureCubeUV( envMap, normalize( reflDir - dispAxis * dispAmt * 0.80 ), 0.006 ).b
+            ) * envMapIntensity;
+
+            tirCol = pow( max( tirCol, vec3( 0.0 ) ), vec3( 1.25 ) );
+            float smokeScale = mix( 1.0, 0.72, uSmoked );
+            totalSpecular += tirCol * ( 0.14 + 0.34 * fres ) * smokeScale
+                           + prismSpec * ( 0.06 + 0.22 * fres ) * smokeScale;
+          #endif
+
+          vec3 internalGlow = vec3( 0.0 );
+          float normCores = 1.0 / max( float( uCoreCount ) * 0.55, 1.0 );
+          for ( int i = 0; i < 4; i++ ) {
+            if ( i >= uCoreCount ) break;
+            vec3 toCore = uCorePos[ i ] - pos;
+            float dist = length( toCore );
+            vec3 lDir = toCore / max( dist, 0.001 );
+            float backlit = pow( max( dot( v, -lDir ), 0.0 ), 5.5 );
+            float refrCatch = pow( max( dot( normalize( refrDir ), lDir ), 0.0 ), 6.0 );
+            float bevelCatch = fres * pow( max( dot( n, lDir ) * 0.5 + 0.5, 0.0 ), 2.0 ) * 0.26;
+            float atten = 1.0 / ( 0.28 + dist * dist * 4.2 );
+            internalGlow += uCoreColor * uCorePower * normCores
+              * ( backlit * 1.45 + refrCatch * 0.95 + bevelCatch ) * atten;
+          }
+          totalEmissiveRadiance += internalGlow * mix( 1.0, 0.42, uSmoked );
+        }
+        #endif`
+      );
+    };
+  }
+
+  function patchFeatherMaterial(mat) {
+    const opt = ensureOpticalUniforms();
+    mat.customProgramCacheKey = () => 'yagty_etched_feather_v2';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uCorePos = opt.uCorePos;
+      shader.uniforms.uCoreCount = opt.uCoreCount;
+      shader.uniforms.uFeatherColor = opt.uFeatherColor;
+      shader.uniforms.uFeatherPower = opt.uFeatherPower;
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <transmission_pars_fragment>',
+        `#include <transmission_pars_fragment>
+        uniform vec3 uCorePos[4];
+        uniform int uCoreCount;
+        uniform vec3 uFeatherColor;
+        uniform float uFeatherPower;`
+      );
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <transmission_fragment>',
+        `#include <transmission_fragment>
+        #ifdef USE_TRANSMISSION
+        {
+          float ndv = saturate( abs( dot( n, v ) ) );
+          float edgeRelief = 0.45 + 0.55 * ndv;
+          vec3 sss = vec3( 0.0 );
+          float normF = 1.0 / max( float( uCoreCount ) * 0.6, 1.0 );
+          for ( int i = 0; i < 4; i++ ) {
+            if ( i >= uCoreCount ) break;
+            vec3 toCore = uCorePos[ i ] - pos;
+            float dist = length( toCore );
+            vec3 lDir = toCore / max( dist, 0.001 );
+            float back = 0.25 + 0.75 * pow( max( dot( v, -lDir ), 0.0 ), 1.8 );
+            float atten = 1.0 / ( 0.45 + dist * dist * 1.9 );
+            sss += uFeatherColor * uFeatherPower * normF * back * edgeRelief * atten;
+          }
+          totalEmissiveRadiance += sss;
+        }
+        #endif`
+      );
+    };
+  }
+
+  /* ---------- GPU Resource Disposal ---------- */
+  function disposeMaterialAndTextures(mat, disposedTextures) {
+    if (!mat || mat === sparkleMaterial) return;
+    TEXTURE_PROPS.forEach((prop) => {
+      const tex = mat[prop];
+      if (tex && typeof tex.dispose === 'function' && !disposedTextures.has(tex)) {
+        disposedTextures.add(tex);
+        tex.dispose();
+      }
+    });
+    if (typeof mat.dispose === 'function') {
+      mat.dispose();
+    }
+  }
+
+  function disposeObject3D(root) {
+    if (!root) return;
+    const disposedGeometries = new Set();
+    const disposedMaterials = new Set();
+    const disposedTextures = new Set();
+    root.traverse((child) => {
+      if (child.geometry && !disposedGeometries.has(child.geometry)) {
+        disposedGeometries.add(child.geometry);
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => {
+          if (m && !disposedMaterials.has(m)) {
+            disposedMaterials.add(m);
+            disposeMaterialAndTextures(m, disposedTextures);
+          }
+        });
+      }
+    });
+  }
+
+  function detachCurrentModel(dispose) {
+    if (!activeModelGroup || !modelHolder) return;
+    modelHolder.remove(activeModelGroup);
+    if (dispose) {
+      disposeObject3D(activeModelGroup);
+    }
+    activeModelGroup = null;
+    activeModelInfo = null;
+    matGroups = { ledCool: [], ledWarm: [], crystal: [], feather: [] };
+  }
+
+  function disposeEnvCache() {
+    Object.keys(envCache).forEach((k) => {
+      const entry = envCache[k];
+      if (entry && entry.rt && typeof entry.rt.dispose === 'function') {
+        entry.rt.dispose();
+      }
+      delete envCache[k];
+    });
+    if (window.YagtyDisposeEnvironmentResources) {
+      window.YagtyDisposeEnvironmentResources();
+    }
+  }
+
+  function disposeAllResources() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    detachCurrentModel(true);
+    Object.keys(cachedModels).forEach((id) => {
+      const info = cachedModels[id];
+      if (info && info.root) {
+        disposeObject3D(info.root);
+      }
+      delete cachedModels[id];
+    });
+    disposeEnvCache();
+    if (sparkleMaterial) {
+      sparkleMaterial.dispose();
+      sparkleMaterial = null;
+    }
+    if (postFx) {
+      postFx.dispose();
+      postFx = null;
+    }
+    if (controls && typeof controls.dispose === 'function') {
+      controls.dispose();
+      controls = null;
+    }
+    if (renderer) {
+      renderer.dispose();
+    }
+  }
+
+  function normalizeModel(root, targetSize) {
+    const THREE = window.THREE;
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.y, Math.max(size.x, size.z) * 0.95) || 1;
+    const scale = (targetSize || 3.35) / maxDim;
+    root.scale.multiplyScalar(scale);
+    root.position.sub(center.multiplyScalar(scale));
+    root.updateMatrixWorld(true);
+    return new THREE.Box3().setFromObject(root);
+  }
+
+  function materialRole(name) {
+    if (name.includes('LED_Soguk') || name.includes('Soguk_Beyaz')) return 'ledCool';
+    if (name.includes('LED_Sicak') || name.includes('Sicak_Sari')) return 'ledWarm';
+    if (name.includes('Feather')) return 'feather';
+    if (name.includes('BulbClearGlass')) return 'bulbGlass';
+    if (name.includes('SmokedK9')) return 'smokedCrystal';
+    if (name.includes('Crystal')) return 'crystal';
+    return 'other';
+  }
+
+  function enhanceGlbMaterials(root) {
+    const THREE = window.THREE;
+    const groups = { ledCool: [], ledWarm: [], crystal: [], feather: [] };
+    const seen = new Set();
+
+    root.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+
+      mats.forEach((mat) => {
+        if (!mat || seen.has(mat)) return;
+        seen.add(mat);
+        const name = mat.name || '';
+        const role = materialRole(name);
+        const tuned = mat.userData.yagtyTuned === true;
+
+        if (role === 'ledCool' || role === 'ledWarm') {
+          if (!tuned) {
+            mat.emissive = new THREE.Color().setRGB(
+              role === 'ledCool' ? 0.78 : 1.0,
+              role === 'ledCool' ? 0.91 : 0.68,
+              role === 'ledCool' ? 1.0 : 0.2
+            );
+            mat.emissiveIntensity = 0;
+            mat.roughness = 0.1;
+          }
+          groups[role].push(mat);
+        } else if (role === 'crystal' || role === 'smokedCrystal') {
+          if (!tuned) {
+            const isSmoked = role === 'smokedCrystal';
+            if ('transmission' in mat) mat.transmission = isSmoked ? 0.94 : 0.985;
+            if ('thickness' in mat) mat.thickness = isSmoked ? 0.24 : 0.34;
+            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : 1.72;
+            if ('attenuationColor' in mat) {
+              mat.attenuationColor = new THREE.Color(isSmoked ? 0xdbe6f2 : 0xffffff);
+              mat.attenuationDistance = isSmoked ? 3.5 : 8.0;
+            }
+            mat.roughness = isSmoked ? 0.012 : 0.008;
+            mat.metalness = isSmoked ? 0.04 : 0.0;
+            mat.envMapIntensity = 1.05;
+            if ('specularIntensity' in mat) mat.specularIntensity = 1.25;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.88;
+              mat.clearcoatRoughness = 0.008;
+            }
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+            patchCrystalMaterial(mat, isSmoked);
+          }
+          groups.crystal.push(mat);
+        } else if (role === 'feather') {
+          if (!tuned) {
+            // Acid-etched Venetian satin frosted glass (Avize 2) — preserves _tmp_feather_normal & transmission
+            if ('transmission' in mat) mat.transmission = 0.50;
+            if ('thickness' in mat) mat.thickness = 0.14;
+            if ('ior' in mat) mat.ior = 1.52;
+            mat.roughness = 0.30;
+            mat.metalness = 0.0;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.35;
+              mat.clearcoatRoughness = 0.15;
+            }
+            mat.envMapIntensity = 0.92;
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+            patchFeatherMaterial(mat);
+          }
+          groups.feather.push(mat);
+        } else if (role === 'bulbGlass') {
+          if (!tuned) {
+            // Physical clear bulb glass without triggering extra scene-wide transmission pass
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.28;
+            mat.depthWrite = false;
+            mat.roughness = 0.06;
+            mat.metalness = 0.1;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 1.0;
+              mat.clearcoatRoughness = 0.04;
+            }
+            mat.envMapIntensity = 1.15;
+          }
+        } else if (!tuned) {
+          const key = Object.keys(MATERIAL_TUNING).find((k) => name.indexOf(k) === 0);
+          if (key) {
+            const cfg = MATERIAL_TUNING[key];
+            if (typeof cfg.metalness === 'number') mat.metalness = cfg.metalness;
+            if (typeof cfg.roughness === 'number') mat.roughness = cfg.roughness;
+            if (typeof cfg.env === 'number') mat.envMapIntensity = cfg.env;
+            if (typeof cfg.clearcoat === 'number' && 'clearcoat' in mat) mat.clearcoat = cfg.clearcoat;
+            if (typeof cfg.clearcoatRoughness === 'number' && 'clearcoatRoughness' in mat) {
+              mat.clearcoatRoughness = cfg.clearcoatRoughness;
+            }
+          } else if (mat.metalness > 0.5) {
+            mat.roughness = Math.min(mat.roughness, 0.18);
+            mat.envMapIntensity = 1.5;
+          }
+        }
+        if (!tuned) {
+          mat.userData.yagtyTuned = true;
+          mat.needsUpdate = true;
+        }
+      });
+    });
+
+    return groups;
+  }
+
+  function computeCoreLightPositions(root, modelBox) {
+    const THREE = window.THREE;
+    const ledBox = new THREE.Box3();
+    let hasLed = false;
+    root.traverse((child) => {
+      if (!child.isMesh || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      if (mats.some((m) => m && /LED_|Soguk_Beyaz|Sicak_Sari/.test(m.name || ''))) {
+        ledBox.expandByObject(child);
+        hasLed = true;
+      }
+    });
+
+    const mSize = new THREE.Vector3();
+    const mCenter = new THREE.Vector3();
+    modelBox.getSize(mSize);
+    modelBox.getCenter(mCenter);
+
+    const box = hasLed ? ledBox : modelBox;
+    const c = new THREE.Vector3();
+    const s = new THREE.Vector3();
+    box.getCenter(c);
+    box.getSize(s);
+
+    const positions = [];
+    const tall = mSize.y > Math.max(mSize.x, mSize.z) * 1.6;
+    if (tall) {
+      const yTop = Math.min(box.max.y, modelBox.max.y - mSize.y * 0.20);
+      const yBot = modelBox.min.y + mSize.y * 0.12;
+      const n = MAX_CORE_LIGHTS;
+      for (let i = 0; i < n; i++) {
+        const y = yTop + ((yBot - yTop) * i) / (n - 1);
+        positions.push(new THREE.Vector3(mCenter.x, y, mCenter.z));
+      }
+    } else {
+      positions.push(new THREE.Vector3(mCenter.x, c.y + s.y * 0.08, mCenter.z));
+      positions.push(new THREE.Vector3(mCenter.x, c.y - mSize.y * 0.16, mCenter.z));
+      positions.push(new THREE.Vector3(mCenter.x, c.y - mSize.y * 0.34, mCenter.z));
+    }
+    return { positions, tall, size: mSize };
+  }
+
+  function createSparkleMaterial() {
+    const THREE = window.THREE;
+    const d0 = staticLightDirs ? staticLightDirs[0] : new THREE.Vector3(0.6, 0.4, 0.6).normalize();
+    const d1 = staticLightDirs ? staticLightDirs[1] : new THREE.Vector3(-0.7, 0.35, -0.5).normalize();
+    const d2 = staticLightDirs ? staticLightDirs[2] : new THREE.Vector3(0.05, 0.93, 0.36).normalize();
+
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uBufferH: { value: 660 },
+        uIntensity: { value: 1 },
+        uColor: { value: new THREE.Color(1, 0.96, 0.88) },
+        uLightDir0: { value: d0.clone() },
+        uLightDir1: { value: d1.clone() },
+        uLightDir2: { value: d2.clone() },
+      },
+      vertexShader: /* glsl */ `
+        attribute float aPhase;
+        attribute float aSpeed;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uBufferH;
+        uniform float uIntensity;
+        uniform vec3 uLightDir0;
+        uniform vec3 uLightDir1;
+        uniform vec3 uLightDir2;
+        varying float vIntensity;
+        varying float vRot;
+        varying float vHue;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vec3 N = normalize(mat3(modelMatrix) * normal);
+          vec3 V = normalize(cameraPosition - wp.xyz);
+          vec3 R = reflect(-V, N);
+          float spec = pow(max(dot(R, uLightDir0), 0.0), 42.0)
+                     + pow(max(dot(R, uLightDir1), 0.0), 42.0) * 0.85
+                     + pow(max(dot(R, uLightDir2), 0.0), 38.0) * 0.75;
+          float tw = pow(0.5 + 0.5 * sin(uTime * aSpeed + aPhase), 36.0);
+          float facing = smoothstep(-0.08, 0.30, dot(N, V));
+          float I = (spec * 1.45 + tw * 0.80) * facing * uIntensity;
+          vIntensity = I;
+          vRot = aPhase;
+          vHue = fract(aPhase * 1.37);
+          vec4 mv = viewMatrix * wp;
+          mv.xyz += normalize(-mv.xyz) * 0.028;
+          gl_Position = projectionMatrix * mv;
+          float px = aSize * uBufferH * 0.032 / max(-mv.z, 0.1) * (0.40 + 0.65 * min(I, 1.5));
+          gl_PointSize = I > 0.05 ? clamp(px, 2.0, 34.0) : 0.0;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColor;
+        varying float vIntensity;
+        varying float vRot;
+        varying float vHue;
+        void main() {
+          vec2 p = gl_PointCoord - 0.5;
+          float a = vRot * 0.18;
+          float c = cos(a), s = sin(a);
+          p = mat2(c, -s, s, c) * p;
+          float core = exp(-dot(p, p) * 180.0);
+          float rays = exp(-abs(p.y) * 95.0) * smoothstep(0.5, 0.0, abs(p.x))
+                     + exp(-abs(p.x) * 95.0) * smoothstep(0.5, 0.0, abs(p.y));
+          vec2 q = mat2(0.7071, -0.7071, 0.7071, 0.7071) * p;
+          float diag = (exp(-abs(q.y) * 125.0) * smoothstep(0.32, 0.0, abs(q.x))
+                      + exp(-abs(q.x) * 125.0) * smoothstep(0.32, 0.0, abs(q.y))) * 0.35;
+          float v = core * 1.55 + rays * 0.72 + diag;
+          if (v < 0.005) discard;
+          vec3 prism = mix(vec3(0.86, 0.95, 1.0), vec3(1.0, 0.91, 0.74), vHue);
+          vec3 col = mix(uColor, prism, 0.32) * v * vIntensity * 3.8;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+      toneMapped: false,
+    });
+  }
+
+  // Single merged THREE.Points draw call per model (A2-PERF-14)
+  function addCrystalSparkles(root, totalCount) {
+    const THREE = window.THREE;
+    if (!sparkleMaterial) sparkleMaterial = createSparkleMaterial();
+
+    root.updateMatrixWorld(true);
+    const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const meshToRoot = new THREE.Matrix4();
+    const normalMat = new THREE.Matrix3();
+    const tmpPos = new THREE.Vector3();
+    const tmpNor = new THREE.Vector3();
+
+    const targets = [];
+    let totalVerts = 0;
+    root.traverse((child) => {
+      if (!child.isMesh || !child.geometry || !child.material) return;
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      if (!mats.some((m) => m && /Crystal/.test(m.name || ''))) return;
+      const pos = child.geometry.getAttribute('position');
+      if (!pos || pos.count === 0) return;
+      if (!child.geometry.getAttribute('normal')) child.geometry.computeVertexNormals();
+      targets.push(child);
+      totalVerts += pos.count;
+    });
+    if (!targets.length || !totalVerts) return;
+
+    const counts = targets.map((mesh) =>
+      Math.max(10, Math.round((mesh.geometry.getAttribute('position').count / totalVerts) * totalCount))
+    );
+    const grandTotal = counts.reduce((sum, n) => sum + n, 0);
+
+    const positions = new Float32Array(grandTotal * 3);
+    const normals = new Float32Array(grandTotal * 3);
+    const phases = new Float32Array(grandTotal);
+    const speeds = new Float32Array(grandTotal);
+    const sizes = new Float32Array(grandTotal);
+
+    let offset = 0;
+    targets.forEach((mesh, idx) => {
+      const pos = mesh.geometry.getAttribute('position');
+      const nor = mesh.geometry.getAttribute('normal');
+      const count = counts[idx];
+
+      meshToRoot.multiplyMatrices(rootInv, mesh.matrixWorld);
+      normalMat.getNormalMatrix(meshToRoot);
+
+      for (let i = 0; i < count; i++) {
+        const vi = Math.floor(Math.random() * pos.count);
+        tmpPos.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(meshToRoot);
+        tmpNor.set(nor.getX(vi), nor.getY(vi), nor.getZ(vi)).applyMatrix3(normalMat).normalize();
+
+        const k = offset + i;
+        positions[k * 3] = tmpPos.x;
+        positions[k * 3 + 1] = tmpPos.y;
+        positions[k * 3 + 2] = tmpPos.z;
+        normals[k * 3] = tmpNor.x;
+        normals[k * 3 + 1] = tmpNor.y;
+        normals[k * 3 + 2] = tmpNor.z;
+        phases[k] = Math.random() * Math.PI * 2;
+        speeds[k] = 0.75 + Math.random() * 2.1;
+        sizes[k] = 0.55 + Math.pow(Math.random(), 2.0) * 1.35;
+      }
+      offset += count;
+    });
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geo.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+    geo.setAttribute('aSpeed', new THREE.BufferAttribute(speeds, 1));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+
+    const points = new THREE.Points(geo, sparkleMaterial);
+    points.name = 'YagtyCrystalSparkles';
+    points.frustumCulled = false;
+    points.renderOrder = 10;
+    root.add(points);
+  }
+
+  function prepareModel(root, opts) {
+    const THREE = window.THREE;
+    const options = opts || {};
+    const box = normalizeModel(root, options.targetSize || 3.35);
+    const center = box.getCenter(new THREE.Vector3());
+    const groups = enhanceGlbMaterials(root);
+    const core = computeCoreLightPositions(root, box);
+    if (options.sparkles !== false) {
+      const mobileScale = isMobileDevice || isLowMemDevice;
+      const sparkleCount = mobileScale ? (core.tall ? 480 : 280) : (core.tall ? 950 : 560);
+      addCrystalSparkles(root, sparkleCount);
+    }
+    return { root, box, center, core, matGroups: groups };
+  }
+
+  /* ---------- Blender-Matched Heroic Framing & Camera Intro ---------- */
+  function computeFraming(info) {
+    const THREE = window.THREE;
+    const size = info.core.size;
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const tanHalf = Math.tan(vFov / 2);
+    const width = Math.max(size.x, size.z);
+    const distV = (size.y * 0.5) / tanHalf;
+    const distH = (width * 0.5) / (tanHalf * camera.aspect);
+    const pad = info.core.tall ? 1.07 : 1.12;
+    const dist = Math.max(distV, distH) * pad;
+    const camY = info.core.tall ? 0.0 : -size.y * 0.11;
+    const targetY = info.core.tall ? 0.0 : size.y * 0.015;
+    return {
+      position: new THREE.Vector3(0, camY, dist),
+      target: new THREE.Vector3(0, targetY, 0),
+      dist,
+    };
+  }
+
+  function applyFraming(info, withIntro) {
+    const THREE = window.THREE;
+    const frame = computeFraming(info);
+    defaultCameraPos = frame.position.clone();
+    defaultTarget = frame.target.clone();
+
+    if (controls) {
+      controls.minDistance = frame.dist * 0.32;
+      controls.maxDistance = frame.dist * 1.95;
+      controls.target.copy(defaultTarget);
+    }
+
+    if (withIntro && !prefersReducedMotion()) {
+      const from = frame.position.clone().multiplyScalar(1.24);
+      from.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.45);
+      from.y -= frame.dist * 0.06;
+      camera.position.copy(from);
+      cameraTween = { from, to: frame.position.clone(), start: performance.now(), dur: 1900 };
+    } else {
+      camera.position.copy(frame.position);
+      cameraTween = null;
+    }
+    camera.lookAt(defaultTarget);
+    if (controls) controls.update();
+  }
+
+  function placeCoreLights(info) {
+    const positions = info.core.positions;
+    const opt = ensureOpticalUniforms();
+    opt.uCoreCount.value = Math.min(positions.length, MAX_CORE_LIGHTS);
+
+    coreLights.forEach((light, i) => {
+      const p = positions[i];
+      if (p) {
+        light.position.copy(p);
+        light.userData.weight = 1 / Math.sqrt(positions.length / 2);
+        light.distance = Math.max(info.core.size.x, info.core.size.y) * 1.35;
+      } else {
+        light.userData.weight = 0;
+      }
+    });
+  }
+
+  function scheduleIdleWork(fn, fallbackMs) {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(fn, { timeout: fallbackMs || 1800 });
+    } else {
+      window.setTimeout(fn, fallbackMs || 900);
+    }
+  }
+
+  function prefetchModel(modelId) {
+    const id = String(modelId);
+    if (cachedModels[id] || prefetchPromises[id] || !gltfLoader) return;
+    const isFileProtocol = window.location.protocol === 'file:';
+
+    const task = (async () => {
+      let gltf = null;
+      if (!isFileProtocol) {
+        try {
+          gltf = await loadGltfUrl(MODEL_PATHS[id]);
+        } catch {
+          gltf = null;
+        }
+      }
+      if (!gltf) {
+        try {
+          gltf = await loadEmbeddedGltf(id);
+        } catch {
+          gltf = null;
+        }
+      }
+      if (gltf && !cachedModels[id]) {
+        cachedModels[id] = prepareModel(gltf.scene);
+      }
+    })();
+
+    prefetchPromises[id] = task.finally(() => {
+      delete prefetchPromises[id];
+    });
+  }
+
+  function schedulePostMountWarmup() {
+    if (idlePrefetchScheduled) return;
+    idlePrefetchScheduled = true;
+
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(conn && conn.saveData);
+    const allowPrefetch = !saveData && deviceMemGb > 2;
+
+    // Sequential idle pipeline so PMREM pre-warm & GLB prefetch never overlap or interrupt initial scroll
+    window.setTimeout(() => {
+      scheduleIdleWork(() => {
+        if (contextLost || webglFailed) return;
+        getStudioEnvironment('cool');
+
+        window.setTimeout(() => {
+          scheduleIdleWork(() => {
+            if (contextLost || webglFailed) return;
+            getStudioEnvironment('warm');
+
+            if (!allowPrefetch) return;
+            window.setTimeout(() => {
+              scheduleIdleWork(() => {
+                if (contextLost || webglFailed) return;
+                prefetchModel('2');
+
+                window.setTimeout(() => {
+                  scheduleIdleWork(() => {
+                    if (contextLost || webglFailed) return;
+                    prefetchModel('3');
+                  }, 1800);
+                }, 1600);
+              }, 1600);
+            }, 1400);
+          }, 1200);
+        }, 900);
+      }, 1200);
+    }, 600);
+  }
+
+  function mountModel(info, sourceMode, customName, opts) {
+    const shouldDisposePrev = state.viewerSourceMode === 'custom' || state.viewerSourceMode === 'demo';
+    detachCurrentModel(shouldDisposePrev);
+
+    activeModelGroup = info.root;
+    activeModelInfo = info;
+    matGroups = info.matGroups || { ledCool: [], ledWarm: [], crystal: [], feather: [] };
+    modelHolder.add(info.root);
+
+    const top = info.box.max.y;
+    swayPivot.position.set(0, top, 0);
+    modelHolder.position.set(0, -top, 0);
+    swayPivot.updateMatrix();
+    swayPivot.updateMatrixWorld(true);
+
+    placeCoreLights(info);
+    applyFraming(info, true);
+
+    lightNow.coolEmission = 0;
+    lightNow.warmEmission = 0;
+    lightNow.coreInt = 0;
+    lightNow.crystalPower = 0;
+    lightNow.featherPower = 0;
+    lightsConverged = false;
+
+    state.viewerSourceMode = sourceMode;
+    if (customName) state.customFileName = customName;
+    updateViewerMeta();
+    applyLightTemperature(state.lightTemp);
+    setLoaderVisible(false);
+
+    if (sourceMode === 'local') {
+      if (!opts || !opts.preserveNotice) {
+        setViewerNotice(null);
+      }
+    } else if (sourceMode === 'demo') {
+      setViewerNotice(t('showroom.demoNotice'), true);
+    }
+
+    if (!hasCompiledInitial && renderer && scene && camera) {
+      hasCompiledInitial = true;
+      try {
+        renderer.compile(scene, camera);
+      } catch {
+        // Ignore compile errors on exotic drivers
+      }
+      schedulePostMountWarmup();
+    }
+  }
+
+  /* ---------- Smart Procedural Fallback (only if GLB cannot be loaded at all) ---------- */
+  function buildProceduralFallback(modelId) {
+    const THREE = window.THREE;
+    const group = new THREE.Group();
+
+    const goldMat = new THREE.MeshStandardMaterial({
+      name: 'Mat_RoyalBrassGold22K',
+      color: new THREE.Color().setRGB(0.94, 0.73, 0.28),
+      metalness: 1.0,
+      roughness: 0.11,
+    });
+    const crystalMat = new THREE.MeshPhysicalMaterial({
+      name: 'Mat_OpticalK9Crystal',
+      color: 0xffffff,
+      roughness: 0.01,
+      transmission: 0.985,
+      ior: 1.72,
+      clearcoat: 1.0,
+    });
+    const coolBulbMat = new THREE.MeshStandardMaterial({ name: 'Mat_LED_Soguk_Beyaz', color: 0xf4faff });
+    const warmBulbMat = new THREE.MeshStandardMaterial({ name: 'Mat_LED_Sicak_Sari', color: 0xfff5e0 });
+    const featherMat = new THREE.MeshPhysicalMaterial({
+      name: 'Mat_EtchedSatinFeatherGlass',
+      color: 0xf7f8fc,
+      roughness: 0.3,
+      transmission: 0.45,
+    });
+
+    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.14, 32), goldMat);
+    canopy.position.y = 1.55;
+    group.add(canopy);
+
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 1.5, 20), goldMat);
+    stem.position.y = 0.78;
+    group.add(stem);
+
+    if (modelId === '3') {
+      const tiers = [
+        { y: 0.95, r: 0.44, count: 24, h: 0.22 },
+        { y: 0.58, r: 0.78, count: 36, h: 0.28 },
+        { y: 0.15, r: 0.52, count: 28, h: 0.42 },
+        { y: -0.35, r: 0.4, count: 22, h: 0.42 },
+        { y: -0.82, r: 0.28, count: 16, h: 0.4 },
+        { y: -1.24, r: 0.18, count: 10, h: 0.36 },
+      ];
+      const beadGeo = new THREE.OctahedronGeometry(0.055, 0);
+      tiers.forEach((tier) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.018, 12, 48), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = tier.y;
+        group.add(ring);
+        for (let i = 0; i < tier.count; i++) {
+          const a = (i / tier.count) * Math.PI * 2;
+          const b = new THREE.Mesh(beadGeo, crystalMat);
+          b.scale.set(0.85, tier.h * 3.2, 0.55);
+          b.position.set(Math.cos(a) * tier.r, tier.y - tier.h * 0.4, Math.sin(a) * tier.r);
+          b.lookAt(0, tier.y - tier.h * 0.4, 0);
+          group.add(b);
+        }
+      });
+    } else {
+      const tiers = [
+        { y: 0.46, r: 1.04, count: 34, h: 0.34 },
+        { y: 0.08, r: 0.82, count: 28, h: 0.32 },
+        { y: -0.28, r: 0.58, count: 20, h: 0.3 },
+        { y: -0.6, r: 0.34, count: 12, h: 0.26 },
+      ];
+      const prismGeo = new THREE.BoxGeometry(0.085, 1, 0.032);
+      const topGeo =
+        modelId === '2' ? new THREE.SphereGeometry(0.11, 14, 14) : new THREE.OctahedronGeometry(0.11, 0);
+
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const crown = new THREE.Mesh(topGeo, modelId === '2' ? featherMat : crystalMat);
+        crown.scale.set(0.95, modelId === '2' ? 2.4 : 1.25, 0.32);
+        crown.position.set(Math.cos(a) * 1.08, 0.68, Math.sin(a) * 1.08);
+        crown.lookAt(0, 0.68, 0);
+        group.add(crown);
+      }
+
+      tiers.forEach((tier) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.022, 14, 60), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = tier.y;
+        group.add(ring);
+        for (let i = 0; i < tier.count; i++) {
+          const a = (i / tier.count) * Math.PI * 2;
+          const p = new THREE.Mesh(prismGeo, crystalMat);
+          p.scale.y = tier.h;
+          p.position.set(Math.cos(a) * tier.r, tier.y - tier.h * 0.5, Math.sin(a) * tier.r);
+          p.lookAt(0, tier.y - tier.h * 0.5, 0);
+          group.add(p);
+        }
+      });
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const bulb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 14, 14),
+        i % 2 === 0 ? coolBulbMat : warmBulbMat
+      );
+      bulb.position.set(Math.cos(a) * 0.44, 0.22, Math.sin(a) * 0.44);
+      group.add(bulb);
+    }
+
+    return group;
+  }
+
+  function setActiveProceduralModel(modelId) {
+    const info = prepareModel(buildProceduralFallback(modelId), { targetSize: 3.35, sparkles: true });
+    mountModel(info, 'demo');
+  }
+
+  /* ---------- Loading flow ---------- */
+  async function loadChandelierModel(modelId, opts) {
+    if (webglFailed) return;
+    const id = String(modelId);
+    state.activeModelId = id;
+    const token = ++loadRequestToken;
+
+    if (!gltfLoader) {
+      setActiveProceduralModel(id);
+      return;
+    }
+
+    if (cachedModels[id]) {
+      mountModel(cachedModels[id], 'local', null, opts);
+      return;
+    }
+
+    setLoaderVisible(true, 0);
+
+    let gltf = null;
+    const isFileProtocol = window.location.protocol === 'file:';
+
+    if (!isFileProtocol) {
+      try {
+        gltf = await loadGltfUrl(MODEL_PATHS[id], (xhr) => {
+          if (token !== loadRequestToken || !xhr || !xhr.total) return;
+          setLoaderVisible(true, Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)));
+        });
+      } catch {
+        gltf = null;
+      }
+    }
+
+    if (token !== loadRequestToken) {
+      if (gltf) disposeObject3D(gltf.scene);
+      return;
+    }
+
+    if (!gltf) {
+      try {
+        gltf = await loadEmbeddedGltf(id);
+      } catch (err) {
+        console.warn('[3D Showroom] Blender GLB yüklenemedi, demo modele geçiliyor:', err);
+        gltf = null;
+      }
+    }
+
+    // Check token BEFORE heavy prepareModel() work (A2-GAP-18)
+    if (token !== loadRequestToken) {
+      if (gltf) disposeObject3D(gltf.scene);
+      return;
+    }
+
+    if (!gltf) {
+      setActiveProceduralModel(id);
+      return;
+    }
+
+    const info = prepareModel(gltf.scene);
+    cachedModels[id] = info;
+    mountModel(info, 'local', null, opts);
+  }
+
+  function selectShowroomModel(modelId) {
+    const id = String(modelId);
+    document.querySelectorAll('.model-tab').forEach((tab) => {
+      const isMatch = tab.dataset.model === id;
+      tab.classList.toggle('is-active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+    });
+    loadChandelierModel(id);
+  }
+
+  async function loadCustomGlbUrl(url, label) {
+    if (webglFailed || !gltfLoader || !url) return;
+    const token = ++loadRequestToken;
+    setViewerNotice(null);
+    setLoaderVisible(true, 0);
+    document.querySelectorAll('.model-tab').forEach((tab) => {
+      tab.classList.remove('is-active');
+      tab.setAttribute('aria-selected', 'false');
+    });
+    try {
+      const gltf = await loadGltfUrl(url, (xhr) => {
+        if (token !== loadRequestToken || !xhr || !xhr.total) return;
+        setLoaderVisible(true, Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)));
+      });
+      if (token !== loadRequestToken) {
+        if (gltf) disposeObject3D(gltf.scene);
+        return;
+      }
+      mountModel(prepareModel(gltf.scene), 'custom', label || url.split('/').pop());
+    } catch (err) {
+      console.warn('[3D Showroom] Custom GLB URL error:', err);
+      if (token !== loadRequestToken) return;
+      setLoaderVisible(false);
+      setViewerNotice(t('showroom.glbError'), false);
+      await loadChandelierModel(state.activeModelId, { preserveNotice: true });
+    }
+  }
+
+  async function loadCustomGlbFile(file) {
+    if (!file) return;
+    if (!/\.(glb|gltf)$/i.test(file.name)) {
+      setViewerNotice(t('showroom.glbInvalidExt'), false);
+      return;
+    }
+    if (file.size > MAX_CUSTOM_GLB_BYTES) {
+      setViewerNotice(t('showroom.glbTooLarge'), false);
+      return;
+    }
+    if (!gltfLoader) return;
+
+    const token = ++loadRequestToken;
+    setViewerNotice(null);
+    setLoaderVisible(true, 0);
+    try {
+      const buffer = await file.arrayBuffer();
+      if (token !== loadRequestToken) return;
+      const gltf = await parseGltfBuffer(buffer);
+      if (token !== loadRequestToken) {
+        if (gltf) disposeObject3D(gltf.scene);
+        return;
+      }
+      mountModel(prepareModel(gltf.scene), 'custom', file.name);
+    } catch (err) {
+      console.warn('[3D Showroom] Custom GLB error:', err);
+      if (token !== loadRequestToken) return;
+      setLoaderVisible(false);
+      setViewerNotice(t('showroom.glbError'), false);
+      await loadChandelierModel(state.activeModelId, { preserveNotice: true });
+    }
+  }
+
+  /* ---------- Lighting modes (Blender frames 1 / 2 / 3) ---------- */
+  function getStudioEnvironment(mode) {
+    if (envCache[mode]) return envCache[mode].texture;
+    if (!window.YagtyCreateStudioEnvironment || !renderer) return null;
+    const p = LIGHT_PRESETS[mode];
+    const result = window.YagtyCreateStudioEnvironment(renderer, {
+      key: p.key,
+      rim: p.rim,
+      top: p.top,
+    });
+    if (result && result.texture) {
+      envCache[mode] = result;
+      return result.texture;
+    }
+    return null;
+  }
+
+  function applyLightTemperature(mode) {
+    const normalized = mode === 'neutral' ? 'dual' : mode;
+    state.lightTemp = LIGHT_PRESETS[normalized] ? normalized : 'dual';
+    lightTarget = LIGHT_PRESETS[state.lightTemp];
+    lightsConverged = false;
+
+    if (scene) {
+      const env = getStudioEnvironment(state.lightTemp);
+      if (env) scene.environment = env;
+    }
+
+    const viewport = document.getElementById('threeViewport');
+    if (viewport) {
+      viewport.style.background = lightTarget.bgGlow;
+    }
+
+    document.querySelectorAll('.seg-btn[data-light]').forEach((btn) => {
+      const isMatch = btn.dataset.light === state.lightTemp;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+  }
+
+  function tickLights(dt, elapsed) {
+    const T = lightTarget;
+    let maxDelta = 0;
+
+    if (!lightsConverged) {
+      const k = 1 - Math.exp(-dt * 3.6);
+      for (let i = 0; i < LIGHT_COLOR_KEYS.length; i++) {
+        const key = LIGHT_COLOR_KEYS[i];
+        const a = lightNow[key];
+        const b = T[key];
+        for (let c = 0; c < 3; c++) {
+          const diff = b[c] - a[c];
+          if (Math.abs(diff) > maxDelta) maxDelta = Math.abs(diff);
+          a[c] += diff * k;
+        }
+      }
+      for (let i = 0; i < LIGHT_SCALAR_KEYS.length; i++) {
+        const key = LIGHT_SCALAR_KEYS[i];
+        const diff = T[key] - lightNow[key];
+        if (Math.abs(diff) > maxDelta) maxDelta = Math.abs(diff);
+        lightNow[key] += diff * k;
+      }
+
+      if (maxDelta < 1e-4) {
+        for (let i = 0; i < LIGHT_COLOR_KEYS.length; i++) {
+          const key = LIGHT_COLOR_KEYS[i];
+          lightNow[key][0] = T[key][0];
+          lightNow[key][1] = T[key][1];
+          lightNow[key][2] = T[key][2];
+        }
+        for (let i = 0; i < LIGHT_SCALAR_KEYS.length; i++) {
+          const key = LIGHT_SCALAR_KEYS[i];
+          lightNow[key] = T[key];
+        }
+        lightsConverged = true;
+      }
+
+      keyLight.color.setRGB(lightNow.key[0], lightNow.key[1], lightNow.key[2]);
+      keyLight.intensity = lightNow.keyInt;
+      rimLight.color.setRGB(lightNow.rim[0], lightNow.rim[1], lightNow.rim[2]);
+      rimLight.intensity = lightNow.rimInt;
+      topLight.color.setRGB(lightNow.top[0], lightNow.top[1], lightNow.top[2]);
+      topLight.intensity = lightNow.topInt;
+
+      if (opticalUniforms) {
+        opticalUniforms.uCoreColor.value.setRGB(
+          lightNow.crystalCore[0],
+          lightNow.crystalCore[1],
+          lightNow.crystalCore[2]
+        );
+        opticalUniforms.uFeatherColor.value.setRGB(
+          lightNow.featherCore[0],
+          lightNow.featherCore[1],
+          lightNow.featherCore[2]
+        );
+      }
+
+      if (sparkleMaterial) {
+        sparkleMaterial.uniforms.uColor.value.setRGB(
+          lightNow.sparkle[0],
+          lightNow.sparkle[1],
+          lightNow.sparkle[2]
+        );
+        const lit = Math.min(1, (lightNow.coolEmission + lightNow.warmEmission) / 70);
+        sparkleMaterial.uniforms.uIntensity.value = (0.35 + 0.65 * lit) * sparkleIntensityScale;
+      }
+    }
+
+    const breathe = prefersReducedMotion()
+      ? 1.0
+      : 1 + Math.sin(elapsed * 1.45) * 0.024 + Math.sin(elapsed * 3.9 + 1.1) * 0.010;
+
+    for (let i = 0; i < coreLights.length; i++) {
+      const light = coreLights[i];
+      if (!lightsConverged) {
+        light.color.setRGB(lightNow.core[0], lightNow.core[1], lightNow.core[2]);
+      }
+      light.intensity = lightNow.coreInt * (light.userData.weight || 0) * breathe;
+    }
+
+    const coolVal = lightNow.coolEmission * EMISSION_SCALE * breathe;
+    for (let i = 0; i < matGroups.ledCool.length; i++) {
+      matGroups.ledCool[i].emissiveIntensity = coolVal;
+    }
+
+    const warmVal = lightNow.warmEmission * EMISSION_SCALE * breathe;
+    for (let i = 0; i < matGroups.ledWarm.length; i++) {
+      matGroups.ledWarm[i].emissiveIntensity = warmVal;
+    }
+
+    if (opticalUniforms) {
+      opticalUniforms.uCorePower.value = lightNow.crystalPower * breathe;
+      opticalUniforms.uFeatherPower.value = lightNow.featherPower * breathe;
+    }
+  }
+
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - x, 3);
+  }
+
+  function stepDownQualityIfNeeded(dt) {
+    if (!postFx || qualityTier >= 2 || cameraTween || !hasCompiledInitial) return;
+    fpsAccumTime += dt;
+    fpsAccumFrames += 1;
+    if (fpsAccumFrames < 45) return;
+
+    const avgFps = fpsAccumFrames / Math.max(fpsAccumTime, 0.001);
+    fpsAccumTime = 0;
+    fpsAccumFrames = 0;
+
+    if (avgFps >= 32) return;
+
+    const viewport = document.getElementById('threeViewport');
+    if (qualityTier === 0) {
+      qualityTier = 1;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+      if (viewport && viewport.clientWidth && viewport.clientHeight) {
+        renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+        postFx.setQuality({ samples: isMobileDevice ? 0 : 2, levels: 5 });
+        postFx.setSize(viewport.clientWidth, viewport.clientHeight);
+      } else {
+        postFx.setQuality({ samples: isMobileDevice ? 0 : 2, levels: 5 });
+      }
+      sparkleIntensityScale = 0.85;
+      lightsConverged = false;
+    } else if (qualityTier === 1) {
+      qualityTier = 2;
+      postFx.setQuality({
+        samples: 0,
+        levels: 4,
+        bloomRadius: 0.90,
+        bloomStrength: 0.075,
+      });
+      sparkleIntensityScale = 0.72;
+      lightsConverged = false;
+    }
+  }
+
+  function shouldRenderLoopRun() {
+    return (
+      showroomInitialized &&
+      !webglFailed &&
+      !contextLost &&
+      viewerVisible &&
+      !document.hidden
+    );
+  }
+
+  let animateFnRef = null;
+  function syncRenderLoop() {
+    if (shouldRenderLoopRun()) {
+      if (rafId === null && animateFnRef) {
+        if (clock) clock.getDelta();
+        fpsAccumTime = 0;
+        fpsAccumFrames = 0;
+        rafId = requestAnimationFrame(animateFnRef);
+      }
+    } else if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function initThreeShowroom(initialModelId) {
+    if (showroomInitialized) return;
+    showroomInitialized = true;
+
+    const THREE = window.THREE;
+    const viewport = document.getElementById('threeViewport');
+    const canvas = document.getElementById('chandelierCanvas');
+    if (!viewport || !canvas || !THREE) {
+      showWebglFallback();
+      return;
+    }
+
+    scene = new THREE.Scene();
+
+    const width = viewport.clientWidth || 800;
+    const height = viewport.clientHeight || 520;
+
+    camera = new THREE.PerspectiveCamera(36, width / height, 0.05, 100);
+    defaultCameraPos = new THREE.Vector3(0, -0.3, 5.4);
+    defaultTarget = new THREE.Vector3(0, 0, 0);
+    camera.position.copy(defaultCameraPos);
+
+    const willUsePostFx = Boolean(window.YagtyPostFX && window.WebGL2RenderingContext);
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: !willUsePostFx,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (err) {
+      console.warn('[3D Showroom] WebGLRenderer failed:', err);
+      showWebglFallback();
+      return;
+    }
+
+    if (!renderer || !renderer.getContext()) {
+      showWebglFallback();
+      return;
+    }
+
+    const maxDpr = isMobileDevice || isLowMemDevice ? 1.25 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+    renderer.setSize(width, height);
+    renderer.setClearColor(0x000000, 0);
+    if ('outputEncoding' in renderer && THREE.sRGBEncoding) {
+      renderer.outputEncoding = THREE.sRGBEncoding;
+    }
+
+    if (window.YagtyPostFX && renderer.capabilities.isWebGL2) {
+      try {
+        const initSamples = isMobileDevice ? (isLowMemDevice ? 0 : 2) : (isLowMemDevice ? 2 : 4);
+        const initLevels = isMobileDevice ? 5 : 6;
+        postFx = new window.YagtyPostFX(renderer, { levels: initLevels, samples: initSamples });
+        postFx.setSize(width, height);
+        postFx.params.bloomStrength = 0.068;
+        postFx.params.bloomThreshold = 2.3;
+        postFx.params.bloomKnee = 0.5;
+        postFx.params.bloomRadius = 0.82;
+        postFx.params.exposure = 1.02;
+        renderer.toneMapping = THREE.NoToneMapping;
+      } catch (err) {
+        console.warn('[3D Showroom] PostFX disabled:', err);
+        postFx = null;
+      }
+    }
+    if (!postFx) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+    }
+
+    const env = getStudioEnvironment(state.lightTemp);
+    if (env) {
+      scene.environment = env;
+    } else if (THREE.PMREMGenerator && THREE.RoomEnvironment) {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const room = new THREE.RoomEnvironment();
+      const rt = pmremGenerator.fromScene(room, 0.04);
+      envCache[state.lightTemp] = { rt, texture: rt.texture };
+      scene.environment = rt.texture;
+      room.dispose();
+      pmremGenerator.dispose();
+    }
+
+    ambientLight = new THREE.AmbientLight(0xffffff, 0.03);
+    scene.add(ambientLight);
+
+    keyLight = new THREE.DirectionalLight(0xffffff, 0);
+    keyLight.position.set(2.4, 1.5, 2.5);
+    scene.add(keyLight);
+
+    rimLight = new THREE.DirectionalLight(0xffffff, 0);
+    rimLight.position.set(-2.5, 1.3, -1.8);
+    scene.add(rimLight);
+
+    topLight = new THREE.DirectionalLight(0xffffff, 0);
+    topLight.position.set(0.2, 2.8, 1.1);
+    scene.add(topLight);
+
+    staticLightDirs = [
+      keyLight.position.clone().normalize(),
+      rimLight.position.clone().normalize(),
+      topLight.position.clone().normalize(),
+    ];
+
+    swayPivot = new THREE.Group();
+    modelHolder = new THREE.Group();
+    swayPivot.add(modelHolder);
+    scene.add(swayPivot);
+
+    for (let i = 0; i < MAX_CORE_LIGHTS; i++) {
+      const pl = new THREE.PointLight(0xffffff, 0, 5, 2);
+      pl.userData.weight = 0;
+      coreLights.push(pl);
+      modelHolder.add(pl);
+    }
+
+    if (THREE.OrbitControls) {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.enablePan = false;
+      controls.minDistance = 1.8;
+      controls.maxDistance = 10;
+      controls.maxPolarAngle = Math.PI * 0.82;
+      controls.minPolarAngle = Math.PI * 0.16;
+      controls.autoRotate = state.autoRotate;
+      controls.autoRotateSpeed = 0.78;
+      controls.addEventListener('start', () => {
+        cameraTween = null;
+      });
+    }
+
+    if (THREE.GLTFLoader) {
+      gltfLoader = new THREE.GLTFLoader();
+    }
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+      syncRenderLoop();
+      setLoaderVisible(false);
+    });
+
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      disposeEnvCache();
+      if (window.YagtyDisposeEnvironmentResources) {
+        window.YagtyDisposeEnvironmentResources();
+      }
+      const restoredEnv = getStudioEnvironment(state.lightTemp);
+      if (restoredEnv && scene) scene.environment = restoredEnv;
+      if (postFx) {
+        postFx.dispose();
+        postFx = null;
+      }
+      if (window.YagtyPostFX && renderer && renderer.capabilities.isWebGL2) {
+        try {
+          const w = viewport.clientWidth || 800;
+          const h = viewport.clientHeight || 520;
+          const restoreSamples =
+            qualityTier >= 2
+              ? 0
+              : qualityTier === 1
+                ? isMobileDevice
+                  ? 0
+                  : 2
+                : isMobileDevice
+                  ? isLowMemDevice
+                    ? 0
+                    : 2
+                  : isLowMemDevice
+                    ? 2
+                    : 4;
+          const restoreLevels = qualityTier >= 2 ? 4 : qualityTier === 1 ? 5 : isMobileDevice ? 5 : 6;
+          postFx = new window.YagtyPostFX(renderer, { levels: restoreLevels, samples: restoreSamples });
+          postFx.setSize(w, h);
+          postFx.params.bloomStrength = qualityTier >= 2 ? 0.075 : 0.068;
+          postFx.params.bloomThreshold = 2.3;
+          postFx.params.bloomKnee = 0.5;
+          postFx.params.bloomRadius = qualityTier >= 2 ? 0.90 : 0.82;
+          postFx.params.exposure = 1.02;
+          renderer.toneMapping = THREE.NoToneMapping;
+        } catch (err) {
+          console.warn('[3D Showroom] PostFX restore failed:', err);
+          postFx = null;
+        }
+      }
+      syncRenderLoop();
+    });
+
+    function zoomBy(factor) {
+      if (!controls) return;
+      cameraTween = null;
+      const dir = camera.position.clone().sub(controls.target);
+      const nextDist = Math.min(controls.maxDistance, Math.max(controls.minDistance, dir.length() * factor));
+      dir.setLength(nextDist);
+      camera.position.copy(controls.target).add(dir);
+    }
+
+    function resetCameraView() {
+      if (activeModelInfo) {
+        applyFraming(activeModelInfo, true);
+      } else if (defaultCameraPos) {
+        camera.position.copy(defaultCameraPos);
+        if (controls) {
+          controls.target.copy(defaultTarget);
+          controls.update();
+        }
+      }
+    }
+
+    function orbitByAngle(dAzimuth, dPolar) {
+      if (!controls) return;
+      cameraTween = null;
+      const offset = camera.position.clone().sub(controls.target);
+      const spherical = new THREE.Spherical().setFromVector3(offset);
+      spherical.theta += dAzimuth;
+      spherical.phi = Math.max(controls.minPolarAngle, Math.min(controls.maxPolarAngle, spherical.phi + dPolar));
+      offset.setFromSpherical(spherical);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    }
+
+    canvas.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowLeft':
+          e.preventDefault();
+          orbitByAngle(0.14, 0);
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          orbitByAngle(-0.14, 0);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          orbitByAngle(0, -0.1);
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          orbitByAngle(0, 0.1);
+          break;
+        case '+':
+        case '=':
+          e.preventDefault();
+          zoomBy(0.86);
+          break;
+        case '-':
+        case '_':
+          e.preventDefault();
+          zoomBy(1.16);
+          break;
+        case 'r':
+        case 'R':
+          e.preventDefault();
+          resetCameraView();
+          break;
+        default:
+          break;
+      }
+    });
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => zoomBy(0.84));
+    document.getElementById('btnZoomOut').addEventListener('click', () => zoomBy(1.18));
+    document.getElementById('btnResetCamera').addEventListener('click', resetCameraView);
+
+    const btnAutoRotate = document.getElementById('btnAutoRotate');
+    if (btnAutoRotate) {
+      btnAutoRotate.classList.toggle('is-active', state.autoRotate);
+      btnAutoRotate.setAttribute('aria-pressed', String(state.autoRotate));
+      btnAutoRotate.addEventListener('click', () => {
+        state.autoRotate = !state.autoRotate;
+        if (controls) controls.autoRotate = state.autoRotate;
+        btnAutoRotate.classList.toggle('is-active', state.autoRotate);
+        btnAutoRotate.setAttribute('aria-pressed', String(state.autoRotate));
+      });
+    }
+
+    let resizeTimer = null;
+    function handleResize() {
+      const w = viewport.clientWidth;
+      const h = viewport.clientHeight;
+      if (!w || !h || contextLost) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      if (postFx) postFx.setSize(w, h);
+      if (activeModelInfo) {
+        const frame = computeFraming(activeModelInfo);
+        defaultCameraPos = frame.position.clone();
+        if (controls) {
+          controls.minDistance = frame.dist * 0.32;
+          controls.maxDistance = frame.dist * 1.95;
+        }
+      }
+    }
+
+    function scheduleResize() {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(handleResize, 100);
+    }
+
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(scheduleResize).observe(viewport);
+    } else {
+      window.addEventListener('resize', scheduleResize);
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => {
+          viewerVisible = entries.some((e) => e.isIntersecting);
+          syncRenderLoop();
+        },
+        { threshold: 0.01 }
+      ).observe(viewport);
+    }
+
+    document.addEventListener('visibilitychange', syncRenderLoop);
+    window.addEventListener('pagehide', disposeAllResources);
+
+    clock = new THREE.Clock();
+    const glowCenter = new THREE.Vector2(0.5, 0.5);
+    const tmpV = new THREE.Vector3();
+    const look = { glowColor: { r: 1, g: 0.86, b: 0.6 }, glowStrength: 0.014, glowCenter, time: 0 };
+
+    animateFnRef = function animate() {
+      if (!shouldRenderLoopRun()) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(animateFnRef);
+
+      const rawDt = clock.getDelta();
+      const dt = Math.min(rawDt, 0.1);
+      const elapsed = clock.elapsedTime;
+
+      tickLights(dt, elapsed);
+
+      const motionReduced = prefersReducedMotion();
+      if (swayPivot) {
+        if (!motionReduced) {
+          swayPivot.rotation.z = Math.sin(elapsed * 0.52) * 0.007 + Math.sin(elapsed * 1.31) * 0.0018;
+          swayPivot.rotation.x = Math.sin(elapsed * 0.41 + 1.2) * 0.005;
+          swayPivot.updateMatrix();
+          swayPivot.updateMatrixWorld(true);
+        }
+      }
+
+      if (opticalUniforms && activeModelInfo) {
+        const positions = activeModelInfo.core.positions;
+        for (let i = 0; i < MAX_CORE_LIGHTS; i++) {
+          if (positions[i]) {
+            opticalUniforms.uCorePos.value[i].copy(positions[i]).applyMatrix4(modelHolder.matrixWorld);
+          }
+        }
+      }
+
+      if (cameraTween) {
+        const k = Math.min(1, (performance.now() - cameraTween.start) / cameraTween.dur);
+        camera.position.lerpVectors(cameraTween.from, cameraTween.to, easeOutCubic(k));
+        if (k >= 1) cameraTween = null;
+      }
+
+      if (controls) controls.update();
+
+      if (sparkleMaterial) {
+        const u = sparkleMaterial.uniforms;
+        u.uTime.value = elapsed;
+        u.uBufferH.value = renderer.domElement.height;
+      }
+
+      if (postFx) {
+        if (activeModelInfo) {
+          tmpV.copy(activeModelInfo.center);
+          modelHolder.localToWorld(tmpV);
+          tmpV.project(camera);
+          glowCenter.set(tmpV.x * 0.5 + 0.5, tmpV.y * 0.5 + 0.5);
+        }
+        look.glowColor.r = lightNow.halo[0];
+        look.glowColor.g = lightNow.halo[1];
+        look.glowColor.b = lightNow.halo[2];
+        look.glowStrength = lightNow.haloInt * Math.min(1, (lightNow.coolEmission + lightNow.warmEmission) / 60 + 0.25);
+        look.time = elapsed;
+        postFx.render(scene, camera, look);
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      stepDownQualityIfNeeded(dt);
+    };
+
+    applyLightTemperature(state.lightTemp);
+    selectShowroomModel(initialModelId || state.activeModelId || '1');
+    syncRenderLoop();
+  }
+
+  function ensureShowroomInitialized(initialModelId) {
+    if (!showroomInitialized) {
+      initThreeShowroom(initialModelId);
+    }
+  }
+
+  function initShowroomTriggers() {
+    const showroomSection = document.getElementById('showroom-3d');
+    if (!showroomSection) return;
+
+    // Bind interactive controls so clicking them boots 3D immediately if not yet initialized
+    document.querySelectorAll('.model-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.model;
+        if (!showroomInitialized) {
+          ensureShowroomInitialized(id);
+        } else {
+          selectShowroomModel(id);
+        }
+      });
+      tab.addEventListener('pointerenter', () => {
+        if (showroomInitialized) prefetchModel(tab.dataset.model);
+      });
+      tab.addEventListener('focus', () => {
+        if (showroomInitialized) prefetchModel(tab.dataset.model);
+      });
+    });
+
+    document.querySelectorAll('.seg-btn[data-light]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lightTemp = btn.dataset.light;
+        if (!showroomInitialized) {
+          ensureShowroomInitialized(state.activeModelId);
+        } else {
+          applyLightTemperature(btn.dataset.light);
+        }
+      });
+    });
+
+    const glbInput = document.getElementById('glbFileInput');
+    if (glbInput) {
+      glbInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        ensureShowroomInitialized(state.activeModelId);
+        loadCustomGlbFile(file);
+        glbInput.value = '';
+      });
+    }
+
+    const noticeRetryBtn = document.getElementById('viewerNoticeRetryBtn');
+    if (noticeRetryBtn) {
+      noticeRetryBtn.addEventListener('click', () => {
+        setViewerNotice(null);
+        ensureShowroomInitialized(state.activeModelId);
+        loadChandelierModel(state.activeModelId);
+      });
+    }
+
+    document.querySelectorAll('a[href="#showroom-3d"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        ensureShowroomInitialized(state.activeModelId);
+      });
+    });
+
+    if (window.location.hash === '#showroom-3d') {
+      ensureShowroomInitialized(state.activeModelId);
+      return;
+    }
+
+    // Lazy boot when #showroom-3d approaches viewport (zero main-thread freeze at hero load)
+    if ('IntersectionObserver' in window) {
+      const bootObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            bootObserver.disconnect();
+            ensureShowroomInitialized(state.activeModelId);
+          }
+        },
+        { rootMargin: '120px 0px', threshold: 0.01 }
+      );
+      bootObserver.observe(showroomSection);
+    } else {
+      ensureShowroomInitialized(state.activeModelId);
+    }
+  }
+
+  /* ========================================================================
+     5B. HERO STAGE & FULLSCREEN 3D
+     ======================================================================== */
+  const HERO_PIECE_MAP = {
+    '1': { productId: 'ys-01', index: '01 / 03', specKey: 'showroom.spec1', w: 1024, h: 1280 },
+    '2': { productId: 'ys-02', index: '02 / 03', specKey: 'showroom.spec2', w: 1024, h: 1280 },
+    '3': { productId: 'ys-08', index: '03 / 03', specKey: 'showroom.spec3', w: 720, h: 1280 },
+  };
+
+  function syncHeroStageUI() {
+    const piece = HERO_PIECE_MAP[state.heroPiece] || HERO_PIECE_MAP['1'];
+    const prod = catalogProducts.find((p) => p.id === piece.productId) || PRODUCTS.find((p) => p.id === piece.productId);
+    const numEl = document.getElementById('heroPieceNumber');
+    const nameEl = document.getElementById('heroPieceName');
+    const specEl = document.getElementById('heroPieceSpec');
+    const heroEl = document.getElementById('hero');
+
+    if (numEl) numEl.textContent = piece.index;
+    if (nameEl && prod) nameEl.textContent = prod.name[state.lang];
+    if (specEl) specEl.textContent = t(piece.specKey);
+    if (heroEl) heroEl.setAttribute('data-hero-light', state.heroTemp);
+
+    document.querySelectorAll('.hero-piece-btn[data-hero-piece]').forEach((btn) => {
+      const match = btn.dataset.heroPiece === state.heroPiece;
+      btn.classList.toggle('is-active', match);
+      btn.setAttribute('aria-selected', String(match));
+    });
+
+    document.querySelectorAll('.hero-light-btn[data-hero-temp]').forEach((btn) => {
+      const match = btn.dataset.heroTemp === state.heroTemp;
+      btn.classList.toggle('is-active', match);
+      btn.setAttribute('aria-pressed', String(match));
+    });
+  }
+
+  let heroImgReqId = 0;
+
+  function updateHeroSculptureImage() {
+    const imgEl = document.getElementById('heroSculptureImg');
+    if (!imgEl) return;
+    const piece = HERO_PIECE_MAP[state.heroPiece] || HERO_PIECE_MAP['1'];
+    const nextSrc = `assets/images/studio-avize${state.heroPiece}-${state.heroTemp}.jpg`;
+    const reqId = ++heroImgReqId;
+
+    if (imgEl.getAttribute('src') === nextSrc) {
+      imgEl.classList.remove('is-switching');
+      return;
+    }
+
+    const prod = catalogProducts.find((p) => p.id === piece.productId) || PRODUCTS.find((p) => p.id === piece.productId);
+    const altText = prod ? `Ýagty Şäher — ${prod.name[state.lang] || prod.name.tm}` : imgEl.alt;
+
+    if (prefersReducedMotion()) {
+      imgEl.src = nextSrc;
+      imgEl.alt = altText;
+      imgEl.width = piece.w;
+      imgEl.height = piece.h;
+      return;
+    }
+
+    imgEl.classList.add('is-switching');
+    const preload = new Image();
+    preload.onload = () => {
+      if (reqId !== heroImgReqId) return;
+      imgEl.src = nextSrc;
+      imgEl.alt = altText;
+      imgEl.width = piece.w;
+      imgEl.height = piece.h;
+      requestAnimationFrame(() => {
+        if (reqId === heroImgReqId) imgEl.classList.remove('is-switching');
+      });
+    };
+    preload.onerror = () => {
+      if (reqId === heroImgReqId) imgEl.classList.remove('is-switching');
+    };
+    preload.src = nextSrc;
+  }
+
+  function initHeroStage() {
+    document.querySelectorAll('.hero-piece-btn[data-hero-piece]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.heroPiece = btn.dataset.heroPiece;
+        syncHeroStageUI();
+        updateHeroSculptureImage();
+      });
+    });
+
+    document.querySelectorAll('.hero-light-btn[data-hero-temp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.heroTemp = btn.dataset.heroTemp;
+        syncHeroStageUI();
+        updateHeroSculptureImage();
+      });
+    });
+
+    function jumpFromHeroTo3D() {
+      state.lightTemp = state.heroTemp;
+      openModelInShowroom(state.heroPiece);
+      if (showroomInitialized) {
+        applyLightTemperature(state.heroTemp);
+      }
+    }
+
+    const inspectBtn = document.getElementById('heroInspect3D');
+    if (inspectBtn) {
+      inspectBtn.addEventListener('click', jumpFromHeroTo3D);
+    }
+
+    const enterBtn = document.getElementById('heroEnter3D');
+    if (enterBtn) {
+      enterBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        jumpFromHeroTo3D();
+      });
+    }
+
+    syncHeroStageUI();
+  }
+
+  function updateFullscreenButtonLabel() {
+    const btn = document.getElementById('btnFullscreen3D');
+    const stage = document.getElementById('showroomStage');
+    if (!btn || !stage) return;
+    const isFs = document.fullscreenElement === stage || stage.classList.contains('is-fullscreen');
+    btn.setAttribute('aria-pressed', String(isFs));
+    const labelSpan = btn.querySelector('span');
+    if (labelSpan) {
+      labelSpan.textContent = isFs ? t('showroom.exitFullscreen') : t('showroom.fullscreen');
+    }
+  }
+
+  function initFullscreen3D() {
+    const btn = document.getElementById('btnFullscreen3D');
+    const stage = document.getElementById('showroomStage');
+    if (!btn || !stage) return;
+
+    function toggleFullscreen() {
+      ensureShowroomInitialized(state.activeModelId);
+      const isNativeFs = document.fullscreenElement === stage;
+      const isCssFs = stage.classList.contains('is-fullscreen');
+
+      if (isNativeFs) {
+        document.exitFullscreen().catch(() => {});
+        return;
+      }
+      if (isCssFs) {
+        stage.classList.remove('is-fullscreen');
+        document.body.classList.remove('modal-open');
+        updateFullscreenButtonLabel();
+        window.dispatchEvent(new Event('resize'));
+        return;
+      }
+
+      if (stage.requestFullscreen) {
+        stage.requestFullscreen().catch(() => {
+          stage.classList.add('is-fullscreen');
+          document.body.classList.add('modal-open');
+          updateFullscreenButtonLabel();
+          window.dispatchEvent(new Event('resize'));
+        });
+      } else {
+        stage.classList.add('is-fullscreen');
+        document.body.classList.add('modal-open');
+        updateFullscreenButtonLabel();
+        window.dispatchEvent(new Event('resize'));
+      }
+    }
+
+    btn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      updateFullscreenButtonLabel();
+      window.dispatchEvent(new Event('resize'));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && stage.classList.contains('is-fullscreen')) {
+        stage.classList.remove('is-fullscreen');
+        document.body.classList.remove('modal-open');
+        updateFullscreenButtonLabel();
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+    updateFullscreenButtonLabel();
+  }
+
+  /* ========================================================================
+     6. LIVE CATALOG HYDRATION & PUBLIC APP BRIDGE (window.YAGTY_APP)
+     ======================================================================== */
+  async function refreshCatalogFromServer() {
+    if (window.location.protocol === 'file:') return;
+    try {
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload && Array.isArray(payload.products)) {
+        catalogProducts = payload.products.map(normalizeProduct);
+        renderCatalog();
+        syncFavoritesUI();
+        syncHeroStageUI();
+        if (state.activeProductId) {
+          const stillExists = catalogProducts.some((p) => p.id === state.activeProductId);
+          if (stillExists) {
+            populateModal(state.activeProductId);
+          } else {
+            closeModal();
+          }
+        }
+      }
+    } catch {
+      // Offline / static preview fallback stays on built-in PRODUCTS
+    }
+  }
+
+  function applySiteSettings(settings) {
+    if (!settings || typeof settings !== 'object') return;
+    siteSettings = settings;
+    window.__YS_SITE_SETTINGS = settings;
+    const lang = state.lang;
+
+    if (settings.whatsapp) {
+      const cleanWa = String(settings.whatsapp).replace(/\D/g, '');
+      if (cleanWa) {
+        WHATSAPP_NUMBER = cleanWa;
+        document.querySelectorAll('a[href^="https://wa.me/"]').forEach((a) => {
+          if (a.id === 'modalWhatsappBtn' || a.id === 'favoritesFloatingWa' || a.id === 'favoritesWhatsappBtn') return;
+          a.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+        });
+      }
+    }
+
+    if (settings.phone) {
+      const telClean = String(settings.phone).replace(/[^\d+]/g, '');
+      document.querySelectorAll('a[href^="tel:"]').forEach((a) => {
+        if (telClean) a.href = `tel:${telClean}`;
+        if (!a.querySelector('[data-i18n]')) {
+          a.textContent = settings.phone;
+        }
+      });
+    }
+
+    const igBtn = document.getElementById('footerInstagramBtn');
+    if (igBtn) {
+      if (settings.instagram) {
+        igBtn.href = settings.instagram;
+        igBtn.hidden = false;
+      } else {
+        igBtn.hidden = true;
+      }
+    }
+
+    const addrVal = settings.address && (settings.address[lang] || settings.address.tm);
+    if (addrVal) {
+      document.querySelectorAll('[data-ys-i18n="address"]').forEach((el) => {
+        el.textContent = addrVal;
+      });
+    }
+    const hoursVal = settings.hours && (settings.hours[lang] || settings.hours.tm);
+    if (hoursVal) {
+      document.querySelectorAll('[data-ys-i18n="hours"]').forEach((el) => {
+        el.textContent = hoursVal;
+      });
+    }
+
+    // Baş sahypa Banner ýazgylary (diňe doldurylan bolsa çalşyrar)
+    const bannerMap = [
+      ['banner_badge', '[data-i18n="hero.edition"]'],
+      ['banner_title', '[data-i18n="hero.titleLine1"]'],
+      ['banner_accent', '[data-i18n="hero.titleItalic"]'],
+      ['banner_desc', '[data-i18n="hero.desc"]'],
+    ];
+    bannerMap.forEach(([key, sel]) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const custom = settings[key] && (settings[key][lang] || settings[key].tm);
+      if (custom) {
+        el.textContent = custom;
+      } else {
+        const i18nKey = el.getAttribute('data-i18n');
+        if (i18nKey) el.textContent = t(i18nKey);
+      }
+    });
+
+    const videoEl = document.getElementById('showroomVideo');
+    if (videoEl) {
+      if (settings.hero_poster && videoEl.getAttribute('poster') !== settings.hero_poster) {
+        videoEl.setAttribute('poster', settings.hero_poster);
+      }
+      if (settings.hero_video && videoEl.getAttribute('src') !== settings.hero_video) {
+        videoEl.setAttribute('src', settings.hero_video);
+        videoEl.load();
+      }
+    }
+
+    const atelierImg = document.querySelector('.maison-plate__img');
+    if (atelierImg && settings.atelier_image && atelierImg.getAttribute('src') !== settings.atelier_image) {
+      atelierImg.setAttribute('src', settings.atelier_image);
+    }
+
+    syncFavoritesUI();
+    if (state.activeProductId) {
+      populateModal(state.activeProductId);
+    }
+  }
+
+  async function refreshSettingsFromServer() {
+    if (window.location.protocol === 'file:') return;
+    try {
+      const res = await fetch('/api/settings', { cache: 'no-store' });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload && payload.settings) {
+        applySiteSettings(payload.settings);
+      }
+    } catch {
+      // Static preview fallback keeps HTML defaults
+    }
+  }
+
+  window.YAGTY_APP = {
+    getProducts: () => catalogProducts,
+    setProducts: (list) => {
+      if (!Array.isArray(list)) return;
+      catalogProducts = list.map(normalizeProduct);
+      renderCatalog();
+      syncFavoritesUI();
+      syncHeroStageUI();
+    },
+    upsertProduct: (product) => {
+      const normalized = normalizeProduct(product);
+      const idx = catalogProducts.findIndex((p) => p.id === normalized.id);
+      if (idx === -1) {
+        catalogProducts.unshift(normalized);
+      } else {
+        catalogProducts[idx] = normalized;
+      }
+      renderCatalog();
+      syncFavoritesUI();
+      if (state.activeProductId === normalized.id) {
+        populateModal(normalized.id);
+      }
+    },
+    removeProduct: (productId) => {
+      catalogProducts = catalogProducts.filter((p) => p.id !== productId);
+      if (state.activeProductId === productId) closeModal();
+      renderCatalog();
+      syncFavoritesUI();
+    },
+    refreshCatalogFromServer,
+    refreshSettingsFromServer,
+    applySiteSettings,
+    renderCatalog,
+    getLang: () => state.lang,
+    t,
+    showToast,
+  };
+
+  /* ========================================================================
+     7. BOOTSTRAP APPLICATION
+     ======================================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    initNavigation();
+    initHeroStage();
+    initCalculator();
+    initCatalog();
+    initFavorites();
+    initModal();
+    initVideoShowcase();
+    initFullscreen3D();
+    applyLanguage(state.lang);
+    initScrollReveal();
+
+    // Render static HTML icons once (catalog uses cached SVG strings)
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+
+    initShowroomTriggers();
+    refreshCatalogFromServer();
+    refreshSettingsFromServer();
+  });
+})();
+
+/* =========================================
+   Luxury Smooth Cursor + Liquid Ribbon Tail
+   ========================================= */
+(() => {
+  if (window.__luxCursorInitialized) return;
+  window.__luxCursorInitialized = true;
+
+  function initLuxCursor() {
+    // 1) CSS
+    const oldStyle = document.getElementById("luxCursorStyle");
+    if (oldStyle) oldStyle.remove();
+
+    const style = document.createElement("style");
+    style.id = "luxCursorStyle";
+    style.textContent = `
+      body.has-lux-cursor,
+      body.has-lux-cursor a,
+      body.has-lux-cursor button,
+      body.has-lux-cursor [role="button"],
+      body.has-lux-cursor [role="tab"],
+      body.has-lux-cursor canvas,
+      body.has-lux-cursor img {
+        cursor: none !important;
+      }
+
+      body.has-lux-cursor input[type="text"],
+      body.has-lux-cursor input[type="number"],
+      body.has-lux-cursor textarea,
+      body.has-lux-cursor select {
+        cursor: text !important;
+      }
+
+      .lux-cursor-trail {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 2147483646;
+      }
+
+      .lux-cursor {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2147483647;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+      }
+
+      .lux-cursor.is-visible { opacity: 1; }
+      .lux-cursor.is-hidden { opacity: 0 !important; }
+
+      .lux-cursor__ring,
+      .lux-cursor__dot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        will-change: transform;
+        pointer-events: none;
+      }
+
+      .lux-cursor__dot {
+        width: 7px;
+        height: 7px;
+        margin: -3.5px 0 0 -3.5px;
+        border-radius: 50%;
+        background: #EFE0C2;
+        box-shadow: 0 0 12px rgba(239, 224, 194, 0.9), 0 0 24px rgba(217, 190, 137, 0.55);
+        transition: opacity 0.2s ease;
+      }
+
+      .lux-cursor__circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(217, 190, 137, 0.65);
+        background: rgba(217, 190, 137, 0.06);
+        transform: translate(-50%, -50%) scale(1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        transition:
+          width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.28s ease,
+          border-color 0.28s ease,
+          box-shadow 0.28s ease,
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .lux-cursor__label {
+        font-family: "Manrope", sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #EFE0C2;
+        opacity: 0;
+        transform: scale(0.75);
+        transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        user-select: none;
+        white-space: nowrap;
+      }
+
+      .lux-cursor.is-hover .lux-cursor__circle {
+        width: 46px;
+        height: 46px;
+        border-color: rgba(239, 224, 194, 0.92);
+        background: rgba(217, 190, 137, 0.14);
+        box-shadow: 0 0 22px rgba(217, 190, 137, 0.22);
+      }
+
+      .lux-cursor.is-label .lux-cursor__circle {
+        width: 74px;
+        height: 74px;
+        border-color: rgba(217, 190, 137, 0.88);
+        background: rgba(12, 11, 10, 0.76);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.48),
+          inset 0 0 14px rgba(217, 190, 137, 0.18);
+      }
+
+      .lux-cursor.is-label .lux-cursor__label {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .lux-cursor.is-label .lux-cursor__dot {
+        opacity: 0;
+      }
+
+      .lux-cursor.is-pressed .lux-cursor__circle {
+        transform: translate(-50%, -50%) scale(0.84);
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 2) Eski elemanları temizle
+    const oldCursor = document.getElementById("luxCursor");
+    if (oldCursor) oldCursor.remove();
+    const oldCanvas = document.getElementById("luxCursorTrail");
+    if (oldCanvas) oldCanvas.remove();
+
+    // 3) Kuyruk Canvas'ı oluştur
+    const canvas = document.createElement("canvas");
+    canvas.id = "luxCursorTrail";
+    canvas.className = "lux-cursor-trail";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    // 4) Mevcut imleç DOM'u
+    const root = document.createElement("div");
+    root.className = "lux-cursor";
+    root.id = "luxCursor";
+    root.setAttribute("aria-hidden", "true");
+    root.innerHTML = `
+      <div class="lux-cursor__ring" id="luxCursorRing">
+        <div class="lux-cursor__circle">
+          <span class="lux-cursor__label" id="luxCursorLabel">VIEW</span>
+        </div>
+      </div>
+      <div class="lux-cursor__dot" id="luxCursorDot"></div>
+    `;
+    document.body.appendChild(root);
+
+    const ring = root.querySelector("#luxCursorRing");
+    const dot = root.querySelector("#luxCursorDot");
+    const label = root.querySelector("#luxCursorLabel");
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    let dotX = mouseX;
+    let dotY = mouseY;
+    let initialized = false;
+    let active = false;
+    let isHidden = false;
+
+    // Kuyruk ayarları (kısa, tatlı ve akıcı)
+    const TRAIL_COUNT = 18;
+    const trail = Array.from({ length: TRAIL_COUNT }, () => ({ x: mouseX, y: mouseY }));
+    const sparks = [];
+
+    const RING_EASE = 0.14;
+    const DOT_EASE = 0.5;
+
+    const INPUT_SELECTOR =
+      'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select';
+
+    const PHOTO_SELECTOR = [
+      ".sculpture-stage__visual",
+      ".maison-plate__frame",
+      ".modal__media",
+      "#catalogGrid img",
+      '#catalogGrid [class*="media"]',
+      '#catalogGrid [class*="image"]',
+      '#catalogGrid [class*="thumb"]',
+      "#catalogGrid figure",
+      "#catalogGrid picture"
+    ].join(",");
+
+    const INTERACTIVE_SELECTOR = [
+      "a",
+      "button",
+      '[role="button"]',
+      '[role="tab"]',
+      'input[type="range"]',
+      ".stock-switch-field",
+      "label.btn-stage-tool",
+      "label.upload-trigger"
+    ].join(",");
+
+    function setState(mode, text = "") {
+      isHidden = mode === "hidden";
+      root.classList.toggle("is-hidden", isHidden);
+      root.classList.toggle("is-hover", mode === "hover");
+      root.classList.toggle("is-label", mode === "label");
+      if (mode === "label" && text && label.textContent !== text) {
+        label.textContent = text;
+      }
+    }
+
+    function updateTargetState(target) {
+      if (!target || !(target instanceof Element)) return setState("idle");
+      if (target.closest(INPUT_SELECTOR)) return setState("hidden");
+
+      const customEl = target.closest("[data-cursor]");
+      if (customEl) {
+        const customText = customEl.getAttribute("data-cursor").trim();
+        if (customText === "hide") return setState("hidden");
+        if (customText === "hover") return setState("hover");
+        return setState("label", customText || "VIEW");
+      }
+
+      const interactiveEl = target.closest(INTERACTIVE_SELECTOR);
+      const photoEl = target.closest(PHOTO_SELECTOR);
+
+      if (photoEl && (!interactiveEl || !photoEl.contains(interactiveEl))) {
+        return setState("label", "VIEW");
+      }
+      if (interactiveEl) return setState("hover");
+      if (target.closest("#chandelierCanvas")) return setState("label", "360°");
+      if (target.closest(".video-frame")) return setState("label", "PLAY");
+
+      setState("idle");
+    }
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType === "touch") {
+          active = false;
+          document.body.classList.remove("has-lux-cursor");
+          root.classList.remove("is-visible", "is-pressed");
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          return;
+        }
+
+        const prevX = mouseX;
+        const prevY = mouseY;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+
+        if (!initialized) {
+          ringX = dotX = mouseX;
+          ringY = dotY = mouseY;
+          for (const p of trail) {
+            p.x = mouseX;
+            p.y = mouseY;
+          }
+          initialized = true;
+        } else {
+          // Hızlı hareketlerde zarif altın ışıltı bırak
+          const speed = Math.hypot(mouseX - prevX, mouseY - prevY);
+          if (speed > 8 && sparks.length < 24 && Math.random() < 0.45) {
+            sparks.push({
+              x: dotX + (Math.random() - 0.5) * 6,
+              y: dotY + (Math.random() - 0.5) * 6,
+              vx: (Math.random() - 0.5) * 0.7,
+              vy: (Math.random() - 0.5) * 0.7 - 0.2,
+              life: 1,
+              size: 1 + Math.random() * 1.6
+            });
+          }
+        }
+
+        if (!active) {
+          active = true;
+          document.body.classList.add("has-lux-cursor");
+        }
+
+        root.classList.add("is-visible");
+        updateTargetState(e.target);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") root.classList.add("is-pressed");
+    });
+    window.addEventListener("pointerup", () => root.classList.remove("is-pressed"));
+    document.addEventListener("mouseleave", () => {
+      active = false;
+      root.classList.remove("is-visible", "is-pressed");
+    });
+    window.addEventListener("blur", () => {
+      active = false;
+      root.classList.remove("is-visible", "is-pressed");
+    });
+
+    function drawLiquidTrail() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (!active || isHidden) return;
+
+      // Kuyruk noktalarını yumuşak fizikle takip ettir
+      trail[0].x += (dotX - trail[0].x) * 0.65;
+      trail[0].y += (dotY - trail[0].y) * 0.65;
+      for (let i = 1; i < TRAIL_COUNT; i++) {
+        trail[i].x += (trail[i - 1].x - trail[i].x) * 0.36;
+        trail[i].y += (trail[i - 1].y - trail[i].y) * 0.36;
+      }
+
+      // İmleç durduğunda kuyruğu gizle
+      const totalLen = Math.hypot(
+        trail[0].x - trail[TRAIL_COUNT - 1].x,
+        trail[0].y - trail[TRAIL_COUNT - 1].y
+      );
+
+      if (totalLen > 1.2) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        for (let i = 0; i < TRAIL_COUNT - 1; i++) {
+          const p0 = trail[i];
+          const p1 = trail[i + 1];
+          const t = 1 - i / (TRAIL_COUNT - 1); // 1 (baş) -> 0 (uç)
+
+          // Dış ipeksi altın hare
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = `rgba(217, 190, 137, ${t * t * 0.28})`;
+          ctx.lineWidth = Math.max(0.5, t * 11);
+          ctx.stroke();
+
+          // İç parlak şampan çekirdek
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = `rgba(239, 224, 194, ${t * t * 0.72})`;
+          ctx.lineWidth = Math.max(0.4, t * 3.6);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Mikro altın ışıltı parçacıkları
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life -= 0.035;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(239, 224, 194, ${s.life * 0.85})`;
+        ctx.fill();
+      }
+    }
+
+    function animate() {
+      ringX += (mouseX - ringX) * RING_EASE;
+      ringY += (mouseY - ringY) * RING_EASE;
+      dotX += (mouseX - dotX) * DOT_EASE;
+      dotY += (mouseY - dotY) * DOT_EASE;
+
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+
+      drawLiquidTrail();
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLuxCursor);
+  } else {
+    initLuxCursor();
+  }
+})();

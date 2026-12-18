@@ -1,0 +1,21 @@
+# Gizli dosyalar ve veritabanı
+.env
+data/
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Blender kaynak dosyaları, ham renderlar & büyük çıktılar
+blender/
+*.blend1
+dist/
+
+# Editör / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
