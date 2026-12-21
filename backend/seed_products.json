@@ -89,11 +89,12 @@
   {
     "id": "ys-09",
     "sku": "YS-AP-201",
+    "model3d": "10",
     "studio": true,
     "category": "sconce",
-    "image": "assets/images/sconce-royal-crystal.jpg",
+    "image": "assets/images/studio-avize10-dual.jpg",
     "contain": false,
-    "power": "18W · 3000K Ýyly LED",
+    "power": "18W · 3000K–6000K Dual LED",
     "dimensions": "18 × 52 sm",
     "price": "3 400 TMT",
     "area": "8–14 m²",
@@ -116,11 +117,12 @@
   {
     "id": "ys-10",
     "sku": "YS-AP-205",
+    "model3d": "9",
     "studio": true,
     "category": "sconce",
-    "image": "assets/images/sconce-modern-halo.jpg",
+    "image": "assets/images/studio-avize9-dual.jpg",
     "contain": false,
-    "power": "16W · 3500K Tebigy LED",
+    "power": "16W · 3000K–6000K Dual LED",
     "dimensions": "26 × 26 sm",
     "price": "2 950 TMT",
     "area": "6–12 m²",
@@ -143,8 +145,10 @@
   {
     "id": "ys-03",
     "sku": "YS-MD-401",
+    "model3d": "8",
+    "studio": true,
     "category": "modern",
-    "image": "assets/images/lyustra-modern-ring.jpg",
+    "image": "assets/images/studio-avize8-dual.jpg",
     "contain": false,
     "power": "72W · 3000K–6000K Dimmer LED",
     "dimensions": "Ø 70 × 120 sm",
@@ -167,62 +171,12 @@
     }
   },
   {
-    "id": "ys-04",
-    "sku": "YS-KR-805",
-    "category": "crystal",
-    "image": "assets/images/lyustra-gold-drum.jpg",
-    "contain": false,
-    "power": "96W · 3000K Ýyly Altyn LED",
-    "dimensions": "Ø 75 × 65 sm",
-    "price": "15 200 TMT",
-    "area": "25–40 m²",
-    "name": {
-      "tm": "Şampan Altyn Baraban",
-      "ru": "Золотой Барабан Шампань",
-      "en": "Champagne Gold Tiered Drum"
-    },
-    "material": {
-      "tm": "Ýyly altyn burünç · Galyň K9 kristal",
-      "ru": "Тёплая латунь · Массивный хрусталь K9",
-      "en": "Warm Gold Brass · Heavy-Cut K9 Crystal"
-    },
-    "desc": {
-      "tm": "Üç gatly galyň kristal bloklaryň içinden geçýän ýyly 3000K şöhle otaga ýumşak altyn öwüşgin we rahatlyk berýär.",
-      "ru": "Три концентрических яруса массивных хрустальных призм мягко рассеивают тёплый золотистый свет 3000K.",
-      "en": "Three concentric tiers of thick-cut crystal blocks softly diffuse 3000K warm architectural illumination across the room."
-    }
-  },
-  {
-    "id": "ys-05",
-    "sku": "YS-MD-408",
-    "category": "modern",
-    "image": "assets/images/lyustra-ice-aura.jpg",
-    "contain": false,
-    "power": "84W · 3000K–6000K Dual LED",
-    "dimensions": "Ø 65 × 60 sm",
-    "price": "13 600 TMT",
-    "area": "20–30 m²",
-    "name": {
-      "tm": "Nordic Ice Kristal LED",
-      "ru": "Nordic Ice Кристалл LED",
-      "en": "Nordic Ice Architectural LED"
-    },
-    "material": {
-      "tm": "Buzly kristal blok · Hrom we altyn",
-      "ru": "Ледяной хрусталь · Хром и золото",
-      "en": "Ice-Cut Crystal Blocks · Brushed Alloy"
-    },
-    "desc": {
-      "tm": "Sowuk 6000K we ýyly 3000K arasynda pult bilen üýtgeýän döwrebap kristal LED model — ýatylýan otaglar we iş kabinetleri üçin ideal.",
-      "ru": "Современный хрустальный LED-светильник с переключением спектра 3000K–6000K — идеальный акцент для спальни и кабинета.",
-      "en": "Crisp architectural crystal LED fixture with seamless 3000K–6000K switching, tailored for modern suites and executive offices."
-    }
-  },
-  {
     "id": "ys-06",
     "sku": "YS-KR-812",
+    "model3d": "7",
+    "studio": true,
     "category": "crystal",
-    "image": "assets/images/lyustra-imperial-oval.jpg",
+    "image": "assets/images/studio-avize7-dual.jpg",
     "contain": false,
     "power": "150W · 3000K–6000K LED",
     "dimensions": "Ø 100 × 90 sm",
@@ -247,12 +201,13 @@
   {
     "id": "ys-07",
     "sku": "YS-DX-901",
+    "model3d": "4",
     "featured": true,
     "studio": true,
     "category": "duplex",
-    "image": "assets/images/studio-duplex-lotus.jpg",
+    "image": "assets/images/studio-avize4-dual.jpg",
     "contain": false,
-    "power": "240W · 3000K–4500K LED",
+    "power": "240W · 3000K–6000K Dual LED",
     "dimensions": "Ø 120 × 210 sm",
     "price": "48 000 TMT",
     "area": "60–110 m²",
@@ -270,6 +225,34 @@
       "tm": "Belent potolokly willalar, dubleks merdiwan boşluklary we myhmanhana foýeleri üçin ýörite döredilen monumental lotus dizaýn.",
       "ru": "Монументальная двухуровневая люстра с янтарными лепестками лотоса для вилл, атриумов и лестничных пролётов с высокими потолками.",
       "en": "Monumental high-ceiling masterpiece featuring sculpted lotus petals, amber-gold accents, and cascading K9 crystal tiers for grand villas."
+    }
+  },
+  {
+    "id": "ys-11",
+    "sku": "YS-KR-820",
+    "model3d": "11",
+    "studio": true,
+    "category": "crystal",
+    "image": "assets/images/studio-avize11-dual.jpg",
+    "contain": false,
+    "power": "115W · 3000K–6000K Dual LED",
+    "dimensions": "Ø 72 × 125 sm",
+    "price": "21 800 TMT",
+    "area": "30–50 m²",
+    "name": {
+      "tm": "Kristal Damjalar Kaskady",
+      "ru": "Каскад Хрустальные Капли",
+      "en": "Crystal Raindrop Cascade"
+    },
+    "material": {
+      "tm": "Aýna altyn disk · K9 Kristal damja we monjuklar",
+      "ru": "Зеркальный золотой диск · Хрустальные капли K9",
+      "en": "Mirror Champagne Gold Canopy · Faceted K9 Crystal Drops"
+    },
+    "desc": {
+      "tm": "Spiral şekilinde aşak inýän K9 kristal damjalary we gizlin 3000K–6000K LED halkasy bilen merdiwan we myhman otagynda täsin ýagtylyk döredýär.",
+      "ru": "Спиральный водопад из огранённых хрустальных капель K9 со встроенной двухрежимной подсветкой 3000K–6000K.",
+      "en": "Spiral parabolic waterfall of diamond-cut K9 crystal teardrops and octagon beads suspended from a dual-tone LED mirror canopy."
     }
   }
 ]

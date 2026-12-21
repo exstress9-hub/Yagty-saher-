@@ -26,6 +26,12 @@
     '1': 'OPTIMIZED/avize1.glb',
     '2': 'OPTIMIZED/avize2.glb',
     '3': 'OPTIMIZED/avize3.glb',
+    '4': 'OPTIMIZED/avize4.glb',
+    '7': 'OPTIMIZED/avize7.glb',
+    '8': 'OPTIMIZED/avize8.glb',
+    '9': 'OPTIMIZED/avize9.glb',
+    '10': 'OPTIMIZED/avize10.glb',
+    '11': 'OPTIMIZED/avize11.glb',
   };
 
   function normalizeProduct(p) {
@@ -194,8 +200,23 @@
     if (!TRANSLATIONS[lang]) return;
     state.lang = lang;
     safeSetStorage(STORAGE_LANG_KEY, lang);
-    document.documentElement.lang = lang === 'tm' ? 'tk' : lang;
+    const htmlLang = lang === 'tm' ? 'tk' : lang === 'ru' ? 'ru' : 'en';
+    document.documentElement.lang = htmlLang;
     document.title = t('meta.title');
+
+    const mapIframe = document.getElementById('maisonMapIframe') || document.querySelector('.maison-map-card__iframe');
+    if (mapIframe && mapIframe.src) {
+      try {
+        const mapUrl = new URL(mapIframe.src);
+        if (mapUrl.searchParams.get('hl') !== htmlLang) {
+          mapUrl.searchParams.set('hl', htmlLang);
+          mapIframe.src = mapUrl.toString();
+        }
+      } catch {
+        const nextSrc = mapIframe.src.replace(/([?&])hl=[^&]*/i, `$1hl=${htmlLang}`);
+        if (nextSrc !== mapIframe.src) mapIframe.src = nextSrc;
+      }
+    }
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
@@ -344,7 +365,7 @@
   function openModelInShowroom(modelOrPath, customLabel) {
     closeModal();
     const target = String(modelOrPath || '1');
-    const isBuiltIn = target === '1' || target === '2' || target === '3';
+    const isBuiltIn = /^(?:[1-47-9]|1[01])$/.test(target);
 
     if (!showroomInitialized) {
       ensureShowroomInitialized(isBuiltIn ? target : '1');
@@ -878,7 +899,7 @@
           ? 'product-card__img product-card__img--contain'
           : 'product-card__img';
         const imgSize = getProductImageSize(item);
-        const isBuiltin3d = item.model3d === '1' || item.model3d === '2' || item.model3d === '3';
+        const isBuiltin3d = /^(?:[1-47-9]|1[01])$/.test(item.model3d || '');
         const usesStudioLight = isBuiltin3d && (!item.image || item.image.startsWith('assets/images/studio-avize'));
         const activeTemp = usesStudioLight ? (cardLightState[item.id] || 'dual') : '';
         const imgSrc = usesStudioLight
@@ -1380,12 +1401,24 @@
     1: 'OPTIMIZED/avize1.glb',
     2: 'OPTIMIZED/avize2.glb',
     3: 'OPTIMIZED/avize3.glb',
+    4: 'OPTIMIZED/avize4.glb',
+    7: 'OPTIMIZED/avize7.glb',
+    8: 'OPTIMIZED/avize8.glb',
+    9: 'OPTIMIZED/avize9.glb',
+    10: 'OPTIMIZED/avize10.glb',
+    11: 'OPTIMIZED/avize11.glb',
   };
 
   const MODEL_EMBED_PATHS = {
     1: 'OPTIMIZED/avize1.glb.js',
     2: 'OPTIMIZED/avize2.glb.js',
     3: 'OPTIMIZED/avize3.glb.js',
+    4: 'OPTIMIZED/avize4.glb.js',
+    7: 'OPTIMIZED/avize7.glb.js',
+    8: 'OPTIMIZED/avize8.glb.js',
+    9: 'OPTIMIZED/avize9.glb.js',
+    10: 'OPTIMIZED/avize10.glb.js',
+    11: 'OPTIMIZED/avize11.glb.js',
   };
 
   const EMISSION_SCALE = 0.14;
@@ -1444,7 +1477,10 @@
   const MATERIAL_TUNING = {
     Mat_RoyalBrassGold22K: { metalness: 1.0, roughness: 0.11, env: 1.35, clearcoat: 0.35, clearcoatRoughness: 0.05 },
     Mat_CrownDarkBrass: { metalness: 0.98, roughness: 0.14, env: 1.25, clearcoat: 0.55, clearcoatRoughness: 0.04 },
-    Mat_ChampagneBrass: { metalness: 1.0, roughness: 0.12, env: 1.30, clearcoat: 0.30, clearcoatRoughness: 0.05 },
+    Mat_ChampagneBrass: { metalness: 1.0, roughness: 0.14, env: 1.32, clearcoat: 0.30, clearcoatRoughness: 0.06 },
+    Mat_BrushedChampagneAlloy: { metalness: 1.0, roughness: 0.12, env: 1.36, clearcoat: 0.35, clearcoatRoughness: 0.04 },
+    Mat_SatinBrushedGold: { metalness: 0.96, roughness: 0.26, env: 1.18, clearcoat: 0.08, clearcoatRoughness: 0.22 },
+    Mat_DarkBronzePlate: { metalness: 0.35, roughness: 0.68, env: 0.55 },
     Mat_AntiqueGoldStars: { metalness: 1.0, roughness: 0.14, env: 1.55, clearcoat: 0.42, clearcoatRoughness: 0.06 },
     Mat_PolishedChromeCanopy: { metalness: 1.0, roughness: 0.032, env: 1.12 },
     Mat_ChampagneMirrorCanopy: { metalness: 1.0, roughness: 0.042, env: 1.12 },
@@ -1539,9 +1575,10 @@
     if (badge) {
       if (state.viewerSourceMode === 'custom') {
         badge.textContent = `${t('showroom.badgeCustom')}: ${state.customFileName}`;
+      } else if (state.viewerSourceMode === 'procedural') {
+        badge.textContent = t('showroom.model' + state.activeModelId);
       } else if (state.viewerSourceMode === 'local') {
-        const piece = HERO_PIECE_MAP[state.activeModelId];
-        const prod = piece ? PRODUCTS.find((p) => p.id === piece.productId) : null;
+        const prod = catalogProducts.find((p) => String(p.model3d) === String(state.activeModelId));
         badge.textContent = prod ? prod.name[state.lang] : t(`showroom.model${state.activeModelId}`);
       } else {
         badge.textContent = t('showroom.badgeDemo');
@@ -1918,7 +1955,11 @@
   function materialRole(name) {
     if (name.includes('LED_Soguk') || name.includes('Soguk_Beyaz')) return 'ledCool';
     if (name.includes('LED_Sicak') || name.includes('Sicak_Sari')) return 'ledWarm';
-    if (name.includes('Feather')) return 'feather';
+    if (name.includes('AmberMuranoBead')) return 'amberBead';
+    if (name.includes('AmberMuranoLotus')) return 'amberGlass';
+    if (name.includes('FrostedLotus') || name.includes('Feather')) return 'feather';
+    if (name.includes('CrackedIce')) return 'crackedIce';
+    if (name.includes('IceBlockCrystal')) return 'iceBlock';
     if (name.includes('BulbClearGlass')) return 'bulbGlass';
     if (name.includes('SmokedK9')) return 'smokedCrystal';
     if (name.includes('Crystal')) return 'crystal';
@@ -1945,54 +1986,112 @@
           if (!tuned) {
             mat.emissive = new THREE.Color().setRGB(
               role === 'ledCool' ? 0.78 : 1.0,
-              role === 'ledCool' ? 0.91 : 0.68,
-              role === 'ledCool' ? 1.0 : 0.2
+              role === 'ledCool' ? 0.91 : 0.66,
+              role === 'ledCool' ? 1.0 : 0.18
             );
             mat.emissiveIntensity = 0;
             mat.roughness = 0.1;
           }
           groups[role].push(mat);
-        } else if (role === 'crystal' || role === 'smokedCrystal') {
+        } else if (role === 'crystal' || role === 'smokedCrystal' || role === 'iceBlock') {
           if (!tuned) {
             const isSmoked = role === 'smokedCrystal';
-            if ('transmission' in mat) mat.transmission = isSmoked ? 0.94 : 0.985;
-            if ('thickness' in mat) mat.thickness = isSmoked ? 0.24 : 0.34;
-            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : 1.72;
+            const isIceBlock = role === 'iceBlock';
+            if ('transmission' in mat) mat.transmission = isSmoked ? 0.93 : (isIceBlock ? 0.94 : 0.985);
+            if ('thickness' in mat) mat.thickness = isSmoked ? 0.24 : (isIceBlock ? 0.36 : 0.34);
+            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : (isIceBlock ? 1.66 : 1.72);
             if ('attenuationColor' in mat) {
-              mat.attenuationColor = new THREE.Color(isSmoked ? 0xdbe6f2 : 0xffffff);
-              mat.attenuationDistance = isSmoked ? 3.5 : 8.0;
+              mat.attenuationColor = new THREE.Color(isSmoked ? 0xcad6e4 : 0xffffff);
+              mat.attenuationDistance = isSmoked ? 3.2 : 8.0;
             }
-            mat.roughness = isSmoked ? 0.012 : 0.008;
+            mat.roughness = isSmoked ? 0.012 : (isIceBlock ? 0.13 : 0.008);
             mat.metalness = isSmoked ? 0.04 : 0.0;
-            mat.envMapIntensity = 1.05;
+            mat.envMapIntensity = isIceBlock ? 1.18 : 1.08;
             if ('specularIntensity' in mat) mat.specularIntensity = 1.25;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.88;
-              mat.clearcoatRoughness = 0.008;
+              mat.clearcoat = isIceBlock ? 0.86 : 0.88;
+              mat.clearcoatRoughness = isIceBlock ? 0.03 : 0.008;
             }
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchCrystalMaterial(mat, isSmoked);
           }
           groups.crystal.push(mat);
-        } else if (role === 'feather') {
+        } else if (role === 'crackedIce') {
           if (!tuned) {
-            // Acid-etched Venetian satin frosted glass (Avize 2) — preserves _tmp_feather_normal & transmission
-            if ('transmission' in mat) mat.transmission = 0.50;
-            if ('thickness' in mat) mat.thickness = 0.14;
-            if ('ior' in mat) mat.ior = 1.52;
-            mat.roughness = 0.30;
+            // Hammered / cracked-ice sculpted crystal glass (Models 8 & 9) — preserves normalMap + radiant glass transmission
+            if ('transmission' in mat) mat.transmission = 0.78;
+            if ('thickness' in mat) mat.thickness = 0.28;
+            if ('ior' in mat) mat.ior = 1.58;
+            if ('attenuationColor' in mat) {
+              mat.attenuationColor = new THREE.Color(0xf8fbff);
+              mat.attenuationDistance = 5.0;
+            }
+            mat.roughness = 0.20;
             mat.metalness = 0.0;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.35;
-              mat.clearcoatRoughness = 0.15;
+              mat.clearcoat = 0.72;
+              mat.clearcoatRoughness = 0.05;
             }
-            mat.envMapIntensity = 0.92;
+            mat.envMapIntensity = 1.12;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
           }
           groups.feather.push(mat);
+        } else if (role === 'feather') {
+          if (!tuned) {
+            // Acid-etched Venetian satin frosted glass (Models 2 & 4) — preserves normalMap & soft subsurface glow
+            if ('transmission' in mat) mat.transmission = 0.56;
+            if ('thickness' in mat) mat.thickness = 0.16;
+            if ('ior' in mat) mat.ior = 1.52;
+            mat.roughness = 0.32;
+            mat.metalness = 0.0;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.22;
+              mat.clearcoatRoughness = 0.20;
+            }
+            mat.envMapIntensity = 0.88;
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+            patchFeatherMaterial(mat);
+          }
+          groups.feather.push(mat);
+        } else if (role === 'amberGlass') {
+          if (!tuned) {
+            // Dark espresso-amber translucent Murano lotus glass (Model 4)
+            if ('transmission' in mat) mat.transmission = 0.44;
+            if ('thickness' in mat) mat.thickness = 0.20;
+            if ('ior' in mat) mat.ior = 1.54;
+            if ('attenuationColor' in mat) {
+              mat.attenuationColor = new THREE.Color(0x3a1604);
+              mat.attenuationDistance = 0.8;
+            }
+            mat.roughness = 0.18;
+            mat.metalness = 0.02;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.75;
+              mat.clearcoatRoughness = 0.06;
+            }
+            mat.envMapIntensity = 1.10;
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+            patchFeatherMaterial(mat);
+          }
+          groups.feather.push(mat);
+        } else if (role === 'amberBead') {
+          if (!tuned) {
+            // Luminous honey-ivory Murano glass pebbles embedded on Model 4 dark accent petals
+            if ('transmission' in mat) mat.transmission = 0.65;
+            if ('ior' in mat) mat.ior = 1.60;
+            mat.roughness = 0.14;
+            mat.metalness = 0.06;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.78;
+              mat.clearcoatRoughness = 0.05;
+            }
+            mat.envMapIntensity = 1.15;
+          }
         } else if (role === 'bulbGlass') {
           if (!tuned) {
             // Physical clear bulb glass without triggering extra scene-wide transmission pass
@@ -2060,7 +2159,23 @@
 
     const positions = [];
     const tall = mSize.y > Math.max(mSize.x, mSize.z) * 1.6;
-    if (tall) {
+    const isHorizontalHalo = hasLed && s.x > mSize.x * 0.55 && s.z > mSize.z * 0.55 && s.y < Math.max(s.x, s.z) * 0.35;
+    const isVerticalHalo = hasLed && s.x > mSize.x * 0.5 && s.y > mSize.y * 0.5 && mSize.z < mSize.x * 0.45;
+    if (isHorizontalHalo) {
+      const rx = s.x * 0.42;
+      const rz = s.z * 0.42;
+      for (let i = 0; i < MAX_CORE_LIGHTS; i++) {
+        const a = (i / MAX_CORE_LIGHTS) * Math.PI * 2;
+        positions.push(new THREE.Vector3(c.x + Math.cos(a) * rx, c.y, c.z + Math.sin(a) * rz));
+      }
+    } else if (isVerticalHalo) {
+      const rx = s.x * 0.42;
+      const ry = s.y * 0.42;
+      for (let i = 0; i < MAX_CORE_LIGHTS; i++) {
+        const a = (i / MAX_CORE_LIGHTS) * Math.PI * 2;
+        positions.push(new THREE.Vector3(c.x + Math.cos(a) * rx, c.y + Math.sin(a) * ry, c.z));
+      }
+    } else if (tall) {
       const yTop = Math.min(box.max.y, modelBox.max.y - mSize.y * 0.20);
       const yBot = modelBox.min.y + mSize.y * 0.12;
       const n = MAX_CORE_LIGHTS;
@@ -2179,7 +2294,7 @@
     root.traverse((child) => {
       if (!child.isMesh || !child.geometry || !child.material) return;
       const mats = Array.isArray(child.material) ? child.material : [child.material];
-      if (!mats.some((m) => m && /Crystal/.test(m.name || ''))) return;
+      if (!mats.some((m) => m && /Crystal|CrackedIce|IceBlock/.test(m.name || ''))) return;
       const pos = child.geometry.getAttribute('position');
       if (!pos || pos.count === 0) return;
       if (!child.geometry.getAttribute('normal')) child.geometry.computeVertexNormals();
@@ -2329,7 +2444,7 @@
 
   function prefetchModel(modelId) {
     const id = String(modelId);
-    if (cachedModels[id] || prefetchPromises[id] || !gltfLoader) return;
+    if (!MODEL_PATHS[id] || cachedModels[id] || prefetchPromises[id] || !gltfLoader) return;
     const isFileProtocol = window.location.protocol === 'file:';
 
     const task = (async () => {
@@ -2341,7 +2456,7 @@
           gltf = null;
         }
       }
-      if (!gltf) {
+      if (!gltf && MODEL_EMBED_PATHS[id]) {
         try {
           gltf = await loadEmbeddedGltf(id);
         } catch {
@@ -2561,14 +2676,14 @@
     mountModel(info, 'demo');
   }
 
-  /* ---------- Loading flow ---------- */
+  /* ---------- Loading flow (Real 4K Blender GLB + .glb.js offline fallback) ---------- */
   async function loadChandelierModel(modelId, opts) {
     if (webglFailed) return;
     const id = String(modelId);
     state.activeModelId = id;
     const token = ++loadRequestToken;
 
-    if (!gltfLoader) {
+    if (!gltfLoader || !MODEL_PATHS[id]) {
       setActiveProceduralModel(id);
       return;
     }
@@ -2599,7 +2714,7 @@
       return;
     }
 
-    if (!gltf) {
+    if (!gltf && MODEL_EMBED_PATHS[id]) {
       try {
         gltf = await loadEmbeddedGltf(id);
       } catch (err) {
@@ -2608,7 +2723,6 @@
       }
     }
 
-    // Check token BEFORE heavy prepareModel() work (A2-GAP-18)
     if (token !== loadRequestToken) {
       if (gltf) disposeObject3D(gltf.scene);
       return;
@@ -2630,6 +2744,9 @@
       const isMatch = tab.dataset.model === id;
       tab.classList.toggle('is-active', isMatch);
       tab.setAttribute('aria-selected', String(isMatch));
+      if (isMatch && typeof tab.scrollIntoView === 'function') {
+        tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
     });
     loadChandelierModel(id);
   }
@@ -3096,6 +3213,7 @@
       const nextDist = Math.min(controls.maxDistance, Math.max(controls.minDistance, dir.length() * factor));
       dir.setLength(nextDist);
       camera.position.copy(controls.target).add(dir);
+      controls.update();
     }
 
     function resetCameraView() {
@@ -3304,6 +3422,22 @@
   function initShowroomTriggers() {
     const showroomSection = document.getElementById('showroom-3d');
     if (!showroomSection) return;
+
+    // Horizontal wheel scrolling for single-row model tabs
+    const modelTabsEl = showroomSection.querySelector('.showroom-topbar .model-tabs');
+    if (modelTabsEl) {
+      modelTabsEl.addEventListener(
+        'wheel',
+        (e) => {
+          if (modelTabsEl.scrollWidth <= modelTabsEl.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            modelTabsEl.scrollLeft += e.deltaY;
+          }
+        },
+        { passive: false }
+      );
+    }
 
     // Bind interactive controls so clicking them boots 3D immediately if not yet initialized
     document.querySelectorAll('.model-tab').forEach((tab) => {
@@ -3764,7 +3898,7 @@
 })();
 
 /* =========================================
-   Luxury Smooth Cursor + Liquid Ribbon Tail
+   Luxury Smooth Cursor (#luxCursor)
    ========================================= */
 (() => {
   if (window.__luxCursorInitialized) return;
@@ -3793,15 +3927,6 @@
       body.has-lux-cursor textarea,
       body.has-lux-cursor select {
         cursor: text !important;
-      }
-
-      .lux-cursor-trail {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        pointer-events: none;
-        z-index: 2147483646;
       }
 
       .lux-cursor {
@@ -3905,31 +4030,11 @@
     `;
     document.head.appendChild(style);
 
-    // 2) Eski elemanları temizle
+    // 2) Eski imleç DOM'unu yenile
     const oldCursor = document.getElementById("luxCursor");
     if (oldCursor) oldCursor.remove();
-    const oldCanvas = document.getElementById("luxCursorTrail");
-    if (oldCanvas) oldCanvas.remove();
 
-    // 3) Kuyruk Canvas'ı oluştur
-    const canvas = document.createElement("canvas");
-    canvas.id = "luxCursorTrail";
-    canvas.className = "lux-cursor-trail";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-
-    // 4) Mevcut imleç DOM'u
+    // 3) Mevcut imleç DOM'u
     const root = document.createElement("div");
     root.className = "lux-cursor";
     root.id = "luxCursor";
@@ -3957,11 +4062,7 @@
     let initialized = false;
     let active = false;
     let isHidden = false;
-
-    // Kuyruk ayarları (kısa, tatlı ve akıcı)
-    const TRAIL_COUNT = 18;
-    const trail = Array.from({ length: TRAIL_COUNT }, () => ({ x: mouseX, y: mouseY }));
-    const sparks = [];
+    let rafId = null;
 
     const RING_EASE = 0.14;
     const DOT_EASE = 0.5;
@@ -3991,6 +4092,19 @@
       "label.btn-stage-tool",
       "label.upload-trigger"
     ].join(",");
+
+    function stopCursorLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startCursorLoop() {
+      if (rafId === null && active && !document.hidden) {
+        rafId = requestAnimationFrame(animate);
+      }
+    }
 
     function setState(mode, text = "") {
       isHidden = mode === "hidden";
@@ -4034,36 +4148,17 @@
           active = false;
           document.body.classList.remove("has-lux-cursor");
           root.classList.remove("is-visible", "is-pressed");
-          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          stopCursorLoop();
           return;
         }
 
-        const prevX = mouseX;
-        const prevY = mouseY;
         mouseX = e.clientX;
         mouseY = e.clientY;
 
         if (!initialized) {
           ringX = dotX = mouseX;
           ringY = dotY = mouseY;
-          for (const p of trail) {
-            p.x = mouseX;
-            p.y = mouseY;
-          }
           initialized = true;
-        } else {
-          // Hızlı hareketlerde zarif altın ışıltı bırak
-          const speed = Math.hypot(mouseX - prevX, mouseY - prevY);
-          if (speed > 8 && sparks.length < 24 && Math.random() < 0.45) {
-            sparks.push({
-              x: dotX + (Math.random() - 0.5) * 6,
-              y: dotY + (Math.random() - 0.5) * 6,
-              vx: (Math.random() - 0.5) * 0.7,
-              vy: (Math.random() - 0.5) * 0.7 - 0.2,
-              life: 1,
-              size: 1 + Math.random() * 1.6
-            });
-          }
         }
 
         if (!active) {
@@ -4073,6 +4168,7 @@
 
         root.classList.add("is-visible");
         updateTargetState(e.target);
+        startCursorLoop();
       },
       { passive: true }
     );
@@ -4084,77 +4180,27 @@
     document.addEventListener("mouseleave", () => {
       active = false;
       root.classList.remove("is-visible", "is-pressed");
+      stopCursorLoop();
     });
     window.addEventListener("blur", () => {
       active = false;
       root.classList.remove("is-visible", "is-pressed");
+      stopCursorLoop();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopCursorLoop();
+      } else {
+        startCursorLoop();
+      }
     });
 
-    function drawLiquidTrail() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      if (!active || isHidden) return;
-
-      // Kuyruk noktalarını yumuşak fizikle takip ettir
-      trail[0].x += (dotX - trail[0].x) * 0.65;
-      trail[0].y += (dotY - trail[0].y) * 0.65;
-      for (let i = 1; i < TRAIL_COUNT; i++) {
-        trail[i].x += (trail[i - 1].x - trail[i].x) * 0.36;
-        trail[i].y += (trail[i - 1].y - trail[i].y) * 0.36;
-      }
-
-      // İmleç durduğunda kuyruğu gizle
-      const totalLen = Math.hypot(
-        trail[0].x - trail[TRAIL_COUNT - 1].x,
-        trail[0].y - trail[TRAIL_COUNT - 1].y
-      );
-
-      if (totalLen > 1.2) {
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-
-        for (let i = 0; i < TRAIL_COUNT - 1; i++) {
-          const p0 = trail[i];
-          const p1 = trail[i + 1];
-          const t = 1 - i / (TRAIL_COUNT - 1); // 1 (baş) -> 0 (uç)
-
-          // Dış ipeksi altın hare
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(217, 190, 137, ${t * t * 0.28})`;
-          ctx.lineWidth = Math.max(0.5, t * 11);
-          ctx.stroke();
-
-          // İç parlak şampan çekirdek
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(239, 224, 194, ${t * t * 0.72})`;
-          ctx.lineWidth = Math.max(0.4, t * 3.6);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // Mikro altın ışıltı parçacıkları
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.life -= 0.035;
-        if (s.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(239, 224, 194, ${s.life * 0.85})`;
-        ctx.fill();
-      }
-    }
-
     function animate() {
+      if (!active || document.hidden) {
+        rafId = null;
+        return;
+      }
+
       ringX += (mouseX - ringX) * RING_EASE;
       ringY += (mouseY - ringY) * RING_EASE;
       dotX += (mouseX - dotX) * DOT_EASE;
@@ -4163,11 +4209,8 @@
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
 
-      drawLiquidTrail();
-      requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(animate);
     }
-
-    requestAnimationFrame(animate);
   }
 
   if (document.readyState === "loading") {

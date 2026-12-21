@@ -32,7 +32,7 @@ body:not(.is-director) .director-only {
 
 .ys-adm-modal {
   position: relative;
-  width: min(980px, 100%);
+  width: min(1060px, 100%);
   max-height: calc(100vh - 2rem);
   display: flex;
   flex-direction: column;
@@ -608,7 +608,318 @@ body:not(.is-director) .director-only {
   font-size: 0.88rem;
 }
 
+/* --- Giriş Modu Sekmeleri & Canlı Onay Bekleme --------------------------- */
+.ys-adm-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 190, 137, 0.2);
+  background: rgba(12, 11, 10, 0.8);
+  margin-bottom: 1rem;
+}
+
+.ys-adm-mode-btn {
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #a89f90;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 0.52rem 0.6rem;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.ys-adm-mode-btn.is-active {
+  background: #d9be89;
+  color: #14120f;
+}
+
+.ys-adm-wait-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 190, 137, 0.42);
+  background: linear-gradient(135deg, rgba(217, 190, 137, 0.13), rgba(217, 190, 137, 0.04));
+  margin-bottom: 1rem;
+}
+
+.ys-adm-pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9be89;
+  margin-top: 0.32rem;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(217, 190, 137, 0.7);
+  animation: ysAdmPulse 1.8s infinite;
+}
+
+.ys-adm-pulse-dot--ok {
+  background: #5ee389;
+  box-shadow: 0 0 0 0 rgba(94, 227, 137, 0.65);
+  margin-top: 0;
+}
+
+.ys-adm-pulse-dot--warn {
+  background: #f2b860;
+  box-shadow: 0 0 0 0 rgba(242, 184, 96, 0.7);
+  margin-top: 0;
+}
+
+@keyframes ysAdmPulse {
+  0% { box-shadow: 0 0 0 0 rgba(217, 190, 137, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(217, 190, 137, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 190, 137, 0); }
+}
+
+.ys-adm-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1rem 0 0.75rem;
+  color: #9a9081;
+  font-size: 0.76rem;
+}
+
+.ys-adm-divider::before,
+.ys-adm-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(217, 190, 137, 0.16);
+}
+
+/* --- Tab & Dock Canlı Bildirim Pili -------------------------------------- */
+.ys-adm-tab__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 0.36rem;
+  margin-left: 0.38rem;
+  border-radius: 999px;
+  background: #f2b860;
+  color: #14120f;
+  font-size: 0.7rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.admin-dock__alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid rgba(242, 184, 96, 0.65);
+  background: rgba(242, 184, 96, 0.18);
+  color: #ffe0a3;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.admin-dock__alert:hover {
+  background: rgba(242, 184, 96, 0.3);
+  border-color: #f2b860;
+}
+
+/* --- 1 Kilitli Müdür Cihazı + 3 Admin Bölmesi ---------------------------- */
+.ys-adm-pending-section {
+  border-color: rgba(242, 184, 96, 0.48);
+  background: linear-gradient(135deg, rgba(242, 184, 96, 0.11), rgba(20, 18, 15, 0.6));
+}
+
+.ys-adm-pending-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 184, 96, 0.32);
+  background: rgba(12, 11, 10, 0.75);
+  flex-wrap: wrap;
+}
+
+.ys-adm-pending-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ys-adm-director-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid rgba(239, 206, 136, 0.45);
+  background: linear-gradient(135deg, rgba(217, 190, 137, 0.14), rgba(18, 16, 13, 0.92));
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.ys-adm-director-card__info {
+  flex: 1;
+  min-width: 240px;
+}
+
+.ys-adm-director-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+
+.ys-adm-director-card__name {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff3d6;
+}
+
+.ys-adm-director-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  color: #cbbda6;
+}
+
+.ys-adm-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.ys-adm-slot-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 15px;
+  border: 1px solid rgba(217, 190, 137, 0.28);
+  background: linear-gradient(180deg, rgba(217, 190, 137, 0.06), rgba(12, 11, 10, 0.84));
+  min-height: 230px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.ys-adm-slot-card--empty {
+  border-style: dashed;
+  border-color: rgba(217, 190, 137, 0.24);
+  background: rgba(12, 11, 10, 0.45);
+}
+
+.ys-adm-slot-card--frozen {
+  border-color: rgba(242, 184, 96, 0.48);
+  background: linear-gradient(180deg, rgba(242, 184, 96, 0.09), rgba(12, 11, 10, 0.86));
+}
+
+.ys-adm-slot-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ys-adm-slot-num {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d9be89;
+}
+
+.ys-adm-slot-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.ys-adm-slot-user {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #f6efe2;
+  word-break: break-word;
+}
+
+.ys-adm-slot-handle {
+  font-size: 0.8rem;
+  color: #a89f90;
+  font-weight: 400;
+}
+
+.ys-adm-slot-device {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.6rem 0.72rem;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 190, 137, 0.14);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.78rem;
+  color: #d6cab8;
+}
+
+.ys-adm-slot-device__sub {
+  font-size: 0.73rem;
+  color: #9a9081;
+}
+
+.ys-adm-slot-empty-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.25rem;
+  color: #9a9081;
+  font-size: 0.81rem;
+  line-height: 1.45;
+}
+
+.ys-adm-slot-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(217, 190, 137, 0.12);
+}
+
+.ys-adm-slot-actions__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.ys-adm-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 /* --- Mobil Uyum ---------------------------------------------------------- */
+@media (max-width: 860px) {
+  .ys-adm-slots-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 720px) {
   .ys-adm-grid2,
   .ys-adm-grid3 {

@@ -14,6 +14,9 @@ SQLite tabanlı katalog, site ayarları ve 1 Müdür + 3 Admin yönetim API'si.
 
 from __future__ import annotations
 
+import ipaddress
+import mimetypes
+import socket
 import threading
 import webbrowser
 from contextlib import asynccontextmanager
@@ -26,16 +29,50 @@ from fastapi.staticfiles import StaticFiles
 from backend import config, db, translate
 from backend.api import admin_router, public_router
 
+_db_initialized = False
+
 
 def _ensure_upload_dirs() -> None:
     for sub in ("images", "models", "videos"):
         (config.UPLOAD_DIR / sub).mkdir(parents=True, exist_ok=True)
 
 
+def _init_db_once() -> None:
+    global _db_initialized
+    if not _db_initialized:
+        db.init_db()
+        _db_initialized = True
+
+
+def _detect_lan_ipv4() -> str | None:
+    """Makinenin mevcut yerel LAN IPv4 adresini (RFC1918) otomatik algılar."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            candidate = s.getsockname()[0]
+        ip = ipaddress.ip_address(candidate)
+        if ip.is_private and not ip.is_loopback and not ip.is_link_local:
+            return candidate
+    except OSError:
+        pass
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            candidate = info[4][0]
+            try:
+                ip = ipaddress.ip_address(candidate)
+            except ValueError:
+                continue
+            if ip.is_private and not ip.is_loopback and not ip.is_link_local:
+                return candidate
+    except OSError:
+        pass
+    return None
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     _ensure_upload_dirs()
-    db.init_db()
+    _init_db_once()
     yield
 
 
@@ -57,6 +94,9 @@ async def security_and_cache_headers(request: Request, call_next):
     path = request.url.path
     if path in ("/", "/index.html") or path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    elif path.startswith(("/css/", "/js/")):
+        # ETag doğrulamalı yeniden kontrol: mobil tarayıcılarda eski CSS/JS önbellekte kalmaz
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 
@@ -68,11 +108,27 @@ def health() -> dict[str, bool]:
 app.include_router(public_router)
 app.include_router(admin_router)
 
+# Linux bulut konteynerlerinde 3D .glb ve modern medya MIME türlerini garanti altına al
+mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("video/mp4", ".mp4")
+mimetypes.add_type("video/webm", ".webm")
+
 _ensure_upload_dirs()
-for folder_name in ("css", "js", "assets", "OPTIMIZED", "uploads"):
+for folder_name in ("css", "js", "assets"):
     folder_path = config.BASE_DIR / folder_name
     if folder_path.is_dir():
         app.mount(f"/{folder_name}", StaticFiles(directory=str(folder_path)), name=folder_name)
+app.mount("/uploads", StaticFiles(directory=str(config.UPLOAD_DIR)), name="uploads")
+
+# Linux büyük/küçük harf duyarlılığına karşı hem kanonik /OPTIMIZED hem /optimized bağla
+_optimized_dir = next(
+    (p for p in (config.BASE_DIR / "OPTIMIZED", config.BASE_DIR / "optimized") if p.is_dir()),
+    None,
+)
+if _optimized_dir is not None:
+    app.mount("/OPTIMIZED", StaticFiles(directory=str(_optimized_dir)), name="OPTIMIZED")
+    app.mount("/optimized", StaticFiles(directory=str(_optimized_dir)), name="optimized")
 
 
 @app.get("/", include_in_schema=False)
@@ -92,16 +148,24 @@ def _open_browser_soon(port: int) -> None:
 
 
 if __name__ == "__main__":
-    db.init_db()
+    _init_db_once()
     with db.get_db() as conn:
         has_director = bool(conn.execute("SELECT 1 FROM users WHERE role = 'director'").fetchone())
         product_count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
 
     print("=" * 60)
     print("Ýagty Şäher saýty başlady!")
-    print(f"Salgy      : http://{config.HOST}:{config.PORT}")
+    if config.HOST in ("0.0.0.0", "::", ""):
+        lan_ip = _detect_lan_ipv4()
+        print(f"Yerel      : http://127.0.0.1:{config.PORT}")
+        if lan_ip:
+            print(f"LAN Wi-Fi  : http://{lan_ip}:{config.PORT}")
+        else:
+            print(f"Salgy      : http://{config.HOST}:{config.PORT}")
+    else:
+        print(f"Salgy      : http://{config.HOST}:{config.PORT}")
     print(f"Harytlar   : {product_count} önüm (SQLite)")
-    print(f"E-poçta 2FA: {'AÇYK -> ' + config.ADMIN_CODE_EMAIL if (config.SMTP_USER and config.SMTP_PASS) else 'TEST MODY (kod konsola ýazylar)'}")
+    print(f"E-poçta 2FA: {'AÇYK -> ' + config.ADMIN_CODE_EMAIL if (config.SMTP_USER and config.SMTP_PASS and config.ADMIN_CODE_EMAIL) else 'TEST MODY (kod konsola ýazylar)'}")
     print(f"Terjime AI : {'AÇYK (' + config.GEMINI_MODEL + ')' if translate.is_enabled() else 'ÝAPYK (GEMINI_API_KEY ýok)'}")
     if not has_director:
         print("-" * 60)
@@ -114,7 +178,7 @@ if __name__ == "__main__":
         threading.Timer(1.2, _open_browser_soon, args=(config.PORT,)).start()
 
     uvicorn.run(
-        "server:app",
+        app,
         host=config.HOST,
         port=config.PORT,
         reload=False,

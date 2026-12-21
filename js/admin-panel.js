@@ -15,23 +15,38 @@
       panelTitle: 'Dolandyryş Paneli',
       loginTitle: 'Dolandyryş Ulgamyna Giriş',
       codeTitle: 'Tassyklama Kody',
+      approvalTitle: 'Müdür Tassyklamasy',
       roleDirector: 'Müdür',
       roleAdmin: 'Admin',
+      slotLabel: 'Bölme',
+      loginModeSignIn: 'Giriş',
+      loginModeNewDevice: 'Täze enjam',
       username: 'Ulanyjy ady',
       password: 'Açar söz',
       remember7d: '7 gün ýatda sakla (saýlanmasa brauzer ýapylanda çykar)',
       trustDevice: 'Bu enjamy hemişelik Müdür enjamy et (indiki gezek kod soramaz)',
+      loginPermanentHint: 'Berkidilen enjamlarda oturym hemişelikdir. Ilkinji gezek girýän täze admin enjamlary Müdür tassyklamasyna düşýär.',
+      newDeviceIntro: 'Täze enjam hökmünde boş admin bölmesine arza ugradyň. Müdür tassyklandan soň bu enjam şol bölmä hemişelik berkidiler.',
+      submitNewDeviceBtn: 'Müdür tassyklamasyna ugrat',
       loginBtn: 'Girmek',
       verifyBtn: 'Tassykla',
       resendBtn: 'Kody täzeden ugrat',
       backBtn: 'Yza',
       codeSentTo: '6 belgili kod şu salga ugradyldy:',
+      approvalWaitingTitle: 'Müdür tassyklamasyna garaşylýar...',
+      approvalWaitingDesc: 'Müdür öz panelinden «Tassykla» basan badyna bu ekran awtomatiki açylar.',
+      approvalOrCode: 'Ýa-da e-poçtadaky 6 belgili kody giriziň',
+      approvalEmailSentTo: '6 belgili kod hem ugradyldy:',
+      approvalPanelOnlyNote: 'Müdür gönüden-göni panelden tassyklap biler.',
+      approvalRejected: 'Giriş arzaňyz Müdür tarapyndan ret edildi.',
+      approvalApprovedOk: 'Enjam tassyklandy we bölme berkidildi!',
       codePlaceholder: '000000',
       fileProtocolErr: 'Dolandyryş paneli diňe serwer üstünden işleýär (python server.py).',
       tabProducts: 'Önümler',
       tabSite: 'Saýt we Banner',
+      tabSlots: 'Bölmeler (1+3)',
       tabAdmins: 'Adminler',
-      tabAccount: 'Hasap we Enjamlar',
+      tabAccount: 'Hasap',
       tabAudit: 'Hereket ýazgysy',
       addProduct: 'Täze önüm',
       panelBtn: 'Panel',
@@ -51,7 +66,7 @@
       catCrystal: 'Kristal Lýustra',
       catModern: 'Döwrebap LED',
       catDuplex: 'Dubleks / Belent',
-      catSconce: 'Diwar Apligi',
+      catSconce: 'Diwar üçin BRA çyralar',
       editorAddTitle: 'Täze önüm goşmak',
       editorEditTitle: 'Önümi üýtgetmek',
       imageLabel: 'Önüm suraty *',
@@ -61,6 +76,12 @@
       modelBuilt1: 'Taýyn 3D #1 (Royal Kristal)',
       modelBuilt2: 'Taýyn 3D #2 (Aýna Ýelek)',
       modelBuilt3: 'Taýyn 3D #3 (Ýyldyzly Kaskad)',
+      modelBuilt4: 'Taýyn 3D #4 (Lotus Dubleks)',
+      modelBuilt7: 'Taýyn 3D #7 (Grand Versailles)',
+      modelBuilt8: 'Taýyn 3D #8 (Aura Halo Halka)',
+      modelBuilt9: 'Taýyn 3D #9 (Solis Halo Aplik)',
+      modelBuilt10: 'Taýyn 3D #10 (Royal Kristal Aplik)',
+      modelBuilt11: 'Taýyn 3D #11 (Kristal Damjalar)',
       uploadGlb: '.GLB ýükle',
       clearGlb: 'Aýyr',
       sku: 'SKU / Kod',
@@ -83,9 +104,12 @@
       descTm: 'Düşündirişi (TM)',
       descRu: 'Düşündirişi (RU)',
       descEn: 'Düşündirişi (EN)',
-      confirmDeleteTitle: 'Pozmagy tassyklaň',
+      confirmDeleteTitle: 'Tassyklama',
       confirmDeleteProduct: 'Bu önümi hemişelik pozmak isleýärsiňizmi?',
       confirmDeleteAdmin: 'Bu admin hasabyny pozmak isleýärsiňizmi?',
+      confirmFireSlot: 'Bu admini işden çykarmak isleýärsiňizmi? Oturymy we enjam baglanyşygy dessine ýapylar, bölme boşar. Goşan önümleri saklanar.',
+      confirmFreezeSlot: 'Bu admini wagtlaýyn doňdurmak isleýärsiňizmi? Oturymy dessine ýapylar, ýöne bölme boşamaz.',
+      confirmRejectRequest: 'Bu enjam arzasyny ret etmek isleýärsiňizmi?',
       confirmForceLogout: 'Bu adminiň ähli açyk oturymlaryny ýapmak isleýärsiňizmi?',
       confirmRemoveDevice: 'Bu enjamyň ynamyny aýyrmak isleýärsiňizmi?',
       siteContactTitle: 'Habarlaşmak we Salgy',
@@ -105,12 +129,42 @@
       heroPoster: 'Wideo öňsuraty (poster)',
       atelierImg: 'Salon suraty (Atelier)',
       resetDefault: 'Öňküsine gaýtar',
+      directorCardTitle: 'Müdür Enjamy (Ýeke-täk ygtyýarly)',
+      directorLockedBadge: 'Gulplanan Müdür enjamy',
+      directorCliOnlyHint: 'Diňe bu enjam Müdür bolup biler. Başga enjam geçmek üçin serwer terminalynda: python manage.py reset-director-device',
+      directorUnboundHint: 'Müdür enjamy heniz gulplanmady.',
+      adminSlotsTitle: '3 Admin Bölmesi (Her enjam 1 bölme tutýar)',
+      slotEmpty: 'Boş',
+      slotEmptyHint: 'Boş bölme — täze enjam arza ugradanda bu bölmä ýerleşip biler ýa-da şu ýerden admin goşup bilersiňiz.',
+      slotAddBtn: '+ Bu bölmä admin goş',
+      slotActive: 'Işjeň',
+      slotFrozen: 'Doňduryldy',
+      slotAwaitingDevice: 'Enjama garaşylýar',
+      slotOnline: 'Onlaýn',
+      slotOffline: 'Oflaýn',
+      slotNoDevice: 'Enjam heniz birikdirilmedi',
+      slotDeviceBound: 'Berkidilen enjam',
+      freezeBtn: 'Doňdur',
+      unfreezeBtn: 'Täzeden aç',
+      fireBtn: 'Işden çykar',
+      assignSlotTitle: 'Bölmä Admin goşmak',
+      pendingTitle: 'Tassyklama garaşýan enjamlar',
+      pendingNewDevice: 'Täze enjam arzasy',
+      pendingBindExisting: 'Ilkinji enjam tassyklamasy',
+      approveBtn: 'Tassykla',
+      rejectBtn: 'Ret et',
+      chooseSlotLabel: 'Bölme:',
+      dockPendingBadge: 'tassyklama',
+      pendingToast: 'Täze admin enjamy tassyklama garaşýar!',
+      kickedFired: 'Işden çykaryldyňyz — giriş hukugyňyz Müdür tarapyndan hemişelik ýatyryldy.',
+      kickedFrozen: 'Hasabyňyz Müdür tarapyndan wagtlaýyn doňduryldy.',
       adminsListTitle: 'Hasaplar',
       directorProtected: 'Terminaldan dolandyrylýar',
       active: 'Işjeň',
       inactive: 'Ýapyk',
       sessionsCount: 'oturym',
       lastLogin: 'Soňky giriş',
+      lastSeen: 'Soňky işjeňlik',
       never: 'Entek girmedi',
       addAdminTitle: 'Täze Admin goşmak',
       displayName: 'Görünýän ady',
@@ -128,35 +182,56 @@
       newPw: 'Täze açar söz',
       confirmPw: 'Täze açar söz (gaýtala)',
       changePwBtn: 'Açar sözi täzele',
-      devicesTitle: 'Hemişelik Müdür Enjamlary',
-      thisDeviceTrusted: 'Bu enjam hemişelik Müdür enjamy hökmünde berkidildi.',
-      thisDeviceNotTrusted: 'Bu enjam heniz berkidilmedi. Berkitseňiz bu enjam elmydama Müdür bolup galar.',
-      trustNowBtn: 'Bu enjamy hemişelik Müdür enjamy et',
+      devicesTitle: 'Gulplanan Müdür Enjamy',
+      mySlotTitle: 'Meniň Admin Bölmäm',
+      thisDeviceTrusted: 'Bu enjam ýeke-täk gulplanan Müdür enjamy hökmünde berkidildi.',
+      thisDeviceNotTrusted: 'Bu enjam heniz berkidilmedi. Berkitseňiz diňe bu enjam Müdür bolup galar.',
+      trustNowBtn: 'Bu enjamy gulplanan Müdür enjamy et',
       thisDeviceTag: 'Şu enjam',
       noDevices: 'Berkidilen enjam ýok.',
       auditTitle: 'Soňky hereketler',
       loadMore: 'Has köp ýükle',
       noAudit: 'Ýazgy ýok.',
       savedOk: 'Üstünlikli ýatda saklandy.',
+      firedOk: 'Admin işden çykaryldy we bölme boşadyldy.',
+      frozenOk: 'Admin wagtlaýyn doňduryldy.',
+      unfrozenOk: 'Admin hasaby täzeden açyldy.',
+      approvedOk: 'Enjam tassyklandy!',
+      rejectedOk: 'Arza ret edildi.',
       uploadedOk: 'Faýl ýüklendi.',
       translatedOk: 'RU we EN terjime taýýar.',
       pwChangedOk: 'Açar söz täzelendi.',
       signedOutOk: 'Ulgamdan çykdyňyz.',
-      deviceTrustedOk: 'Bu enjam hemişelik Müdür enjamy edildi!',
+      deviceTrustedOk: 'Bu enjam gulplanan Müdür enjamy edildi!',
       err: {
         invalid_credentials: 'Ulanyjy ady ýa-da açar söz nädogry.',
         invalid_code: 'Kod nädogry.',
         locked: 'Gaty köp ýalňyş synanyşyk! Garaşmaly wagt:',
-        challenge_expired: 'Kodyň möhleti gutardy, täzeden giriň.',
+        challenge_expired: 'Möhleti gutardy, täzeden synanyşyň.',
+        request_not_found: 'Arza tapylmady ýa-da möhleti gutardy.',
+        request_expired: 'Arzanyň möhleti gutardy.',
+        request_rejected: 'Giriş arzaňyz Müdür tarapyndan ret edildi.',
         resend_wait: 'Täzeden ugratmak üçin garaşyň:',
-        resend_limit: 'Kod ugratmak çägine ýetildi, täzeden giriň.',
+        resend_limit: 'Kod ugratmak çägine ýetildi, täzeden başlaň.',
         mail_failed: 'E-poçta ugradylyp bilinmedi (.env SMTP sazlamalaryny barlaň).',
         not_authenticated: 'Oturym ýapyldy, täzeden giriň.',
         director_only: 'Bu hereket diňe Müdür üçin.',
+        director_device_locked: 'Müdür hasaby diňe gulplanan Müdür enjamyndan açylyp bilner!',
+        director_device_cli_only: 'Müdür enjam gulpy diňe serwer terminalyndan (manage.py reset-director-device) aýrylyp bilner.',
+        slot_device_locked: 'Bu admin bölmesi başga bir enjama berkidilen.',
+        device_already_bound: 'Bu enjam eýýäm başga hasaba berkidilen. Bir enjam diňe bir bölmä baglanyp biler.',
+        account_frozen: 'Hasabyňyz Müdür tarapyndan wagtlaýyn doňduryldy.',
+        device_fired: 'Işden çykaryldyňyz — giriş hukugyňyz ýatyryldy.',
+        slots_full: 'Ähli 3 admin bölmesi doly (3/3). Müdür bir bölmäni boşadýança täze enjam goşulyp bilinmez.',
+        slot_occupied: 'Bu bölme eýýäm doly.',
+        slot_empty: 'Bu bölme boş.',
+        invalid_slot: 'Nädogry bölme belgisi.',
+        display_name_required: 'Görünýän adyňyzy giriziň.',
+        too_many_requests: 'Gaty köp isleg ugradyldy, biraz garaşyň.',
         password_too_short: 'Açar söz azyndan 10 belgili bolmaly.',
         password_too_long: 'Açar söz gaty uzyn.',
         password_needs_letter_and_digit: 'Açar sözde azyndan 1 harp we 1 san bolmaly.',
-        pw_mismatch: 'Täze açar sözler gabat gelmeýär.',
+        pw_mismatch: 'Açar sözler gabat gelmeýär.',
         wrong_current_password: 'Häzirki açar söz nädogry.',
         invalid_username: 'Ulanyjy ady 3-32 belgi (harp, san, . _ -) bolmaly.',
         username_taken: 'Bu ulanyjy ady eýýäm bar.',
@@ -176,6 +251,9 @@
       actions: {
         login: 'Ulgama girdi',
         login_failed: 'Şowsuz giriş synanyşygy',
+        login_blocked_frozen: 'Doňdurylan hasap bilen giriş synanyşygy',
+        director_login_blocked: 'Başga enjamdan Müdür girişi petiklendi',
+        admin_login_blocked: 'Başga enjamdan admin bölmesine giriş petiklendi',
         logout: 'Ulgamdan çykdy',
         password_changed: 'Açar sözüni üýtgetdi',
         product_created: 'Önüm goşdy',
@@ -184,10 +262,20 @@
         product_deleted: 'Önümi pozdy',
         file_uploaded: 'Faýl ýükledi',
         settings_updated: 'Saýt sazlamalaryny üýtgetdi',
-        admin_created: 'Täze admin goşdy',
+        admin_created: 'Bölmä täze admin goşdy',
         admin_updated: 'Admini üýtgetdi',
+        admin_frozen: 'Admini wagtlaýyn doňdurdy',
+        admin_unfrozen: 'Admini täzeden açdy',
+        admin_fired: 'Admini işden çykardy (bölme boşadyldy)',
+        admin_fired_cli: 'Admin işden çykaryldy (CLI)',
+        admin_slot_bound: 'Admin enjamy bölmä berkidildi',
         admin_forced_logout: 'Admin oturymyny ýapdy',
         admin_deleted: 'Admini pozdy',
+        device_request_created: 'Täze enjam tassyklama arzasy ugradyldy',
+        device_request_approved: 'Müdür enjam arzasyny tassyklady',
+        device_request_rejected: 'Müdür enjam arzasyny ret etdi',
+        director_device_bound: 'Müdür enjamy gulplandy',
+        director_device_reset_cli: 'Müdür enjam gulpy aýryldy (CLI)',
         device_trusted: 'Müdür enjamyny berkitdi',
         device_removed: 'Müdür enjamyny aýyrdy',
         director_created_cli: 'Müdür hasaby döredildi (CLI)',
@@ -199,23 +287,38 @@
       panelTitle: 'Панель управления',
       loginTitle: 'Вход в панель управления',
       codeTitle: 'Код подтверждения',
+      approvalTitle: 'Одобрение Директора',
       roleDirector: 'Директор',
       roleAdmin: 'Админ',
+      slotLabel: 'Слот',
+      loginModeSignIn: 'Вход',
+      loginModeNewDevice: 'Новое устройство',
       username: 'Логин',
       password: 'Пароль',
       remember7d: 'Запомнить на 7 дней (иначе выход при закрытии браузера)',
       trustDevice: 'Сделать это устройство постоянным устройством Директора (без кода в будущем)',
+      loginPermanentHint: 'На привязанных устройствах сессия постоянная. Новые устройства админов отправляются на одобрение Директору.',
+      newDeviceIntro: 'Отправьте заявку с этого устройства в свободный слот админа. После одобрения Директором устройство будет постоянно привязано к слоту.',
+      submitNewDeviceBtn: 'Отправить на одобрение Директору',
       loginBtn: 'Войти',
       verifyBtn: 'Подтвердить',
       resendBtn: 'Отправить код снова',
       backBtn: 'Назад',
       codeSentTo: '6-значный код отправлен на:',
+      approvalWaitingTitle: 'Ожидание одобрения Директора...',
+      approvalWaitingDesc: 'Как только Директор нажмёт «Одобрить» в своей панели, вход выполнится автоматически.',
+      approvalOrCode: 'Или введите 6-значный код из письма',
+      approvalEmailSentTo: '6-значный код также отправлен на:',
+      approvalPanelOnlyNote: 'Директор может одобрить заявку прямо в панели.',
+      approvalRejected: 'Заявка отклонена Директором.',
+      approvalApprovedOk: 'Устройство одобрено и привязано к слоту!',
       codePlaceholder: '000000',
       fileProtocolErr: 'Панель управления работает только через сервер (python server.py).',
       tabProducts: 'Товары',
       tabSite: 'Сайт и Баннер',
+      tabSlots: 'Слоты (1+3)',
       tabAdmins: 'Админы',
-      tabAccount: 'Аккаунт и Устройства',
+      tabAccount: 'Аккаунт',
       tabAudit: 'Журнал действий',
       addProduct: 'Новый товар',
       panelBtn: 'Панель',
@@ -245,6 +348,12 @@
       modelBuilt1: 'Встроенная 3D #1 (Корона Роял)',
       modelBuilt2: 'Встроенная 3D #2 (Хрустальное Перо)',
       modelBuilt3: 'Встроенная 3D #3 (Звёздный Каскад)',
+      modelBuilt4: 'Встроенная 3D #4 (Лотос Дуплекс)',
+      modelBuilt7: 'Встроенная 3D #7 (Гранд Версаль)',
+      modelBuilt8: 'Встроенная 3D #8 (Кольцо Aura Halo)',
+      modelBuilt9: 'Встроенная 3D #9 (Бра Solis Halo)',
+      modelBuilt10: 'Встроенная 3D #10 (Бра Золотая Призма)',
+      modelBuilt11: 'Встроенная 3D #11 (Хрустальные Капли)',
       uploadGlb: 'Загрузить .GLB',
       clearGlb: 'Убрать',
       sku: 'Артикул (SKU)',
@@ -270,6 +379,9 @@
       confirmDeleteTitle: 'Подтверждение',
       confirmDeleteProduct: 'Удалить этот товар навсегда?',
       confirmDeleteAdmin: 'Удалить этого администратора?',
+      confirmFireSlot: 'Уволить этого администратора? Сессия и привязка устройства будут немедленно удалены, слот освободится. Добавленные товары сохранятся.',
+      confirmFreezeSlot: 'Временно заморозить этого администратора? Сессия завершится сразу, но слот останется за ним.',
+      confirmRejectRequest: 'Отклонить заявку этого устройства?',
       confirmForceLogout: 'Завершить все активные сессии этого администратора?',
       confirmRemoveDevice: 'Удалить доверие к этому устройству?',
       siteContactTitle: 'Контакты и адрес',
@@ -289,12 +401,42 @@
       heroPoster: 'Обложка видео (poster)',
       atelierImg: 'Фото салона (Atelier)',
       resetDefault: 'По умолчанию',
+      directorCardTitle: 'Устройство Директора (Единственное)',
+      directorLockedBadge: 'Закреплено за Директором',
+      directorCliOnlyHint: 'Только это устройство может входить как Директор. Для смены устройства выполните на сервере: python manage.py reset-director-device',
+      directorUnboundHint: 'Устройство Директора ещё не закреплено.',
+      adminSlotsTitle: '3 Слота Админов (Каждое устройство занимает 1 слот)',
+      slotEmpty: 'Свободно',
+      slotEmptyHint: 'Свободный слот — его займёт новое одобренное устройство, либо вы можете назначить админа прямо здесь.',
+      slotAddBtn: '+ Добавить админа в слот',
+      slotActive: 'Активен',
+      slotFrozen: 'Заморожен',
+      slotAwaitingDevice: 'Ожидает устройство',
+      slotOnline: 'Онлайн',
+      slotOffline: 'Офлайн',
+      slotNoDevice: 'Устройство ещё не подключено',
+      slotDeviceBound: 'Привязанное устройство',
+      freezeBtn: 'Заморозить',
+      unfreezeBtn: 'Разморозить',
+      fireBtn: 'Уволить',
+      assignSlotTitle: 'Добавить админа в слот',
+      pendingTitle: 'Ожидают одобрения',
+      pendingNewDevice: 'Заявка нового устройства',
+      pendingBindExisting: 'Привязка первого устройства',
+      approveBtn: 'Одобрить',
+      rejectBtn: 'Отклонить',
+      chooseSlotLabel: 'Слот:',
+      dockPendingBadge: 'заявок',
+      pendingToast: 'Новое устройство админа ожидает одобрения!',
+      kickedFired: 'Вы уволены — доступ окончательно закрыт Директором.',
+      kickedFrozen: 'Ваш аккаунт временно заморожен Директором.',
       adminsListTitle: 'Учётные записи',
       directorProtected: 'Управление через терминал',
       active: 'Активен',
       inactive: 'Отключён',
       sessionsCount: 'сессий',
       lastLogin: 'Последний вход',
+      lastSeen: 'Последняя активность',
       never: 'Не входил',
       addAdminTitle: 'Добавить администратора',
       displayName: 'Отображаемое имя',
@@ -312,16 +454,22 @@
       newPw: 'Новый пароль',
       confirmPw: 'Повторите новый пароль',
       changePwBtn: 'Обновить пароль',
-      devicesTitle: 'Постоянные устройства Директора',
-      thisDeviceTrusted: 'Это устройство закреплено как постоянное устройство Директора.',
-      thisDeviceNotTrusted: 'Это устройство ещё не закреплено. Закрепите его, чтобы всегда оставаться Директором.',
-      trustNowBtn: 'Сделать это устройство постоянным устройством Директора',
+      devicesTitle: 'Закреплённое устройство Директора',
+      mySlotTitle: 'Мой слот администратора',
+      thisDeviceTrusted: 'Это устройство закреплено как единственное устройство Директора.',
+      thisDeviceNotTrusted: 'Это устройство ещё не закреплено. После привязки только оно сможет входить как Директор.',
+      trustNowBtn: 'Закрепить это устройство за Директором',
       thisDeviceTag: 'Это устройство',
-      noDevices: 'Нет доверенных устройств.',
+      noDevices: 'Нет закреплённого устройства.',
       auditTitle: 'Последние действия',
       loadMore: 'Загрузить ещё',
       noAudit: 'Записей нет.',
       savedOk: 'Сохранено.',
+      firedOk: 'Админ уволен, слот освобождён.',
+      frozenOk: 'Админ временно заморожен.',
+      unfrozenOk: 'Доступ админа восстановлен.',
+      approvedOk: 'Устройство одобрено!',
+      rejectedOk: 'Заявка отклонена.',
       uploadedOk: 'Файл загружен.',
       translatedOk: 'Перевод RU и EN готов.',
       pwChangedOk: 'Пароль обновлён.',
@@ -331,16 +479,31 @@
         invalid_credentials: 'Неверный логин или пароль.',
         invalid_code: 'Неверный код.',
         locked: 'Слишком много неверных попыток! Подождите:',
-        challenge_expired: 'Срок кода истёк, войдите снова.',
+        challenge_expired: 'Срок действия истёк, попробуйте снова.',
+        request_not_found: 'Заявка не найдена или истекла.',
+        request_expired: 'Срок заявки истёк.',
+        request_rejected: 'Заявка отклонена Директором.',
         resend_wait: 'Подождите перед повторной отправкой:',
         resend_limit: 'Превышен лимит отправки кода, начните заново.',
         mail_failed: 'Не удалось отправить письмо (проверьте SMTP в .env).',
         not_authenticated: 'Сессия завершена, войдите снова.',
         director_only: 'Доступно только Директору.',
+        director_device_locked: 'Вход Директора разрешён только с закреплённого устройства!',
+        director_device_cli_only: 'Сброс устройства Директора возможен только в терминале сервера (manage.py reset-director-device).',
+        slot_device_locked: 'Этот слот уже привязан к другому устройству.',
+        device_already_bound: 'Это устройство уже привязано к другому аккаунту. Одно устройство — один слот.',
+        account_frozen: 'Ваш аккаунт временно заморожен Директором.',
+        device_fired: 'Вы уволены — доступ закрыт.',
+        slots_full: 'Все 3 слота админов заняты (3/3). Директор должен освободить слот.',
+        slot_occupied: 'Этот слот уже занят.',
+        slot_empty: 'Этот слот пуст.',
+        invalid_slot: 'Некорректный номер слота.',
+        display_name_required: 'Укажите отображаемое имя.',
+        too_many_requests: 'Слишком много запросов, подождите немного.',
         password_too_short: 'Пароль должен быть не короче 10 символов.',
         password_too_long: 'Пароль слишком длинный.',
         password_needs_letter_and_digit: 'Пароль должен содержать хотя бы 1 букву и 1 цифру.',
-        pw_mismatch: 'Новые пароли не совпадают.',
+        pw_mismatch: 'Пароли не совпадают.',
         wrong_current_password: 'Неверный текущий пароль.',
         invalid_username: 'Логин: 3–32 символа (буквы, цифры, . _ -).',
         username_taken: 'Такой логин уже занят.',
@@ -360,6 +523,9 @@
       actions: {
         login: 'Вход в систему',
         login_failed: 'Неудачная попытка входа',
+        login_blocked_frozen: 'Попытка входа в замороженный аккаунт',
+        director_login_blocked: 'Заблокирован вход Директора с чужого устройства',
+        admin_login_blocked: 'Заблокирован вход в слот с чужого устройства',
         logout: 'Выход из системы',
         password_changed: 'Смена пароля',
         product_created: 'Добавил товар',
@@ -368,10 +534,20 @@
         product_deleted: 'Удалил товар',
         file_uploaded: 'Загрузил файл',
         settings_updated: 'Обновил настройки сайта',
-        admin_created: 'Создал админа',
+        admin_created: 'Назначил админа в слот',
         admin_updated: 'Изменил админа',
+        admin_frozen: 'Заморозил админа',
+        admin_unfrozen: 'Разморозил админа',
+        admin_fired: 'Уволил админа (слот освобождён)',
+        admin_fired_cli: 'Уволил админа (CLI)',
+        admin_slot_bound: 'Привязано устройство к слоту',
         admin_forced_logout: 'Завершил сессии админа',
         admin_deleted: 'Удалил админа',
+        device_request_created: 'Подана заявка нового устройства',
+        device_request_approved: 'Директор одобрил заявку устройства',
+        device_request_rejected: 'Директор отклонил заявку устройства',
+        director_device_bound: 'Устройство Директора закреплено',
+        director_device_reset_cli: 'Сброс устройства Директора (CLI)',
         device_trusted: 'Закрепил устройство Директора',
         device_removed: 'Удалил устройство Директора',
         director_created_cli: 'Создан Директор (CLI)',
@@ -383,23 +559,38 @@
       panelTitle: 'Admin Panel',
       loginTitle: 'Admin Sign In',
       codeTitle: 'Verification Code',
+      approvalTitle: 'Director Approval',
       roleDirector: 'Director',
       roleAdmin: 'Admin',
+      slotLabel: 'Slot',
+      loginModeSignIn: 'Sign In',
+      loginModeNewDevice: 'New Device',
       username: 'Username',
       password: 'Password',
       remember7d: 'Remember for 7 days (otherwise ends when browser closes)',
       trustDevice: 'Make this a permanent Director device (skip email code next time)',
+      loginPermanentHint: 'Bound devices stay signed in permanently. First-time admin devices require Director approval.',
+      newDeviceIntro: 'Apply from this device to claim an empty admin slot. Once approved by the Director, this device stays permanently bound to that slot.',
+      submitNewDeviceBtn: 'Send for Director Approval',
       loginBtn: 'Sign In',
       verifyBtn: 'Verify',
       resendBtn: 'Resend code',
       backBtn: 'Back',
       codeSentTo: 'A 6-digit code was sent to:',
+      approvalWaitingTitle: 'Waiting for Director approval...',
+      approvalWaitingDesc: 'As soon as the Director clicks Approve in their panel, this screen will sign in automatically.',
+      approvalOrCode: 'Or enter the 6-digit email code',
+      approvalEmailSentTo: 'A 6-digit code was also sent to:',
+      approvalPanelOnlyNote: 'The Director can approve directly from their panel.',
+      approvalRejected: 'Your device request was rejected by the Director.',
+      approvalApprovedOk: 'Device approved and bound to slot!',
       codePlaceholder: '000000',
       fileProtocolErr: 'Admin panel requires running the server (python server.py).',
       tabProducts: 'Products',
       tabSite: 'Site & Banner',
+      tabSlots: 'Slots (1+3)',
       tabAdmins: 'Admins',
-      tabAccount: 'Account & Devices',
+      tabAccount: 'Account',
       tabAudit: 'Audit Log',
       addProduct: 'New Product',
       panelBtn: 'Panel',
@@ -429,6 +620,12 @@
       modelBuilt1: 'Built-in 3D #1 (Royal Crown)',
       modelBuilt2: 'Built-in 3D #2 (Feather Imperial)',
       modelBuilt3: 'Built-in 3D #3 (Starlit Cascade)',
+      modelBuilt4: 'Built-in 3D #4 (Duplex Lotus)',
+      modelBuilt7: 'Built-in 3D #7 (Grand Versailles)',
+      modelBuilt8: 'Built-in 3D #8 (Aura Halo Ring)',
+      modelBuilt9: 'Built-in 3D #9 (Solis Halo Sconce)',
+      modelBuilt10: 'Built-in 3D #10 (Royal Prism Sconce)',
+      modelBuilt11: 'Built-in 3D #11 (Crystal Drops)',
       uploadGlb: 'Upload .GLB',
       clearGlb: 'Remove',
       sku: 'SKU',
@@ -454,6 +651,9 @@
       confirmDeleteTitle: 'Please Confirm',
       confirmDeleteProduct: 'Permanently delete this product?',
       confirmDeleteAdmin: 'Delete this admin account?',
+      confirmFireSlot: 'Fire this admin? Their session and device link will be terminated immediately and the slot will become empty. Products they added will remain.',
+      confirmFreezeSlot: 'Temporarily freeze this admin? Their session ends immediately, while keeping the slot reserved.',
+      confirmRejectRequest: 'Reject this device request?',
       confirmForceLogout: 'End all active sessions for this admin?',
       confirmRemoveDevice: 'Remove trust from this device?',
       siteContactTitle: 'Contact & Address',
@@ -473,12 +673,42 @@
       heroPoster: 'Video Poster',
       atelierImg: 'Salon Photo (Atelier)',
       resetDefault: 'Reset Default',
+      directorCardTitle: 'Director Device (Exclusive)',
+      directorLockedBadge: 'Locked Director Device',
+      directorCliOnlyHint: 'Only this device can access the Director account. To move to a new computer, run on server: python manage.py reset-director-device',
+      directorUnboundHint: 'Director device is not locked yet.',
+      adminSlotsTitle: '3 Admin Slots (Each device holds 1 slot)',
+      slotEmpty: 'Empty',
+      slotEmptyHint: 'Empty slot — a new approved device can claim this slot, or you can pre-assign an admin here.',
+      slotAddBtn: '+ Add Admin to Slot',
+      slotActive: 'Active',
+      slotFrozen: 'Frozen',
+      slotAwaitingDevice: 'Awaiting Device',
+      slotOnline: 'Online',
+      slotOffline: 'Offline',
+      slotNoDevice: 'No device linked yet',
+      slotDeviceBound: 'Bound Device',
+      freezeBtn: 'Freeze',
+      unfreezeBtn: 'Unfreeze',
+      fireBtn: 'Fire',
+      assignSlotTitle: 'Add Admin to Slot',
+      pendingTitle: 'Pending Device Approvals',
+      pendingNewDevice: 'New Device Application',
+      pendingBindExisting: 'First Device Confirmation',
+      approveBtn: 'Approve',
+      rejectBtn: 'Reject',
+      chooseSlotLabel: 'Slot:',
+      dockPendingBadge: 'pending',
+      pendingToast: 'A new admin device is waiting for approval!',
+      kickedFired: 'You have been fired — access was permanently revoked by the Director.',
+      kickedFrozen: 'Your account has been temporarily frozen by the Director.',
       adminsListTitle: 'Accounts',
       directorProtected: 'Managed via CLI',
       active: 'Active',
       inactive: 'Disabled',
       sessionsCount: 'sessions',
       lastLogin: 'Last login',
+      lastSeen: 'Last active',
       never: 'Never',
       addAdminTitle: 'Add Admin',
       displayName: 'Display Name',
@@ -496,35 +726,56 @@
       newPw: 'New Password',
       confirmPw: 'Confirm New Password',
       changePwBtn: 'Update Password',
-      devicesTitle: 'Permanent Director Devices',
-      thisDeviceTrusted: 'This device is pinned as a permanent Director device.',
-      thisDeviceNotTrusted: 'This device is not pinned yet. Pin it so this browser always stays Director.',
-      trustNowBtn: 'Pin this browser as permanent Director device',
+      devicesTitle: 'Locked Director Device',
+      mySlotTitle: 'My Admin Slot',
+      thisDeviceTrusted: 'This browser is locked as the exclusive Director device.',
+      thisDeviceNotTrusted: 'This device is not locked yet. Once locked, only this device can sign in as Director.',
+      trustNowBtn: 'Lock this browser as Director device',
       thisDeviceTag: 'This device',
-      noDevices: 'No trusted devices.',
+      noDevices: 'No locked device.',
       auditTitle: 'Recent Activity',
       loadMore: 'Load more',
       noAudit: 'No records yet.',
       savedOk: 'Saved successfully.',
+      firedOk: 'Admin fired and slot freed.',
+      frozenOk: 'Admin temporarily frozen.',
+      unfrozenOk: 'Admin access restored.',
+      approvedOk: 'Device approved!',
+      rejectedOk: 'Request rejected.',
       uploadedOk: 'File uploaded.',
       translatedOk: 'RU & EN translations ready.',
       pwChangedOk: 'Password updated.',
       signedOutOk: 'Signed out.',
-      deviceTrustedOk: 'This device is now a permanent Director device!',
+      deviceTrustedOk: 'This device is now the locked Director device!',
       err: {
         invalid_credentials: 'Invalid username or password.',
         invalid_code: 'Incorrect code.',
         locked: 'Too many failed attempts! Try again in:',
-        challenge_expired: 'Code expired, please sign in again.',
+        challenge_expired: 'Code or request expired, please try again.',
+        request_not_found: 'Request not found or expired.',
+        request_expired: 'Request expired.',
+        request_rejected: 'Your device request was rejected by the Director.',
         resend_wait: 'Please wait before resending:',
         resend_limit: 'Resend limit reached, please start over.',
         mail_failed: 'Could not send email (check SMTP settings in .env).',
         not_authenticated: 'Session ended, please sign in again.',
         director_only: 'Director access required.',
+        director_device_locked: 'Director login is only allowed from the locked Director device!',
+        director_device_cli_only: 'Director device lock can only be reset from server terminal (manage.py reset-director-device).',
+        slot_device_locked: 'This admin slot is already locked to another device.',
+        device_already_bound: 'This device is already bound to another account. One device per slot.',
+        account_frozen: 'Your account is temporarily frozen by the Director.',
+        device_fired: 'You have been fired — access revoked.',
+        slots_full: 'All 3 admin slots are occupied (3/3). Director must free a slot first.',
+        slot_occupied: 'This slot is already occupied.',
+        slot_empty: 'This slot is empty.',
+        invalid_slot: 'Invalid slot number.',
+        display_name_required: 'Display name is required.',
+        too_many_requests: 'Too many requests, please wait.',
         password_too_short: 'Password must be at least 10 characters.',
         password_too_long: 'Password is too long.',
         password_needs_letter_and_digit: 'Password needs at least 1 letter and 1 digit.',
-        pw_mismatch: 'New passwords do not match.',
+        pw_mismatch: 'Passwords do not match.',
         wrong_current_password: 'Current password is incorrect.',
         invalid_username: 'Username: 3–32 chars (letters, digits, . _ -).',
         username_taken: 'Username is already taken.',
@@ -544,6 +795,9 @@
       actions: {
         login: 'Signed in',
         login_failed: 'Failed sign-in attempt',
+        login_blocked_frozen: 'Blocked frozen account login',
+        director_login_blocked: 'Blocked Director login from unrecognized device',
+        admin_login_blocked: 'Blocked slot login from unrecognized device',
         logout: 'Signed out',
         password_changed: 'Changed password',
         product_created: 'Created product',
@@ -552,10 +806,20 @@
         product_deleted: 'Deleted product',
         file_uploaded: 'Uploaded file',
         settings_updated: 'Updated site settings',
-        admin_created: 'Created admin',
+        admin_created: 'Assigned admin to slot',
         admin_updated: 'Updated admin',
+        admin_frozen: 'Froze admin temporarily',
+        admin_unfrozen: 'Unfroze admin',
+        admin_fired: 'Fired admin (slot freed)',
+        admin_fired_cli: 'Fired admin (CLI)',
+        admin_slot_bound: 'Bound admin device to slot',
         admin_forced_logout: 'Ended admin sessions',
         admin_deleted: 'Deleted admin',
+        device_request_created: 'Submitted new device request',
+        device_request_approved: 'Director approved device request',
+        device_request_rejected: 'Director rejected device request',
+        director_device_bound: 'Locked Director device',
+        director_device_reset_cli: 'Reset Director device lock (CLI)',
         device_trusted: 'Pinned Director device',
         device_removed: 'Removed Director device',
         director_created_cli: 'Director created (CLI)',
@@ -569,24 +833,32 @@
     lang: 'tm',
     user: null,
     trustedDevice: false,
+    pendingRequestsCount: 0,
     features: { translate: false, max_admins: 3, admin_count: 0, limits: { image_mb: 8, model_mb: 50, video_mb: 150 } },
     activeTab: 'products',
     products: [],
     productFilter: { q: '', cat: 'all', stock: 'all' },
     settings: null,
+    slotsData: null,
+    pendingSlotChoices: {},
     users: [],
     devices: [],
     audit: [],
     auditHasMore: false,
-    loginStep: 'creds', // 'creds' | 'code'
+    loginMode: 'signin', // 'signin' | 'new_device'
+    loginStep: 'creds',  // 'creds' | 'code' | 'approval'
     challenge: null,
+    pendingReq: null,    // { request_id, poll_token, kind, target_slot, email_sent, sent_to }
     sentTo: '',
     resendUntil: 0,
     lockUntil: 0,
     timerId: null,
+    approvalPollId: null,
+    livePollId: null,
     openModal: null, // 'login' | 'dashboard'
     editorProduct: null, // null = closed, {} = new, product = edit
-    editAdminUser: null,
+    assignSlotNumber: null,
+    editSlotData: null,
     confirmData: null,
   };
 
@@ -636,6 +908,7 @@
   function switchSiteLang(lang) {
     if (!I18N[lang]) return;
     state.lang = lang;
+    document.documentElement.lang = lang === 'tm' ? 'tk' : lang === 'ru' ? 'ru' : 'en';
     const siteBtn = document.querySelector(`.lang-btn[data-lang="${lang}"]`);
     if (siteBtn) {
       siteBtn.click();
@@ -706,8 +979,18 @@
       const detail = (data && data.detail) || {};
       const payload = typeof detail === 'object' ? detail : { error: String(detail) };
       payload.status = res.status;
-      if (res.status === 401 && path !== '/api/admin/login' && path !== '/api/admin/verify') {
-        handleSessionLost();
+      const authFreePaths = [
+        '/api/admin/login',
+        '/api/admin/verify',
+        '/api/admin/request-slot',
+        '/api/admin/request-status',
+        '/api/admin/verify-request',
+        '/api/admin/resend-request',
+        '/api/admin/cancel-request',
+      ];
+      if (res.status === 401 && !authFreePaths.includes(path)) {
+        const reason = payload.error === 'device_fired' ? 'fired' : payload.error === 'account_frozen' ? 'frozen' : null;
+        handleSessionLost(reason);
       }
       throw payload;
     }
@@ -721,7 +1004,7 @@
   }
 
   /* ========================================================================
-     OTURUM VE DOCK YÖNETİMİ
+     OTURUM, CANLI SENKRONİZASYON VE DOCK YÖNETİMİ
      ======================================================================== */
   function isDirector() {
     return Boolean(state.user && state.user.role === 'director');
@@ -733,37 +1016,136 @@
     renderDock();
   }
 
-  function handleSessionLost() {
-    if (!state.user) return;
+  function stopLivePolling() {
+    if (state.livePollId) {
+      clearInterval(state.livePollId);
+      state.livePollId = null;
+    }
+  }
+
+  function stopApprovalPolling() {
+    if (state.approvalPollId) {
+      clearInterval(state.approvalPollId);
+      state.approvalPollId = null;
+    }
+  }
+
+  function cancelPendingRequest() {
+    const req = state.pendingReq;
+    stopApprovalPolling();
+    state.pendingReq = null;
+    if (req && req.request_id && req.poll_token) {
+      api('/api/admin/cancel-request', {
+        method: 'POST',
+        json: { request_id: req.request_id, poll_token: req.poll_token },
+      }).catch(() => {});
+    }
+  }
+
+  function handleSessionLost(reason) {
+    const wasLoggedIn = Boolean(state.user);
+    stopLivePolling();
     state.user = null;
     state.trustedDevice = false;
+    state.pendingRequestsCount = 0;
+    state.slotsData = null;
     state.openModal = null;
     state.editorProduct = null;
-    state.editAdminUser = null;
+    state.assignSlotNumber = null;
+    state.editSlotData = null;
     state.confirmData = null;
     applyBodyClasses();
     rerenderAll();
+    if (wasLoggedIn || reason === 'fired' || reason === 'frozen') {
+      if (reason === 'fired') toast(L().kickedFired, 'error');
+      else if (reason === 'frozen') toast(L().kickedFrozen, 'error');
+      else if (wasLoggedIn) toast(L().err.not_authenticated, 'error');
+    }
+  }
+
+  function startLivePolling() {
+    stopLivePolling();
+    if (!state.user) return;
+    if (isDirector()) {
+      state.livePollId = window.setInterval(async () => {
+        if (!state.user || !isDirector()) return stopLivePolling();
+        try {
+          const sum = await api('/api/admin/slots/summary');
+          const nextCount = Number(sum?.pending_count || 0);
+          const prevCount = state.pendingRequestsCount;
+          state.pendingRequestsCount = nextCount;
+          if (nextCount > prevCount) {
+            toast(L().pendingToast, 'info');
+          }
+          renderDock();
+          if (
+            state.openModal === 'dashboard' &&
+            state.activeTab === 'slots' &&
+            !state.assignSlotNumber &&
+            !state.editSlotData &&
+            !state.confirmData
+          ) {
+            const res = await api('/api/admin/slots');
+            state.slotsData = res;
+            state.pendingRequestsCount = (res.pending_requests || []).length;
+            rerenderAll();
+          } else if (state.openModal === 'dashboard' && nextCount !== prevCount) {
+            const pill = document.getElementById('ysAdmSlotsTabPill');
+            if (pill) {
+              pill.textContent = String(nextCount);
+              pill.hidden = nextCount <= 0;
+            }
+          }
+        } catch {
+          // ignore transient poll errors
+        }
+      }, 5000);
+    } else {
+      // Admin cihazı: canlı çevrimiçi durumu bildirir ve Dondurma / İşten Çıkarma anında oturumu keser
+      state.livePollId = window.setInterval(async () => {
+        if (!state.user || isDirector()) return stopLivePolling();
+        try {
+          const data = await api('/api/admin/session');
+          if (!data || !data.authenticated) {
+            handleSessionLost(data?.reason || null);
+          }
+        } catch {
+          // ignore transient network errors
+        }
+      }, 8000);
+    }
   }
 
   async function checkSession() {
     if (window.location.protocol === 'file:') return;
+    const wasLoggedIn = Boolean(state.user);
     try {
       const data = await api('/api/admin/session');
       if (data && data.authenticated && data.user) {
         state.user = data.user;
         state.trustedDevice = Boolean(data.trusted_device);
+        state.pendingRequestsCount = Number(data.pending_requests_count || 0);
         state.features = data.features || state.features;
+        startLivePolling();
       } else {
+        stopLivePolling();
         state.user = null;
         state.trustedDevice = false;
+        state.pendingRequestsCount = 0;
+        if (wasLoggedIn || data?.reason === 'fired' || data?.reason === 'frozen') {
+          if (data?.reason === 'fired') toast(L().kickedFired, 'error');
+          else if (data?.reason === 'frozen') toast(L().kickedFrozen, 'error');
+        }
       }
     } catch {
+      stopLivePolling();
       state.user = null;
     }
     applyBodyClasses();
   }
 
   async function signOut() {
+    stopLivePolling();
     try {
       await api('/api/admin/logout', { method: 'POST' });
     } catch {
@@ -771,9 +1153,12 @@
     }
     state.user = null;
     state.trustedDevice = false;
+    state.pendingRequestsCount = 0;
+    state.slotsData = null;
     state.openModal = null;
     state.editorProduct = null;
-    state.editAdminUser = null;
+    state.assignSlotNumber = null;
+    state.editSlotData = null;
     state.confirmData = null;
     applyBodyClasses();
     rerenderAll();
@@ -792,12 +1177,22 @@
       return;
     }
     const t = L();
-    const roleText = isDirector() ? t.roleDirector : t.roleAdmin;
+    const dir = isDirector();
+    const roleText = dir
+      ? t.roleDirector
+      : `${t.roleAdmin}${state.user.slot_number ? ` · ${t.slotLabel} #${state.user.slot_number}` : ''}`;
+    const pendingHtml = dir && state.pendingRequestsCount > 0
+      ? `<button type="button" class="admin-dock__alert" data-dock-slots>
+          <span class="ys-adm-pulse-dot ys-adm-pulse-dot--warn" style="width:8px;height:8px" aria-hidden="true"></span>
+          <span>${state.pendingRequestsCount} ${esc(t.dockPendingBadge)}</span>
+        </button>`
+      : '';
     dockEl.innerHTML = `
       <div class="admin-dock__status" title="${esc(state.user.username)}">
         <span class="admin-dock__pulse" aria-hidden="true"></span>
         <span class="admin-dock__identity">${esc(state.user.display_name)} · ${esc(roleText)}</span>
       </div>
+      ${pendingHtml}
       <button type="button" class="admin-dock__panel" data-dock-panel>
         <span>${esc(t.panelBtn)}</span>
       </button>
@@ -874,7 +1269,10 @@
     if (state.editorProduct && state.user) {
       parts.push(renderProductEditorHtml());
     }
-    if (state.editAdminUser && isDirector()) {
+    if (state.assignSlotNumber && isDirector()) {
+      parts.push(renderAssignSlotHtml());
+    }
+    if (state.editSlotData && isDirector()) {
       parts.push(renderEditAdminHtml());
     }
     if (state.confirmData) {
@@ -888,7 +1286,7 @@
   }
 
   /* ========================================================================
-     1. GİRİŞ MODALI
+     1. GİRİŞ & YENİ CİHAZ BAŞVURU MODALI
      ======================================================================== */
   function openHelpEntry() {
     if (window.location.protocol === 'file:') {
@@ -896,8 +1294,10 @@
       return;
     }
     if (state.user) {
-      openDashboard('products');
+      openDashboard(isDirector() && state.pendingRequestsCount > 0 ? 'slots' : 'products');
     } else {
+      cancelPendingRequest();
+      state.loginMode = 'signin';
       state.loginStep = 'creds';
       state.challenge = null;
       state.openModal = 'login';
@@ -912,14 +1312,102 @@
   function renderLoginModalHtml() {
     const t = L();
     const isCode = state.loginStep === 'code';
+    const isApproval = state.loginStep === 'approval';
+    const isNewDevice = state.loginMode === 'new_device';
     const lockActive = state.lockUntil > Date.now();
     const lockText = lockActive ? `${t.err.locked} ${formatSeconds((state.lockUntil - Date.now()) / 1000)}` : '';
+    const title = isApproval ? t.approvalTitle : (isCode ? t.codeTitle : t.loginTitle);
+
+    let bodyContent = '';
+    if (isApproval && state.pendingReq) {
+      const req = state.pendingReq;
+      const slotHint = req.target_slot ? ` (${t.slotLabel} #${req.target_slot})` : '';
+      bodyContent = `
+        <div class="ys-adm-wait-box">
+          <span class="ys-adm-pulse-dot" aria-hidden="true"></span>
+          <div>
+            <div style="font-weight:700;color:#fff3d6;margin-bottom:0.25rem">${esc(t.approvalWaitingTitle)}${esc(slotHint)}</div>
+            <div style="font-size:0.81rem;color:#cbbda6;line-height:1.45">${esc(t.approvalWaitingDesc)}</div>
+          </div>
+        </div>
+        <div class="ys-adm-divider">${esc(t.approvalOrCode)}</div>
+        <div class="ys-adm-alert" style="margin-bottom:0.8rem">
+          ${req.email_sent && req.sent_to
+            ? `${esc(t.approvalEmailSentTo)} <b>${esc(req.sent_to)}</b>`
+            : esc(t.approvalPanelOnlyNote)}
+        </div>
+        <form id="ysAdmVerifyReqForm" autocomplete="off">
+          <div class="ys-adm-field">
+            <input class="ys-adm-input ys-adm-code-input" id="ysAdmCode" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${esc(t.codePlaceholder)}" required />
+          </div>
+          <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysAdmVerifySubmit">${esc(t.verifyBtn)}</button>
+        </form>
+        <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:space-between">
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-back-login>${esc(t.backBtn)}</button>
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend-req>${esc(t.resendBtn)}</button>
+        </div>`;
+    } else if (isCode) {
+      bodyContent = `
+        <div class="ys-adm-alert">${esc(t.codeSentTo)} <b>${esc(state.sentTo)}</b></div>
+        <form id="ysAdmVerifyForm" autocomplete="off">
+          <div class="ys-adm-field">
+            <input class="ys-adm-input ys-adm-code-input" id="ysAdmCode" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${esc(t.codePlaceholder)}" required />
+          </div>
+          <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysAdmVerifySubmit">${esc(t.verifyBtn)}</button>
+        </form>
+        <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:space-between">
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-back-login>${esc(t.backBtn)}</button>
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend>${esc(t.resendBtn)}</button>
+        </div>`;
+    } else {
+      bodyContent = `
+        <div class="ys-adm-mode-tabs" role="tablist">
+          <button type="button" class="ys-adm-mode-btn${!isNewDevice ? ' is-active' : ''}" data-adm-login-mode="signin">${esc(t.loginModeSignIn)}</button>
+          <button type="button" class="ys-adm-mode-btn${isNewDevice ? ' is-active' : ''}" data-adm-login-mode="new_device">${esc(t.loginModeNewDevice)}</button>
+        </div>
+        ${!isNewDevice ? `
+          <form id="ysAdmLoginForm" autocomplete="on">
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysAdmUser">${esc(t.username)}</label>
+              <input class="ys-adm-input" id="ysAdmUser" name="username" type="text" autocomplete="username" required maxlength="64" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysAdmPass">${esc(t.password)}</label>
+              <input class="ys-adm-input" id="ysAdmPass" name="password" type="password" autocomplete="current-password" required maxlength="256" />
+            </div>
+            <p class="ys-adm-hint" style="margin-bottom:0.9rem">${esc(t.loginPermanentHint)}</p>
+            <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysAdmLoginSubmit">${esc(t.loginBtn)}</button>
+          </form>
+        ` : `
+          <p class="ys-adm-hint" style="margin:0 0 0.85rem">${esc(t.newDeviceIntro)}</p>
+          <form id="ysAdmRequestSlotForm" autocomplete="off">
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysReqDisp">${esc(t.displayName)}</label>
+              <input class="ys-adm-input" id="ysReqDisp" required maxlength="60" placeholder="Aman" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysReqUser">${esc(t.username)}</label>
+              <input class="ys-adm-input" id="ysReqUser" required pattern="[A-Za-z0-9_.-]{3,32}" maxlength="32" placeholder="aman" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysReqPass">${esc(t.newPassword)}</label>
+              <input class="ys-adm-input" id="ysReqPass" type="password" required minlength="10" maxlength="128" autocomplete="new-password" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysReqPassRep">${esc(t.confirmPw)}</label>
+              <input class="ys-adm-input" id="ysReqPassRep" type="password" required minlength="10" maxlength="128" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysReqSubmit">${esc(t.submitNewDeviceBtn)}</button>
+          </form>
+        `}`;
+    }
+
     return `
       <div class="ys-adm-backdrop" data-adm-close="login">
-        <div class="ys-adm-modal ys-adm-modal--sm" role="dialog" aria-modal="true" aria-label="${esc(t.loginTitle)}">
+        <div class="ys-adm-modal ys-adm-modal--sm" role="dialog" aria-modal="true" aria-label="${esc(title)}">
           <div class="ys-adm-head">
             <div class="ys-adm-head__left">
-              <h2 class="ys-adm-head__title">${esc(isCode ? t.codeTitle : t.loginTitle)}</h2>
+              <h2 class="ys-adm-head__title">${esc(title)}</h2>
             </div>
             <div class="ys-adm-head__actions">
               ${langSwitcherHtml()}
@@ -929,39 +1417,7 @@
           <div class="ys-adm-body">
             <div class="ys-adm-alert ys-adm-alert--error" id="ysAdmLockAlert"${lockActive ? '' : ' hidden'}>${esc(lockText)}</div>
             <div class="ys-adm-alert ys-adm-alert--error" id="ysAdmLoginErr" hidden></div>
-            ${!isCode ? `
-              <form id="ysAdmLoginForm" autocomplete="on">
-                <div class="ys-adm-field">
-                  <label class="ys-adm-label" for="ysAdmUser">${esc(t.username)}</label>
-                  <input class="ys-adm-input" id="ysAdmUser" name="username" type="text" autocomplete="username" required maxlength="64" />
-                </div>
-                <div class="ys-adm-field">
-                  <label class="ys-adm-label" for="ysAdmPass">${esc(t.password)}</label>
-                  <input class="ys-adm-input" id="ysAdmPass" name="password" type="password" autocomplete="current-password" required maxlength="256" />
-                </div>
-                <label class="ys-adm-check">
-                  <input type="checkbox" id="ysAdmRemember" checked />
-                  <span>${esc(t.remember7d)}</span>
-                </label>
-                <label class="ys-adm-check">
-                  <input type="checkbox" id="ysAdmTrust" />
-                  <span>${esc(t.trustDevice)}</span>
-                </label>
-                <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysAdmLoginSubmit">${esc(t.loginBtn)}</button>
-              </form>
-            ` : `
-              <div class="ys-adm-alert">${esc(t.codeSentTo)} <b>${esc(state.sentTo)}</b></div>
-              <form id="ysAdmVerifyForm" autocomplete="off">
-                <div class="ys-adm-field">
-                  <input class="ys-adm-input ys-adm-code-input" id="ysAdmCode" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="${esc(t.codePlaceholder)}" required />
-                </div>
-                <button type="submit" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--full" id="ysAdmVerifySubmit">${esc(t.verifyBtn)}</button>
-              </form>
-              <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:space-between">
-                <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-back-login>${esc(t.backBtn)}</button>
-                <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend>${esc(t.resendBtn)}</button>
-              </div>
-            `}
+            ${bodyContent}
           </div>
         </div>
       </div>`;
@@ -975,24 +1431,87 @@
     }
   }
 
-  async function submitLoginForm(form) {
+  function startApprovalPolling() {
+    stopApprovalPolling();
+    if (!state.pendingReq) return;
+    state.approvalPollId = window.setInterval(async () => {
+      const req = state.pendingReq;
+      if (!req || state.openModal !== 'login' || state.loginStep !== 'approval') {
+        return stopApprovalPolling();
+      }
+      try {
+        const res = await api('/api/admin/request-status', {
+          method: 'POST',
+          json: { request_id: req.request_id, poll_token: req.poll_token },
+        });
+        if (res.status === 'done') {
+          stopApprovalPolling();
+          state.pendingReq = null;
+          state.loginStep = 'creds';
+          state.openModal = null;
+          await checkSession();
+          toast(L().approvalApprovedOk, 'success');
+          openDashboard('products');
+        } else if (res.status === 'rejected') {
+          stopApprovalPolling();
+          state.pendingReq = null;
+          state.loginStep = 'creds';
+          rerenderAll();
+          showLoginError(L().approvalRejected);
+        } else if (res.status === 'expired') {
+          stopApprovalPolling();
+          state.pendingReq = null;
+          state.loginStep = 'creds';
+          rerenderAll();
+          showLoginError(L().err.challenge_expired);
+        }
+      } catch (err) {
+        if (err && (err.error === 'slots_full' || err.error === 'username_taken' || err.error === 'request_not_found' || err.error === 'account_frozen')) {
+          stopApprovalPolling();
+          state.pendingReq = null;
+          state.loginStep = 'creds';
+          rerenderAll();
+          showLoginError(errMsg(err));
+        }
+      }
+    }, 2500);
+  }
+
+  function enterApprovalWait(res) {
+    state.loginStep = 'approval';
+    state.pendingReq = {
+      request_id: res.request_id,
+      poll_token: res.poll_token,
+      kind: res.kind,
+      target_slot: res.target_slot || null,
+      email_sent: Boolean(res.email_sent),
+      sent_to: res.sent_to || '',
+    };
+    state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
+    rerenderAll();
+    startApprovalPolling();
+  }
+
+  async function submitLoginForm() {
     const btn = document.getElementById('ysAdmLoginSubmit');
     const username = (document.getElementById('ysAdmUser')?.value || '').trim();
     const password = document.getElementById('ysAdmPass')?.value || '';
-    const remember = Boolean(document.getElementById('ysAdmRemember')?.checked);
-    const trust_device = Boolean(document.getElementById('ysAdmTrust')?.checked);
     if (!username || !password) return;
     showLoginError('');
     if (btn) btn.disabled = true;
     try {
       const res = await api('/api/admin/login', {
         method: 'POST',
-        json: { username, password, remember, trust_device },
+        json: { username, password, remember: true, trust_device: true },
       });
       if (res.step === 'done') {
         await checkSession();
         state.openModal = null;
-        openDashboard('products');
+        openDashboard(isDirector() && state.pendingRequestsCount > 0 ? 'slots' : 'products');
+        return;
+      }
+      if (res.step === 'approval') {
+        enterApprovalWait(res);
         return;
       }
       if (res.step === 'code') {
@@ -1020,6 +1539,101 @@
     }
   }
 
+  async function submitRequestSlotForm() {
+    const btn = document.getElementById('ysReqSubmit');
+    const display_name = (document.getElementById('ysReqDisp')?.value || '').trim();
+    const username = (document.getElementById('ysReqUser')?.value || '').trim();
+    const password = document.getElementById('ysReqPass')?.value || '';
+    const rep = document.getElementById('ysReqPassRep')?.value || '';
+    showLoginError('');
+    if (password !== rep) {
+      showLoginError(L().err.pw_mismatch);
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api('/api/admin/request-slot', {
+        method: 'POST',
+        json: { username, display_name, password },
+      });
+      if (res.step === 'approval') {
+        enterApprovalWait(res);
+      }
+    } catch (err) {
+      if (err && err.error === 'locked' && err.retry_after) {
+        state.lockUntil = Date.now() + err.retry_after * 1000;
+        const lockEl = document.getElementById('ysAdmLockAlert');
+        if (lockEl) {
+          lockEl.hidden = false;
+          lockEl.textContent = errMsg(err);
+        }
+        startCountdownTick();
+      } else {
+        showLoginError(errMsg(err));
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function submitVerifyRequestForm() {
+    const btn = document.getElementById('ysAdmVerifySubmit');
+    const code = (document.getElementById('ysAdmCode')?.value || '').replace(/\D/g, '').slice(0, 6);
+    const req = state.pendingReq;
+    if (code.length !== 6 || !req) return;
+    showLoginError('');
+    if (btn) btn.disabled = true;
+    try {
+      await api('/api/admin/verify-request', {
+        method: 'POST',
+        json: { request_id: req.request_id, poll_token: req.poll_token, code },
+      });
+      stopApprovalPolling();
+      state.pendingReq = null;
+      state.loginStep = 'creds';
+      state.openModal = null;
+      await checkSession();
+      toast(L().approvalApprovedOk, 'success');
+      openDashboard('products');
+    } catch (err) {
+      if (err && err.error === 'locked' && err.retry_after) {
+        state.lockUntil = Date.now() + err.retry_after * 1000;
+        const lockEl = document.getElementById('ysAdmLockAlert');
+        if (lockEl) {
+          lockEl.hidden = false;
+          lockEl.textContent = errMsg(err);
+        }
+        startCountdownTick();
+      } else {
+        showLoginError(errMsg(err));
+        if (err && (err.error === 'challenge_expired' || err.error === 'request_rejected' || err.error === 'slots_full')) {
+          stopApprovalPolling();
+          state.pendingReq = null;
+          state.loginStep = 'creds';
+          window.setTimeout(() => rerenderAll(), 1300);
+        }
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function resendRequestCode() {
+    const req = state.pendingReq;
+    if (!req) return;
+    showLoginError('');
+    try {
+      const res = await api('/api/admin/resend-request', {
+        method: 'POST',
+        json: { request_id: req.request_id, poll_token: req.poll_token },
+      });
+      state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
+      startCountdownTick();
+    } catch (err) {
+      showLoginError(errMsg(err));
+    }
+  }
+
   async function submitVerifyForm() {
     const btn = document.getElementById('ysAdmVerifySubmit');
     const code = (document.getElementById('ysAdmCode')?.value || '').replace(/\D/g, '').slice(0, 6);
@@ -1033,8 +1647,10 @@
       });
       state.challenge = null;
       state.loginStep = 'creds';
+      state.openModal = null;
       await checkSession();
-      openDashboard('products');
+      toast(L().deviceTrustedOk, 'success');
+      openDashboard('slots');
     } catch (err) {
       if (err && err.error === 'locked' && err.retry_after) {
         state.lockUntil = Date.now() + err.retry_after * 1000;
@@ -1075,9 +1691,10 @@
   async function openDashboard(tab) {
     if (!state.user) return openHelpEntry();
     const dir = isDirector();
-    if (!dir && (tab === 'site' || tab === 'admins' || tab === 'audit')) {
+    if (!dir && (tab === 'slots' || tab === 'admins' || tab === 'audit')) {
       tab = 'products';
     }
+    if (tab === 'admins') tab = 'slots';
     state.activeTab = tab || state.activeTab || 'products';
     state.openModal = 'dashboard';
     rerenderAll();
@@ -1089,12 +1706,13 @@
       if (tab === 'products') {
         const res = await api('/api/admin/products');
         state.products = res.products || [];
-      } else if (tab === 'site' && isDirector()) {
+      } else if (tab === 'site') {
         const res = await api('/api/admin/settings');
         state.settings = res.settings || null;
-      } else if (tab === 'admins' && isDirector()) {
-        const res = await api('/api/admin/users');
-        state.users = res.users || [];
+      } else if (tab === 'slots' && isDirector()) {
+        const res = await api('/api/admin/slots');
+        state.slotsData = res;
+        state.pendingRequestsCount = (res.pending_requests || []).length;
         state.features.max_admins = res.max_admins || 3;
       } else if (tab === 'account' && isDirector()) {
         const res = await api('/api/admin/devices');
@@ -1113,18 +1731,24 @@
   function renderDashboardHtml() {
     const t = L();
     const dir = isDirector();
-    const tabs = [{ id: 'products', label: t.tabProducts }];
-    if (dir) tabs.push({ id: 'site', label: t.tabSite });
-    if (dir) tabs.push({ id: 'admins', label: t.tabAdmins });
+    const tabs = [
+      { id: 'products', label: t.tabProducts },
+      { id: 'site', label: t.tabSite },
+    ];
+    if (dir) tabs.push({ id: 'slots', label: t.tabSlots, badge: state.pendingRequestsCount });
     tabs.push({ id: 'account', label: t.tabAccount });
     if (dir) tabs.push({ id: 'audit', label: t.tabAudit });
 
     let bodyHtml = '';
     if (state.activeTab === 'products') bodyHtml = renderProductsTab();
-    else if (state.activeTab === 'site' && dir) bodyHtml = renderSiteTab();
-    else if (state.activeTab === 'admins' && dir) bodyHtml = renderAdminsTab();
+    else if (state.activeTab === 'site') bodyHtml = renderSiteTab();
+    else if (state.activeTab === 'slots' && dir) bodyHtml = renderSlotsTab();
     else if (state.activeTab === 'account') bodyHtml = renderAccountTab();
     else if (state.activeTab === 'audit' && dir) bodyHtml = renderAuditTab();
+
+    const userBadge = dir
+      ? `${state.user.display_name} · ${t.roleDirector}`
+      : `${state.user.display_name} · ${t.roleAdmin}${state.user.slot_number ? ` · ${t.slotLabel} #${state.user.slot_number}` : ''}`;
 
     return `
       <div class="ys-adm-backdrop" data-adm-close="dashboard">
@@ -1132,7 +1756,7 @@
           <div class="ys-adm-head">
             <div class="ys-adm-head__left">
               <h2 class="ys-adm-head__title">${esc(t.panelTitle)}</h2>
-              <span class="ys-adm-badge${dir ? ' ys-adm-badge--director' : ''}">${esc(state.user.display_name)} · ${esc(dir ? t.roleDirector : t.roleAdmin)}</span>
+              <span class="ys-adm-badge${dir ? ' ys-adm-badge--director' : ''}">${esc(userBadge)}</span>
             </div>
             <div class="ys-adm-head__actions">
               ${langSwitcherHtml()}
@@ -1141,9 +1765,12 @@
             </div>
           </div>
           <div class="ys-adm-tabs" role="tablist">
-            ${tabs.map((tb) =>
-              `<button type="button" class="ys-adm-tab${state.activeTab === tb.id ? ' is-active' : ''}" data-adm-tab="${tb.id}" role="tab" aria-selected="${state.activeTab === tb.id}">${esc(tb.label)}</button>`
-            ).join('')}
+            ${tabs.map((tb) => {
+              const pill = tb.id === 'slots'
+                ? `<span class="ys-adm-tab__pill" id="ysAdmSlotsTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
+                : '';
+              return `<button type="button" class="ys-adm-tab${state.activeTab === tb.id ? ' is-active' : ''}" data-adm-tab="${tb.id}" role="tab" aria-selected="${state.activeTab === tb.id}">${esc(tb.label)}${pill}</button>`;
+            }).join('')}
           </div>
           <div class="ys-adm-body">${bodyHtml}</div>
         </div>
@@ -1337,73 +1964,156 @@
       </form>`;
   }
 
-  /* --- Sekme 3: Adminler (Müdür) ----------------------------------------- */
-  function renderAdminsTab() {
+  /* --- Sekme 3: 1 Kilitli Müdür Cihazı + 3 Admin Bölmesi (Müdür) --------- */
+  function renderSlotsTab() {
     const t = L();
-    const admins = state.users.filter((u) => u.role === 'admin');
-    const maxAdmins = state.features.max_admins || 3;
-    const canAdd = admins.length < maxAdmins;
+    const data = state.slotsData;
+    if (!data) return `<div class="ys-adm-empty">...</div>`;
+    const dir = data.director;
+    const slots = data.slots || [];
+    const pending = data.pending_requests || [];
+    const freeSlots = slots.filter((s) => !s.occupied).map((s) => s.slot_number);
+    const occupiedCount = slots.filter((s) => s.occupied).length;
 
-    return `
-      <div class="ys-adm-section">
+    const pendingHtml = pending.length > 0 ? `
+      <div class="ys-adm-section ys-adm-pending-section">
         <div class="ys-adm-section__head">
-          <h3 class="ys-adm-section__title">${esc(t.adminsListTitle)}</h3>
-          <span class="ys-adm-badge">1/1 ${esc(t.roleDirector)} · ${admins.length}/${maxAdmins} ${esc(t.roleAdmin)}</span>
+          <h3 class="ys-adm-section__title" style="display:flex;align-items:center;gap:0.5rem">
+            <span class="ys-adm-pulse-dot ys-adm-pulse-dot--warn" style="width:9px;height:9px" aria-hidden="true"></span>
+            <span>${esc(t.pendingTitle)} (${pending.length})</span>
+          </h3>
         </div>
         <div class="ys-adm-list">
-          ${state.users.map((u) => {
-            const dir = u.role === 'director';
+          ${pending.map((req) => {
+            const isNew = req.kind === 'new_device';
+            const savedChoice = state.pendingSlotChoices[req.id];
+            const selectedSlot = (savedChoice && freeSlots.includes(savedChoice))
+              ? savedChoice
+              : (req.target_slot || freeSlots[0] || '');
+            const slotPicker = isNew
+              ? (freeSlots.length > 0
+                ? `<label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#cbbda6">
+                    <span>${esc(t.chooseSlotLabel)}</span>
+                    <select class="ys-adm-select" style="width:auto;padding:0.32rem 0.55rem;font-size:0.78rem" data-adm-req-slot="${esc(req.id)}">
+                      ${freeSlots.map((sn) => `<option value="${sn}"${Number(selectedSlot) === sn ? ' selected' : ''}>${esc(t.slotLabel)} #${sn}</option>`).join('')}
+                    </select>
+                  </label>`
+                : `<span class="ys-adm-badge ys-adm-badge--danger">3/3</span>`)
+              : `<span class="ys-adm-badge">${esc(t.slotLabel)} #${req.target_slot}</span>`;
+            const canApprove = !isNew || freeSlots.length > 0;
             return `
-              <div class="ys-adm-row">
+              <div class="ys-adm-pending-row">
                 <div class="ys-adm-row__info">
                   <div class="ys-adm-row__title">
-                    ${esc(u.display_name)} <span style="color:#a89f90;font-weight:400">@${esc(u.username)}</span>
+                    ${esc(req.display_name)} <span class="ys-adm-slot-handle">@${esc(req.username)}</span>
+                    <span class="ys-adm-badge ys-adm-badge--warn" style="margin-left:0.4rem">${esc(isNew ? t.pendingNewDevice : t.pendingBindExisting)}</span>
                   </div>
                   <div class="ys-adm-row__meta">
-                    <span class="ys-adm-badge${dir ? ' ys-adm-badge--director' : ''}">${esc(dir ? t.roleDirector : t.roleAdmin)}</span>
-                    <span class="ys-adm-badge ${u.is_active ? 'ys-adm-badge--ok' : 'ys-adm-badge--danger'}">${esc(u.is_active ? t.active : t.inactive)}</span>
-                    <span>${u.active_sessions || 0} ${esc(t.sessionsCount)}</span>
-                    <span>${esc(t.lastLogin)}: ${esc(formatDate(u.last_login_at))}</span>
+                    <span>${esc(req.device_label || 'Browser')}</span>
+                    <span>IP: ${esc(req.ip || '-')}</span>
+                    <span>${esc(formatDate(req.created_at))}</span>
                   </div>
                 </div>
-                <div class="ys-adm-row__actions">
-                  ${dir ? `<span class="ys-adm-hint">${esc(t.directorProtected)}</span>` : `
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-toggle-user="${u.id}" data-active="${u.is_active ? '0' : '1'}">${esc(u.is_active ? t.disableBtn : t.enableBtn)}</button>
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-edit-user="${u.id}">${esc(t.resetPwBtn)}</button>
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-kill-user="${u.id}">${esc(t.forceLogoutBtn)}</button>
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-del-user="${u.id}">${esc(t.del)}</button>
-                  `}
+                <div class="ys-adm-pending-actions">
+                  ${slotPicker}
+                  <button type="button" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--sm" data-adm-approve-req="${esc(req.id)}" ${canApprove ? '' : 'disabled'}>${esc(t.approveBtn)}</button>
+                  <button type="button" class="ys-adm-btn ys-adm-btn--danger ys-adm-btn--sm" data-adm-reject-req="${esc(req.id)}">${esc(t.rejectBtn)}</button>
                 </div>
               </div>`;
           }).join('')}
         </div>
-      </div>
+      </div>` : '';
 
-      <div class="ys-adm-section">
-        <div class="ys-adm-section__head"><h3 class="ys-adm-section__title">${esc(t.addAdminTitle)}</h3></div>
-        ${!canAdd ? `<div class="ys-adm-alert">${esc(t.limitReached)}</div>` : `
-          <form id="ysAdmNewUserForm">
-            <div class="ys-adm-grid3">
-              <div class="ys-adm-field">
-                <label class="ys-adm-label" for="ysNewUName">${esc(t.username)}</label>
-                <input class="ys-adm-input" id="ysNewUName" required pattern="[A-Za-z0-9_.-]{3,32}" placeholder="admin1" />
-              </div>
-              <div class="ys-adm-field">
-                <label class="ys-adm-label" for="ysNewUDisp">${esc(t.displayName)}</label>
-                <input class="ys-adm-input" id="ysNewUDisp" required maxlength="60" placeholder="Aman" />
-              </div>
-              <div class="ys-adm-field">
-                <label class="ys-adm-label" for="ysNewUPw">${esc(t.newPassword)}</label>
-                <input class="ys-adm-input" id="ysNewUPw" type="password" required minlength="10" maxlength="128" />
+    const dirDev = dir && dir.device;
+    const directorHtml = dir ? `
+      <div class="ys-adm-director-card">
+        <div class="ys-adm-director-card__info">
+          <div class="ys-adm-director-card__top">
+            <span class="ys-adm-director-card__name">${esc(dir.display_name)}</span>
+            <span class="ys-adm-slot-handle">@${esc(dir.username)}</span>
+            <span class="ys-adm-badge ys-adm-badge--director">${esc(t.directorLockedBadge)}</span>
+            <span class="ys-adm-badge ${dir.online ? 'ys-adm-badge--ok' : ''} ys-adm-online-pill">
+              ${dir.online ? '<span class="ys-adm-pulse-dot ys-adm-pulse-dot--ok" style="width:7px;height:7px" aria-hidden="true"></span>' : ''}
+              ${esc(dir.online ? t.slotOnline : t.slotOffline)}
+            </span>
+          </div>
+          <div class="ys-adm-director-card__meta">
+            <span><b>${esc(t.slotDeviceBound)}:</b> ${esc(dirDev ? dirDev.label : t.directorUnboundHint)}</span>
+            ${dirDev ? `<span>IP: ${esc(dirDev.ip || '-')}</span>` : ''}
+            <span>${esc(t.lastLogin)}: ${esc(formatDate(dir.last_login_at))}</span>
+          </div>
+          <p class="ys-adm-hint" style="margin-top:0.45rem">${esc(t.directorCliOnlyHint)}</p>
+        </div>
+      </div>` : '';
+
+    const slotsHtml = slots.map((slot) => {
+      if (!slot.occupied) {
+        return `
+          <div class="ys-adm-slot-card ys-adm-slot-card--empty">
+            <div class="ys-adm-slot-card__head">
+              <span class="ys-adm-slot-num">${esc(t.slotLabel)} #${slot.slot_number}</span>
+              <span class="ys-adm-badge">${esc(t.slotEmpty)}</span>
+            </div>
+            <div class="ys-adm-slot-empty-body">
+              <p style="margin:0">${esc(t.slotEmptyHint)}</p>
+              <button type="button" class="ys-adm-btn ys-adm-btn--primary ys-adm-btn--sm" data-adm-assign-slot="${slot.slot_number}">${esc(t.slotAddBtn)}</button>
+            </div>
+          </div>`;
+      }
+
+      const u = slot.user;
+      const dev = slot.device;
+      const isFrozen = slot.status === 'frozen';
+      const isAwaiting = slot.status === 'awaiting_device';
+      let statusBadge = `<span class="ys-adm-badge ys-adm-badge--ok">${esc(t.slotActive)}</span>`;
+      if (isFrozen) {
+        statusBadge = `<span class="ys-adm-badge ys-adm-badge--warn">${esc(t.slotFrozen)}</span>`;
+      } else if (isAwaiting) {
+        statusBadge = `<span class="ys-adm-badge">${esc(t.slotAwaitingDevice)}</span>`;
+      } else if (slot.online) {
+        statusBadge = `<span class="ys-adm-badge ys-adm-badge--ok ys-adm-online-pill"><span class="ys-adm-pulse-dot ys-adm-pulse-dot--ok" style="width:7px;height:7px" aria-hidden="true"></span>${esc(t.slotOnline)}</span>`;
+      }
+
+      return `
+        <div class="ys-adm-slot-card${isFrozen ? ' ys-adm-slot-card--frozen' : ''}">
+          <div class="ys-adm-slot-card__head">
+            <span class="ys-adm-slot-num">${esc(t.slotLabel)} #${slot.slot_number}</span>
+            ${statusBadge}
+          </div>
+          <div class="ys-adm-slot-card__body">
+            <div class="ys-adm-slot-user">
+              ${esc(u.display_name)} <span class="ys-adm-slot-handle">@${esc(u.username)}</span>
+            </div>
+            <div class="ys-adm-slot-device">
+              <div>${esc(dev ? dev.label : t.slotNoDevice)}</div>
+              <div class="ys-adm-slot-device__sub">
+                ${dev ? `IP: ${esc(dev.ip || '-')} · ` : ''}${esc(t.lastSeen)}: ${esc(formatDate(slot.last_seen_at || u.last_login_at))}
               </div>
             </div>
-            <button type="submit" class="ys-adm-btn ys-adm-btn--primary" id="ysNewUSubmit">${esc(t.createAdminBtn)}</button>
-          </form>
-        `}
+          </div>
+          <div class="ys-adm-slot-actions">
+            <div class="ys-adm-slot-actions__row">
+              <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-freeze-slot="${slot.slot_number}" data-frozen="${isFrozen ? '0' : '1'}">${esc(isFrozen ? t.unfreezeBtn : t.freezeBtn)}</button>
+              <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-edit-slot="${slot.slot_number}">${esc(t.edit)}</button>
+            </div>
+            <button type="button" class="ys-adm-btn ys-adm-btn--danger ys-adm-btn--sm ys-adm-btn--full" data-adm-fire-slot="${slot.slot_number}">${esc(t.fireBtn)}</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      ${pendingHtml}
+      ${directorHtml}
+      <div class="ys-adm-section" style="margin-bottom:0">
+        <div class="ys-adm-section__head">
+          <h3 class="ys-adm-section__title">${esc(t.adminSlotsTitle)}</h3>
+          <span class="ys-adm-badge">${occupiedCount}/${data.max_admins || 3} ${esc(t.roleAdmin)}</span>
+        </div>
+        <div class="ys-adm-slots-grid">${slotsHtml}</div>
       </div>`;
   }
 
-  /* --- Sekme 4: Hesap & Cihazlar ----------------------------------------- */
+  /* --- Sekme 4: Hesap ---------------------------------------------------- */
   function renderAccountTab() {
     const t = L();
     const dir = isDirector();
@@ -1434,13 +2144,29 @@
                     </div>
                   </div>
                   <div class="ys-adm-row__actions">
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-del-device="${d.id}">${esc(t.del)}</button>
+                    <span class="ys-adm-badge ys-adm-badge--director">${esc(t.directorProtected)}</span>
                   </div>
                 </div>`).join('')}
             </div>
           `}
+          <p class="ys-adm-hint" style="margin-top:0.65rem">${esc(t.directorCliOnlyHint)}</p>
         </div>
-      ` : ''}
+      ` : `
+        <div class="ys-adm-section">
+          <div class="ys-adm-section__head">
+            <h3 class="ys-adm-section__title">${esc(t.mySlotTitle)}</h3>
+            ${state.user.slot_number ? `<span class="ys-adm-badge ys-adm-badge--ok">${esc(t.slotLabel)} #${state.user.slot_number}</span>` : ''}
+          </div>
+          <div class="ys-adm-row">
+            <div class="ys-adm-row__info">
+              <div class="ys-adm-row__title">${esc(state.user.display_name)} <span class="ys-adm-slot-handle">@${esc(state.user.username)}</span></div>
+              <div class="ys-adm-row__meta">
+                <span>${esc(t.slotDeviceBound)}: <b>${esc(state.user.device_label || t.thisDeviceTag)}</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `}
 
       <div class="ys-adm-section">
         <div class="ys-adm-section__head"><h3 class="ys-adm-section__title">${esc(t.changePwTitle)}</h3></div>
@@ -1478,6 +2204,8 @@
           let sub = [];
           if (item.target) sub.push(item.target);
           if (item.details && typeof item.details === 'object') {
+            if (item.details.slot) sub.push(`${t.slotLabel} #${item.details.slot}`);
+            if (item.details.display_name) sub.push(item.details.display_name);
             if (item.details.name) sub.push(item.details.name);
             if (Array.isArray(item.details.changed) && item.details.changed.length) {
               sub.push(item.details.changed.join(', '));
@@ -1517,7 +2245,7 @@
         id: null,
         sku: '',
         category: 'crystal',
-        image: 'assets/images/lyustra-gold-drum.jpg',
+        image: 'assets/images/studio-avize1-dual.jpg',
         glbPath: null,
         model3d: null,
         price: '',
@@ -1540,7 +2268,7 @@
     const p = state.editorProduct;
     const isEdit = Boolean(p && p.id);
     const aiReady = Boolean(state.features.translate);
-    const customGlb = p.glbPath && !/^OPTIMIZED\/avize[123]\.glb$/.test(p.glbPath) ? p.glbPath : '';
+    const customGlb = p.glbPath && !/^OPTIMIZED\/avize(?:1|2|3|4|7|8|9|10|11)\.glb$/.test(p.glbPath) ? p.glbPath : '';
 
     return `
       <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="editor">
@@ -1578,6 +2306,12 @@
                     <option value="1"${p.model3d === '1' ? ' selected' : ''}>${esc(t.modelBuilt1)}</option>
                     <option value="2"${p.model3d === '2' ? ' selected' : ''}>${esc(t.modelBuilt2)}</option>
                     <option value="3"${p.model3d === '3' ? ' selected' : ''}>${esc(t.modelBuilt3)}</option>
+                    <option value="4"${p.model3d === '4' ? ' selected' : ''}>${esc(t.modelBuilt4)}</option>
+                    <option value="7"${p.model3d === '7' ? ' selected' : ''}>${esc(t.modelBuilt7)}</option>
+                    <option value="8"${p.model3d === '8' ? ' selected' : ''}>${esc(t.modelBuilt8)}</option>
+                    <option value="9"${p.model3d === '9' ? ' selected' : ''}>${esc(t.modelBuilt9)}</option>
+                    <option value="10"${p.model3d === '10' ? ' selected' : ''}>${esc(t.modelBuilt10)}</option>
+                    <option value="11"${p.model3d === '11' ? ' selected' : ''}>${esc(t.modelBuilt11)}</option>
                   </select>
                   <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
                     <label class="ys-adm-btn ys-adm-btn--sm">
@@ -1664,16 +2398,51 @@
   }
 
   /* ========================================================================
-     4. ADMİN DÜZENLEME VE ONAY MODALLARI
+     4. BÖLME ATAMA, ADMİN DÜZENLEME VE ONAY MODALLARI
      ======================================================================== */
+  function renderAssignSlotHtml() {
+    const t = L();
+    const slotNum = state.assignSlotNumber;
+    return `
+      <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="assignSlot">
+        <div class="ys-adm-modal ys-adm-modal--sm" role="dialog" aria-modal="true">
+          <div class="ys-adm-head">
+            <h2 class="ys-adm-head__title">${esc(t.assignSlotTitle)} (${esc(t.slotLabel)} #${slotNum})</h2>
+            <button type="button" class="ys-adm-close" data-adm-close="assignSlot">&times;</button>
+          </div>
+          <form id="ysAdmAssignSlotForm">
+            <div class="ys-adm-body">
+              <div class="ys-adm-field">
+                <label class="ys-adm-label" for="ysSlotUDisp">${esc(t.displayName)}</label>
+                <input class="ys-adm-input" id="ysSlotUDisp" required maxlength="60" placeholder="Aman" />
+              </div>
+              <div class="ys-adm-field">
+                <label class="ys-adm-label" for="ysSlotUName">${esc(t.username)}</label>
+                <input class="ys-adm-input" id="ysSlotUName" required pattern="[A-Za-z0-9_.-]{3,32}" maxlength="32" placeholder="admin${slotNum}" />
+              </div>
+              <div class="ys-adm-field">
+                <label class="ys-adm-label" for="ysSlotUPw">${esc(t.newPassword)}</label>
+                <input class="ys-adm-input" id="ysSlotUPw" type="password" required minlength="10" maxlength="128" autocomplete="new-password" />
+              </div>
+            </div>
+            <div class="ys-adm-foot">
+              <button type="button" class="ys-adm-btn" data-adm-close="assignSlot">${esc(t.cancel)}</button>
+              <button type="submit" class="ys-adm-btn ys-adm-btn--primary">${esc(t.createAdminBtn)}</button>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
+
   function renderEditAdminHtml() {
     const t = L();
-    const u = state.editAdminUser;
+    const slot = state.editSlotData;
+    const u = slot.user;
     return `
       <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="editAdmin">
         <div class="ys-adm-modal ys-adm-modal--sm" role="dialog" aria-modal="true">
           <div class="ys-adm-head">
-            <h2 class="ys-adm-head__title">${esc(t.editAdminTitle)} (@${esc(u.username)})</h2>
+            <h2 class="ys-adm-head__title">${esc(t.editAdminTitle)} (${esc(t.slotLabel)} #${slot.slot_number} · @${esc(u.username)})</h2>
             <button type="button" class="ys-adm-close" data-adm-close="editAdmin">&times;</button>
           </div>
           <form id="ysAdmEditUserForm">
@@ -1985,6 +2754,10 @@
       }
 
       // Yüzen Admin Dock
+      if (e.target.closest('[data-dock-slots]')) {
+        openDashboard('slots');
+        return;
+      }
       if (e.target.closest('[data-dock-panel]')) {
         openDashboard('products');
         return;
@@ -2050,7 +2823,18 @@
         return;
       }
 
+      const loginModeBtn = e.target.closest('[data-adm-login-mode]');
+      if (loginModeBtn) {
+        const mode = loginModeBtn.getAttribute('data-adm-login-mode');
+        if (mode === 'signin' || mode === 'new_device') {
+          state.loginMode = mode;
+          rerenderAll();
+        }
+        return;
+      }
+
       if (e.target.closest('[data-adm-back-login]')) {
+        cancelPendingRequest();
         state.loginStep = 'creds';
         state.challenge = null;
         rerenderAll();
@@ -2059,6 +2843,11 @@
 
       if (e.target.closest('[data-adm-resend]')) {
         resendCode();
+        return;
+      }
+
+      if (e.target.closest('[data-adm-resend-req]')) {
+        resendRequestCode();
         return;
       }
 
@@ -2135,48 +2924,98 @@
         return;
       }
 
-      // Admin yönetimi butonları
-      const toggleUserBtn = e.target.closest('[data-adm-toggle-user]');
-      if (toggleUserBtn) {
-        const uid = toggleUserBtn.getAttribute('data-adm-toggle-user');
-        const nextActive = toggleUserBtn.getAttribute('data-active') === '1';
-        api(`/api/admin/users/${uid}`, { method: 'PATCH', json: { is_active: nextActive } })
-          .then(() => { toast(L().savedOk, 'success'); return loadTabData('admins'); })
-          .catch((err) => toast(errMsg(err), 'error'));
-        return;
-      }
-
-      const editUserBtn = e.target.closest('[data-adm-edit-user]');
-      if (editUserBtn) {
-        const uid = Number(editUserBtn.getAttribute('data-adm-edit-user'));
-        state.editAdminUser = state.users.find((u) => u.id === uid) || null;
+      // 3 Admin Bölmesi ve Bekleyen Cihaz Onayları (Müdür)
+      const assignSlotBtn = e.target.closest('[data-adm-assign-slot]');
+      if (assignSlotBtn) {
+        state.assignSlotNumber = Number(assignSlotBtn.getAttribute('data-adm-assign-slot'));
         rerenderAll();
+        window.setTimeout(() => document.getElementById('ysSlotUDisp')?.focus(), 40);
         return;
       }
 
-      const killUserBtn = e.target.closest('[data-adm-kill-user]');
-      if (killUserBtn) {
-        const uid = killUserBtn.getAttribute('data-adm-kill-user');
-        askConfirm(L().confirmForceLogout, () => {
-          api(`/api/admin/users/${uid}/logout`, { method: 'POST' })
-            .then(() => { toast(L().savedOk, 'success'); return loadTabData('admins'); })
+      const freezeSlotBtn = e.target.closest('[data-adm-freeze-slot]');
+      if (freezeSlotBtn) {
+        const slotNum = Number(freezeSlotBtn.getAttribute('data-adm-freeze-slot'));
+        const nextFrozen = freezeSlotBtn.getAttribute('data-frozen') === '1';
+        const doFreeze = () => {
+          api(`/api/admin/slots/${slotNum}/freeze`, { method: 'POST', json: { frozen: nextFrozen } })
+            .then(() => {
+              toast(nextFrozen ? L().frozenOk : L().unfrozenOk, 'success');
+              return loadTabData('slots');
+            })
             .catch((err) => toast(errMsg(err), 'error'));
-        }, L().forceLogoutBtn);
+        };
+        if (nextFrozen) {
+          askConfirm(L().confirmFreezeSlot, doFreeze, L().freezeBtn);
+        } else {
+          doFreeze();
+        }
         return;
       }
 
-      const delUserBtn = e.target.closest('[data-adm-del-user]');
-      if (delUserBtn) {
-        const uid = delUserBtn.getAttribute('data-adm-del-user');
-        askConfirm(L().confirmDeleteAdmin, () => {
-          api(`/api/admin/users/${uid}`, { method: 'DELETE' })
-            .then(() => { toast(L().savedOk, 'success'); return loadTabData('admins'); })
+      const editSlotBtn = e.target.closest('[data-adm-edit-slot]');
+      if (editSlotBtn) {
+        const slotNum = Number(editSlotBtn.getAttribute('data-adm-edit-slot'));
+        const found = (state.slotsData?.slots || []).find((s) => s.slot_number === slotNum && s.occupied);
+        if (found) {
+          state.editSlotData = found;
+          rerenderAll();
+        }
+        return;
+      }
+
+      const fireSlotBtn = e.target.closest('[data-adm-fire-slot]');
+      if (fireSlotBtn) {
+        const slotNum = Number(fireSlotBtn.getAttribute('data-adm-fire-slot'));
+        askConfirm(L().confirmFireSlot, () => {
+          api(`/api/admin/slots/${slotNum}/fire`, { method: 'POST' })
+            .then(() => {
+              toast(L().firedOk, 'success');
+              return loadTabData('slots');
+            })
             .catch((err) => toast(errMsg(err), 'error'));
-        });
+        }, L().fireBtn);
         return;
       }
 
-      // Güvenilir cihazlar
+      const approveReqBtn = e.target.closest('[data-adm-approve-req]');
+      if (approveReqBtn) {
+        const reqId = approveReqBtn.getAttribute('data-adm-approve-req');
+        const selEl = rootEl.querySelector(`[data-adm-req-slot="${CSS.escape(reqId)}"]`);
+        const slotNumber = selEl ? Number(selEl.value) : null;
+        approveReqBtn.disabled = true;
+        api(`/api/admin/requests/${encodeURIComponent(reqId)}/approve`, {
+          method: 'POST',
+          json: slotNumber ? { slot_number: slotNumber } : {},
+        })
+          .then(() => {
+            delete state.pendingSlotChoices[reqId];
+            toast(L().approvedOk, 'success');
+            return loadTabData('slots');
+          })
+          .catch((err) => {
+            approveReqBtn.disabled = false;
+            toast(errMsg(err), 'error');
+          });
+        return;
+      }
+
+      const rejectReqBtn = e.target.closest('[data-adm-reject-req]');
+      if (rejectReqBtn) {
+        const reqId = rejectReqBtn.getAttribute('data-adm-reject-req');
+        askConfirm(L().confirmRejectRequest, () => {
+          api(`/api/admin/requests/${encodeURIComponent(reqId)}/reject`, { method: 'POST' })
+            .then(() => {
+              delete state.pendingSlotChoices[reqId];
+              toast(L().rejectedOk, 'info');
+              return loadTabData('slots');
+            })
+            .catch((err) => toast(errMsg(err), 'error'));
+        }, L().rejectBtn);
+        return;
+      }
+
+      // Müdür cihaz kilitleme (ilk kurulumda gerekirse)
       if (e.target.closest('[data-adm-trust-now]')) {
         api('/api/admin/devices/trust-current', { method: 'POST' })
           .then(() => {
@@ -2185,21 +3024,6 @@
             return loadTabData('account');
           })
           .catch((err) => toast(errMsg(err), 'error'));
-        return;
-      }
-
-      const delDevBtn = e.target.closest('[data-adm-del-device]');
-      if (delDevBtn) {
-        const did = delDevBtn.getAttribute('data-adm-del-device');
-        askConfirm(L().confirmRemoveDevice, () => {
-          api(`/api/admin/devices/${did}`, { method: 'DELETE' })
-            .then((res) => {
-              if (res && res.cleared_current) state.trustedDevice = false;
-              toast(L().savedOk, 'success');
-              return loadTabData('account');
-            })
-            .catch((err) => toast(errMsg(err), 'error'));
-        });
         return;
       }
 
@@ -2233,7 +3057,13 @@
       const id = e.target.id;
       if (id === 'ysAdmLoginForm') {
         e.preventDefault();
-        submitLoginForm(e.target);
+        submitLoginForm();
+      } else if (id === 'ysAdmRequestSlotForm') {
+        e.preventDefault();
+        submitRequestSlotForm();
+      } else if (id === 'ysAdmVerifyReqForm') {
+        e.preventDefault();
+        submitVerifyRequestForm();
       } else if (id === 'ysAdmVerifyForm') {
         e.preventDefault();
         submitVerifyForm();
@@ -2243,26 +3073,31 @@
       } else if (id === 'ysAdmSiteForm') {
         e.preventDefault();
         saveSiteForm();
-      } else if (id === 'ysAdmNewUserForm') {
+      } else if (id === 'ysAdmAssignSlotForm' && state.assignSlotNumber) {
         e.preventDefault();
-        const username = document.getElementById('ysNewUName')?.value.trim() || '';
-        const display_name = document.getElementById('ysNewUDisp')?.value.trim() || '';
-        const password = document.getElementById('ysNewUPw')?.value || '';
-        api('/api/admin/users', { method: 'POST', json: { username, display_name, password } })
-          .then(() => { toast(L().savedOk, 'success'); return loadTabData('admins'); })
+        const slotNum = state.assignSlotNumber;
+        const username = document.getElementById('ysSlotUName')?.value.trim() || '';
+        const display_name = document.getElementById('ysSlotUDisp')?.value.trim() || '';
+        const password = document.getElementById('ysSlotUPw')?.value || '';
+        api(`/api/admin/slots/${slotNum}/assign`, { method: 'POST', json: { username, display_name, password } })
+          .then(() => {
+            state.assignSlotNumber = null;
+            toast(L().savedOk, 'success');
+            return loadTabData('slots');
+          })
           .catch((err) => toast(errMsg(err), 'error'));
-      } else if (id === 'ysAdmEditUserForm' && state.editAdminUser) {
+      } else if (id === 'ysAdmEditUserForm' && state.editSlotData) {
         e.preventDefault();
-        const uid = state.editAdminUser.id;
+        const slotNum = state.editSlotData.slot_number;
         const display_name = document.getElementById('ysEditUDisp')?.value.trim() || '';
         const password = document.getElementById('ysEditUPw')?.value || '';
         const body = { display_name };
         if (password) body.password = password;
-        api(`/api/admin/users/${uid}`, { method: 'PATCH', json: body })
+        api(`/api/admin/slots/${slotNum}`, { method: 'PATCH', json: body })
           .then(() => {
-            state.editAdminUser = null;
+            state.editSlotData = null;
             toast(L().savedOk, 'success');
-            return loadTabData('admins');
+            return loadTabData('slots');
           })
           .catch((err) => toast(errMsg(err), 'error'));
       } else if (id === 'ysAdmPwForm') {
@@ -2288,6 +3123,11 @@
       if (!rootEl || !rootEl.contains(e.target)) return;
       if (e.target.matches('[data-adm-upload-target]')) {
         handleFileUpload(e.target);
+        return;
+      }
+      if (e.target.matches('[data-adm-req-slot]')) {
+        const reqId = e.target.getAttribute('data-adm-req-slot');
+        state.pendingSlotChoices[reqId] = Number(e.target.value);
         return;
       }
       if (e.target.id === 'ysAdmProdCat') {
@@ -2322,7 +3162,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (state.confirmData) closeLayer('confirm');
-      else if (state.editAdminUser) closeLayer('editAdmin');
+      else if (state.assignSlotNumber) closeLayer('assignSlot');
+      else if (state.editSlotData) closeLayer('editAdmin');
       else if (state.editorProduct) closeLayer('editor');
       else if (state.openModal) closeLayer(state.openModal);
     });
@@ -2339,9 +3180,17 @@
 
   function closeLayer(layer) {
     if (layer === 'confirm') state.confirmData = null;
-    else if (layer === 'editAdmin') state.editAdminUser = null;
+    else if (layer === 'assignSlot') state.assignSlotNumber = null;
+    else if (layer === 'editAdmin') state.editSlotData = null;
     else if (layer === 'editor') state.editorProduct = null;
-    else if (layer === 'login' || layer === 'dashboard') state.openModal = null;
+    else if (layer === 'login') {
+      cancelPendingRequest();
+      state.loginStep = 'creds';
+      state.challenge = null;
+      state.openModal = null;
+    } else if (layer === 'dashboard') {
+      state.openModal = null;
+    }
     rerenderAll();
   }
 

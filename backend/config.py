@@ -12,8 +12,6 @@ import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-UPLOAD_DIR = BASE_DIR / "uploads"
 
 
 def _load_dotenv(path: Path) -> None:
@@ -35,6 +33,20 @@ def _load_dotenv(path: Path) -> None:
 _load_dotenv(BASE_DIR / ".env")
 
 
+def _resolve_dir(env_name: str, default: Path) -> Path:
+    raw = os.getenv(env_name, "").strip()
+    if not raw:
+        return default
+    p = Path(raw).expanduser()
+    return p if p.is_absolute() else (BASE_DIR / p)
+
+
+# Kalıcı disk (Render / Railway) desteği: STORAGE_DIR veya ayrı DATA_DIR / UPLOAD_DIR tanımlanabilir.
+_STORAGE_ROOT = _resolve_dir("STORAGE_DIR", BASE_DIR)
+DATA_DIR = _resolve_dir("DATA_DIR", _STORAGE_ROOT / "data")
+UPLOAD_DIR = _resolve_dir("UPLOAD_DIR", _STORAGE_ROOT / "uploads")
+
+
 def _bool(name: str, default: bool = False) -> bool:
     val = os.getenv(name)
     if val is None:
@@ -50,23 +62,35 @@ def _int(name: str, default: int) -> int:
 
 
 # --- Sunucu ------------------------------------------------------------------
-HOST = os.getenv("HOST", "127.0.0.1")
+_IS_CLOUD_HTTPS = bool(
+    os.getenv("RENDER")
+    or os.getenv("RAILWAY_ENVIRONMENT")
+    or os.getenv("RAILWAY_PUBLIC_DOMAIN")
+)
+HOST = os.getenv("HOST", "0.0.0.0" if _IS_CLOUD_HTTPS else "127.0.0.1")
 PORT = _int("PORT", 8000)
-# Üretimde (HTTPS arkasında) 1 yapın; çerezler sadece HTTPS üzerinden gider.
-COOKIE_SECURE = _bool("COOKIE_SECURE", False)
+# Üretimde (HTTPS arkasında) 1 yapın; yerelde / LAN HTTP (192.168.x.x) için 0 bırakın.
+COOKIE_SECURE = _bool("COOKIE_SECURE", _IS_CLOUD_HTTPS)
+# LAN HTTP erişimi ve normal gezinme uyumu için SameSite=Lax (isteğe göre Strict).
+_RAW_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
+COOKIE_SAMESITE = _RAW_SAMESITE if _RAW_SAMESITE in ("lax", "strict") else "lax"
 # Geliştirme modunda tarayıcı otomatik açılır.
-OPEN_BROWSER = _bool("OPEN_BROWSER", True)
-# Ters vekil (Nginx/Caddy) arkasında gerçek istemci IP'si için güvenilen proxy IP'leri.
-FORWARDED_ALLOW_IPS = os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1")
+OPEN_BROWSER = _bool("OPEN_BROWSER", not _IS_CLOUD_HTTPS)
+# Ters vekil (Nginx/Caddy/Render/Railway) arkasında gerçek istemci IP'si için güvenilen proxy IP'leri.
+FORWARDED_ALLOW_IPS = os.getenv("FORWARDED_ALLOW_IPS", "*" if _IS_CLOUD_HTTPS else "127.0.0.1")
 
 # --- E-posta (doğrulama kodu) --------------------------------------------------
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = _int("SMTP_PORT", 465)
-SMTP_USER = os.getenv("SMTP_USER", "")
-SMTP_PASS = os.getenv("SMTP_PASS", "")
-SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USER)
+SMTP_USER = os.getenv("SMTP_USER", "").strip()
+SMTP_PASS = os.getenv("SMTP_PASS", "").strip()
+SMTP_FROM = os.getenv("SMTP_FROM", SMTP_USER).strip()
 # Tüm giriş kodları bu adrese gider (Müdür onayı gibi çalışır).
-ADMIN_CODE_EMAIL = os.getenv("ADMIN_CODE_EMAIL", "dessur0777@gmail.com")
+ADMIN_CODE_EMAIL = (
+    os.getenv("ADMIN_CODE_EMAIL", "").strip()
+    or os.getenv("ADMIN_OWNER_EMAIL", "").strip()
+    or SMTP_USER
+)
 # SMTP ayarlı değilse kod sunucu konsoluna yazılır (SADECE geliştirme için).
 DEV_PRINT_CODES = _bool("DEV_PRINT_CODES", not (SMTP_USER and SMTP_PASS))
 
@@ -80,8 +104,12 @@ DIRECTOR_PASSWORD = os.getenv("DIRECTOR_PASSWORD", "").strip()
 DIRECTOR_DISPLAY_NAME = os.getenv("DIRECTOR_DISPLAY_NAME", "").strip()
 
 # --- Güvenlik kuralları --------------------------------------------------------
-MAX_ADMINS = 3  # + 1 Müdür
+MAX_ADMINS = 3  # + 1 Müdür (3 sabit Admin Bölmesi: 1, 2, 3)
+ADMIN_SLOTS = (1, 2, 3)
 CODE_TTL_SECONDS = 10 * 60
+REQUEST_TTL_SECONDS = 10 * 60
+APPROVED_CLAIM_GRACE_SECONDS = 180
+ONLINE_THRESHOLD_SECONDS = 45
 CODE_RESEND_COOLDOWN = 60
 CODE_MAX_SENDS = 3
 FAILS_PER_STAGE = 5

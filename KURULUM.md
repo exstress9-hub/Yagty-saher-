@@ -15,7 +15,13 @@ pip install -r requirements.txt
 Örnek dosya: `.env.example`.
 
 - **Gmail 2FA kodu için:** Google Hesabı → Güvenlik → 2 Adımlı Doğrulama → **Uygulama Şifreleri** bölümünden 16 haneli şifre oluşturup `SMTP_PASS` alanına yazın.
-- **Kodların gideceği adres:** `ADMIN_CODE_EMAIL=dessur0777@gmail.com` (varsayılan olarak ayarlıdır).
+- **Kodların gideceği adres:** `.env` dosyasında `ADMIN_CODE_EMAIL=admin@example.com` alanına kendi yönetici e-posta adresinizi yazın.
+- **Yerel LAN Wi-Fi testi için (telefondan/tabletten erişim):** `.env` içine aşağıdaki ayarları ekleyin (HTTPS olmayan yerel ağ IP'lerinde admin oturum ve kalıcı cihaz çerezlerinin çalışması için `COOKIE_SECURE=0` olmalıdır):
+  ```env
+  HOST=0.0.0.0
+  COOKIE_SECURE=0
+  ```
+  Sunucu başladığında konsolda `LAN Wi-Fi : http://<LAN-IP>:8000` adresi otomatik yazdırılır; aynı Wi-Fi ağındaki telefon/tablet tarayıcısından bu adresi açarak hem siteyi hem admin panelini kullanabilirsiniz. (Windows Güvenlik Duvarı sorarsa özel ağlar için Python'a izin verin.)
 - **Otomatik çeviri (TM → RU / EN) için (isteğe bağlı):** [Google AI Studio](https://aistudio.google.com/apikey) üzerinden ücretsiz Gemini API anahtarı alıp `.env` içine ekleyin:
   ```env
   GEMINI_API_KEY=AIza...
@@ -39,27 +45,31 @@ python server.py
 ```
 Tarayıcı `http://127.0.0.1:8000` adresinde açılır.
 
-### Adım 5 — Bu cihazı kalıcı Müdür cihazı yapın
+### Adım 5 — Bu cihazı tek kilitli Müdür cihazı yapın
 1. Sitenin en altındaki (footer) **`Help`** bağlantısına tıklayın.
-2. Kullanıcı adı + şifrenizi girin ve **"Bu enjamy hemişelik Müdür enjamy et"** kutusunu işaretleyin.
-3. `dessur0777@gmail.com` adresine gelen 6 haneli kodu girin.
-4. Artık bu tarayıcı/cihaz kalıcı Müdür cihazı olarak tanımlıdır (oturum her ziyarette otomatik yenilenir ve çıkış yapsanız bile bu cihazda tekrar kod istemez). Panel içindeki **Hasap we Enjamlar** sekmesinden de cihazlarınızı görüp yönetebilirsiniz.
+2. Müdür kullanıcı adı + şifrenizi girin ve `ADMIN_CODE_EMAIL` adresine gelen 6 haneli kodu onaylayın.
+3. Doğrulama tamamlandığında **bu tarayıcı/cihaz tek kilitli Müdür cihazı olur**: oturumunuz kalıcıdır, çıkış yapsanız bile tekrar kod istemez ve **başka hiçbir cihaz Müdür hesabına giremez**.
+4. Bilgisayarınızı değiştirmeniz gerekirse sunucu terminalinden `python manage.py reset-director-device` komutuyla kilidi sıfırlayabilirsiniz.
 
 ---
 
-## 2. Güvenlik ve Roller Özeti
+## 2. Güvenlik, 3 Admin Bölmesi ve Roller Özeti
 
-| Özellik | Müdür (1 kişi) | Admin (en fazla 3 kişi) |
+Sistem **1 Kilitli Müdür Cihazı + 3 Admin Bölmesi (`Bölme 1`, `Bölme 2`, `Bölme 3`)** yapısıyla çalışır (toplam en fazla 4 cihaz):
+
+| Özellik | Müdür (1 kilitli cihaz) | Admin (3 bölme, her cihaz 1 bölme) |
 |---|---|---|
 | Ürün ekle / düzenle / sil / stok / fotoğraf / 3D `.glb` | Evet | Evet |
 | AI çeviri (TM → RU / EN) | Evet | Evet |
-| Site bilgileri (telefon, WhatsApp, adres, saat, Instagram) | Evet | Hayır |
-| Ana sayfa banner metinleri, video ve salon fotoğrafı | Evet | Hayır |
-| Admin ekleme / dondurma / oturum kapatma / silme | Evet | Hayır |
-| İşlem kaydı (Audit Log) & kalıcı cihazlar | Evet | Hayır |
+| Site bilgileri (telefon, WhatsApp, adres, saat, Instagram) | Evet | Evet |
+| Ana sayfa banner metinleri, video, poster ve salon fotoğrafı | Evet | Evet |
+| 3 Admin Bölmesini yönetme (Ekle / Onayla / Dondur / İşten Çıkar) | Evet | Hayır |
+| İşlem kaydı (Audit Log) & kilitli Müdür cihazı bilgisi | Evet | Hayır |
 
+- **Yeni cihazın bölme tutması:** Müdür boş bir bölmeye önceden admin ekleyebilir **veya** yeni bir cihaz doğrudan `Help → Yeni Cihaz` sekmesinden Ad + Kullanıcı adı + Şifre ile başvurabilir. Her iki durumda da Müdür paneline canlı **Onayla / Reddet** bildirimi düşer ve Müdürün Gmail'ine 6 haneli kod gider.
+- **Kalıcı cihaz kilidi:** Onaylanan cihaz ilgili bölmeye kalıcı olarak bağlanır. Müdür **Geçici Dondur** veya **İşten Çıkar** diyene kadar bağlı kalır; başka cihaz aynı bölmeye giremez.
+- **Geçici Dondur & İşten Çıkar:** Müdür dondurduğunda veya işten çıkardığında çalışanın ekranından birkaç saniye içinde otomatik çıkış yapılır. İşten çıkarma bölmeyi anında yeni bir cihaz için boşaltır ve çalışanın eklediği ürünler korunur.
 - **Yanlış giriş koruması:** İlk 5 yanlış denemede **5 dakika**, sonraki her 5 yanlış denemede **15 dakika** kilit.
-- **Oturum süresi:** "7 gün hatırla" işaretlenmezse tarayıcı kapanınca biter; işaretlenirse 7 gün; Müdürün kalıcı cihazında her ziyarette yenilenen uzun süreli oturum.
 
 ---
 
@@ -94,7 +104,7 @@ FORWARDED_ALLOW_IPS=127.0.0.1
 SECRET_KEY=<python3 -c "import secrets; print(secrets.token_hex(32))" çıktısı>
 SMTP_USER=...
 SMTP_PASS=...
-ADMIN_CODE_EMAIL=dessur0777@gmail.com
+ADMIN_CODE_EMAIL=admin@example.com
 GEMINI_API_KEY=...
 ```
 
@@ -166,8 +176,9 @@ sudo certbot --nginx -d alanadiniz.com -d www.alanadiniz.com
 ## 4. Bulut Platformlar (Render / Railway) İçin Notlar
 
 - **Start Command:** `uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*`
-- **Ortam değişkenleri:** `COOKIE_SECURE=1`, `OPEN_BROWSER=0`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_CODE_EMAIL`, `SECRET_KEY`, `GEMINI_API_KEY`.
-- **Önemli:** Veritabanı (`data/app.db`) ve yüklenen dosyaların (`uploads/`) yeniden dağıtımlarda silinmemesi için platformda kalıcı disk (**Persistent Disk / Volume**) bağlayın.
+- **Health Check Path:** `/api/health`
+- **Ortam değişkenleri:** `COOKIE_SECURE=1`, `OPEN_BROWSER=0`, `FORWARDED_ALLOW_IPS=*`, `STORAGE_DIR=/var/data` (Render) veya `/data` (Railway), `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_CODE_EMAIL`, `SECRET_KEY`, `GEMINI_API_KEY`, ayrıca ilk kurulumda terminal olmadan Müdür oluşturmak için `DIRECTOR_USERNAME`, `DIRECTOR_PASSWORD`, `DIRECTOR_DISPLAY_NAME`.
+- **Önemli (Kalıcı Disk / Volume):** Render ve Railway tek servise tek bir kalıcı disk bağlar. Diski `/var/data` (Render) veya `/data` (Railway) yoluna bağlayıp `STORAGE_DIR` değişkenini aynı yola ayarladığınızda hem SQLite veritabanı (`data/app.db`) hem de yüklenen dosyalar (`uploads/`) yeniden dağıtımlarda korunur. SQLite kullandığı için tek worker (`--workers 1`, varsayılan) kullanın.
 
 ---
 
@@ -176,10 +187,13 @@ sudo certbot --nginx -d alanadiniz.com -d www.alanadiniz.com
 | Komut | Açıklama |
 |---|---|
 | `python manage.py create-director` | İlk Müdür hesabını oluşturur (varsa şifresini sıfırlar) |
+| `python manage.py reset-director-device` | Kilitli Müdür cihazını sıfırlar (yeni bilgisayar/tarayıcı için) |
+| `python manage.py list-slots` | Kilitli Müdür cihazını, 3 Admin bölmesini ve bekleyen onayları gösterir |
+| `python manage.py fire-slot <1\|2\|3>` | Belirtilen Admin bölmesini terminalden işten çıkarıp boşaltır |
 | `python manage.py reset-password <ad>` | Belirtilen kullanıcının şifresini sıfırlar ve oturumlarını kapatır |
 | `python manage.py unlock [kullanıcı]` | 5/15 dk yanlış giriş kilidini anında kaldırır |
 | `python manage.py list-users` | Müdür ve adminleri, aktif oturum sayılarını listeler |
 | `python manage.py status` | Veritabanı, ürün, SMTP ve Gemini durumunu gösterir |
-| `python manage.py test-mail` | `dessur0777@gmail.com` adresine test e-postası gönderir |
+| `python manage.py test-mail` | `admin@example.com` (ayarlı `ADMIN_CODE_EMAIL`) adresine test e-postası gönderir |
 
 **Yedekleme:** Sadece `data/app.db` dosyasını ve `uploads/` klasörünü düzenli yedeklemeniz yeterlidir.

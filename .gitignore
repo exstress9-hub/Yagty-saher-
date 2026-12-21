@@ -1,5 +1,13 @@
 # Gizli dosyalar ve veritabanı
 .env
+.env.*
+!.env.example
+*.key
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite*
 data/
 uploads/
 

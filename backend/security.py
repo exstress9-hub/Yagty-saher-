@@ -61,7 +61,7 @@ def password_problem(password: str) -> str | None:
         return "password_too_short"
     if len(password) > 128:
         return "password_too_long"
-    if not re.search(r"[A-Za-zÀ-ž]", password) or not re.search(r"\d", password):
+    if not any(ch.isalpha() for ch in password) or not any(ch.isdigit() for ch in password):
         return "password_needs_letter_and_digit"
     return None
 
@@ -167,12 +167,14 @@ def create_session(
     return token
 
 
-def load_session(conn: sqlite3.Connection, token: str | None) -> dict[str, Any] | None:
+def load_session(
+    conn: sqlite3.Connection, token: str | None, device_token: str | None = None
+) -> dict[str, Any] | None:
     if not token or len(token) > 200:
         return None
     row = conn.execute(
         "SELECT s.token_hash, s.expires_at, s.last_seen_at, s.ttl_seconds, s.persistent,"
-        " u.id, u.username, u.display_name, u.role, u.is_active"
+        " u.id, u.username, u.display_name, u.role, u.slot_number, u.is_active"
         " FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?",
         (token_hash(token),),
     ).fetchone()
@@ -182,21 +184,62 @@ def load_session(conn: sqlite3.Connection, token: str | None) -> dict[str, Any] 
     if row["expires_at"] < now or not row["is_active"]:
         conn.execute("DELETE FROM sessions WHERE token_hash = ?", (row["token_hash"],))
         return None
-    # Kayan süre: kullanıldıkça uzar (en az 10 dakikada bir yazılır)
-    if now - row["last_seen_at"] > 600:
+
+    # Kullanıcının bağlı cihazı varsa, istek mutlaka aynı cihaz çereziyle gelmelidir
+    bound_dev = conn.execute(
+        "SELECT id, token_hash, label FROM trusted_devices WHERE user_id = ?",
+        (row["id"],),
+    ).fetchone()
+    if bound_dev:
+        if not device_token or len(device_token) > 200 or not hmac.compare_digest(
+            token_hash(device_token), bound_dev["token_hash"]
+        ):
+            return None
+
+    # Canlı çevrimiçi durumu + kayan oturum süresi (20 sn'de bir güncellenir)
+    if now - row["last_seen_at"] > 20:
         conn.execute(
             "UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE token_hash = ?",
             (now, now + row["ttl_seconds"], row["token_hash"]),
         )
+        if bound_dev:
+            conn.execute(
+                "UPDATE trusted_devices SET last_used_at = ? WHERE id = ?",
+                (now, bound_dev["id"]),
+            )
     return {
         "id": row["id"],
         "username": row["username"],
         "display_name": row["display_name"],
         "role": row["role"],
+        "slot_number": row["slot_number"],
+        "device_label": bound_dev["label"] if bound_dev else None,
+        "device_bound": bool(bound_dev),
         "session_hash": row["token_hash"],
         "session_ttl": row["ttl_seconds"],
         "session_persistent": bool(row["persistent"]),
     }
+
+
+def get_user_bound_device(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT id, user_id, token_hash, label, created_at, last_used_at, ip"
+        " FROM trusted_devices WHERE user_id = ?",
+        (user_id,),
+    ).fetchone()
+
+
+def bind_user_device(conn: sqlite3.Connection, user_id: int, label: str, ip: str) -> str:
+    """Kullanıcıya tek bir kalıcı cihaz bağlar (varsa eskisini değiştirir) ve ham token'ı döner."""
+    device_token = new_token()
+    now = time.time()
+    conn.execute("DELETE FROM trusted_devices WHERE user_id = ?", (user_id,))
+    conn.execute(
+        "INSERT INTO trusted_devices(user_id, token_hash, label, created_at, last_used_at, ip)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (user_id, token_hash(device_token), label, now, now, ip),
+    )
+    return device_token
 
 
 def find_trusted_device(conn: sqlite3.Connection, user_id: int, device_token: str | None) -> int | None:
@@ -207,6 +250,26 @@ def find_trusted_device(conn: sqlite3.Connection, user_id: int, device_token: st
         (token_hash(device_token), user_id),
     ).fetchone()
     return row["id"] if row else None
+
+
+def find_device_owner(conn: sqlite3.Connection, device_token: str | None) -> sqlite3.Row | None:
+    if not device_token or len(device_token) > 200:
+        return None
+    return conn.execute(
+        "SELECT u.id, u.username, u.display_name, u.role, u.slot_number, u.is_active, td.id AS device_id, td.label"
+        " FROM trusted_devices td JOIN users u ON u.id = td.user_id WHERE td.token_hash = ?",
+        (token_hash(device_token),),
+    ).fetchone()
+
+
+def find_revoked_device(conn: sqlite3.Connection, device_token: str | None) -> str | None:
+    if not device_token or len(device_token) > 200:
+        return None
+    row = conn.execute(
+        "SELECT reason FROM revoked_devices WHERE token_hash = ?",
+        (token_hash(device_token),),
+    ).fetchone()
+    return row["reason"] if row else None
 
 
 def describe_user_agent(ua: str) -> str:

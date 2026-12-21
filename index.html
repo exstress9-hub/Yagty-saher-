@@ -53,336 +53,6 @@
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/admin-panel.css" />
 
-  <!-- Custom Styles: Sade Kuyruk, Mevsimsel Efekt, Koyu Harita ve SSS -->
-  <style>
-    /* 1. Eski garip/parıltılı kuyruğu gizle (Orijinal .lux-cursor aynen kalır) */
-    .lux-cursor-trail,
-    .lux-cursor__trail,
-    .cursor-trail,
-    [class*="cursor-trail"],
-    [class*="cursor__trail"],
-    [data-legacy-cursor-trail="hidden"] {
-      display: none !important;
-      opacity: 0 !important;
-      visibility: hidden !important;
-    }
-
-    #luxSmoothTrailCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 9998;
-    }
-
-    /* 2. Zarif & Rahatsız Etmeyen Mevsimsel Atmosfer Canvas'ı */
-    #seasonalAtmosphereCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    @media (hover: none), (pointer: coarse) {
-      #luxSmoothTrailCanvas {
-        display: none !important;
-      }
-    }
-
-    /* Taşan butonu gizle (admin öğeleri css/admin-panel.css üzerinden kontrol edilir) */
-    .nav-concierge {
-      display: none !important;
-    }
-
-    /* 3. Koyu Temalı Google Maps Konum Kartı */
-    .maison-map-card {
-      position: relative;
-      display: block;
-      width: 100%;
-      height: 252px;
-      margin-top: 14px;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(217, 190, 137, 0.22);
-      background: #141923;
-      text-decoration: none;
-      color: #f6efe2;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
-      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .maison-map-card:hover,
-    .maison-map-card:focus-visible {
-      border-color: rgba(217, 190, 137, 0.58);
-      transform: translateY(-2px);
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.56);
-      outline: none;
-    }
-
-    .maison-map-card__iframe {
-      position: absolute;
-      inset: -16px;
-      width: calc(100% + 32px);
-      height: calc(100% + 32px);
-      border: 0;
-      pointer-events: none;
-      filter: invert(92%) hue-rotate(188deg) brightness(86%) contrast(96%) saturate(112%);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .maison-map-card:hover .maison-map-card__iframe {
-      transform: scale(1.03);
-    }
-
-    .maison-map-card__vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 48%, transparent 32%, rgba(12, 11, 10, 0.52) 100%),
-        linear-gradient(180deg, rgba(12, 11, 10, 0.14) 0%, rgba(12, 11, 10, 0.72) 100%);
-    }
-
-    .maison-map-card__expand {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 3;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(16, 15, 14, 0.84);
-      border: 1px solid rgba(217, 190, 137, 0.34);
-      color: #efe0c2;
-      backdrop-filter: blur(8px);
-    }
-
-    .maison-map-card__marker {
-      position: absolute;
-      top: 44%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px 8px 10px;
-      border-radius: 999px;
-      background: rgba(15, 17, 23, 0.88);
-      border: 1px solid rgba(217, 190, 137, 0.48);
-      backdrop-filter: blur(10px);
-      max-width: calc(100% - 32px);
-    }
-
-    .maison-map-card__pin-icon {
-      flex-shrink: 0;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #f3dfba 0%, #c9a667 100%);
-      color: #141210;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .maison-map-card__pin-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .maison-map-card__pin-title {
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: #f7efe0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .maison-map-card__pin-sub {
-      font-size: 0.7rem;
-      color: rgba(239, 224, 194, 0.78);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .maison-map-card__footer {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .maison-map-card__loc {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.78rem;
-      color: rgba(246, 239, 226, 0.9);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-    }
-
-    .maison-map-card__cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: #12100e;
-      background: linear-gradient(135deg, #efe0c2 0%, #d4b47c 100%);
-      white-space: nowrap;
-    }
-
-    /* 4. Kompakt SSS (FAQ) Bölümü */
-    .faq-section {
-      padding-top: 28px;
-      padding-bottom: 64px;
-    }
-
-    .faq-shell {
-      display: grid;
-      grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.35fr);
-      gap: 32px;
-      align-items: start;
-      padding: 32px;
-      border-radius: 24px;
-      background: linear-gradient(160deg, rgba(255, 248, 234, 0.03) 0%, rgba(217, 190, 137, 0.015) 100%);
-      border: 1px solid rgba(217, 190, 137, 0.16);
-    }
-
-    .faq-intro__title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(1.85rem, 3vw, 2.5rem);
-      font-weight: 500;
-      line-height: 1.12;
-      color: #f6efe2;
-      margin: 12px 0 12px;
-    }
-
-    .faq-intro__desc {
-      font-size: 0.92rem;
-      line-height: 1.65;
-      color: rgba(246, 239, 226, 0.72);
-      margin: 0 0 18px;
-    }
-
-    .faq-intro__chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .faq-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      color: #efe0c2;
-      background: rgba(217, 190, 137, 0.08);
-      border: 1px solid rgba(217, 190, 137, 0.2);
-    }
-
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .faq-item {
-      border-radius: 16px;
-      background: rgba(16, 15, 14, 0.72);
-      border: 1px solid rgba(217, 190, 137, 0.14);
-      overflow: hidden;
-    }
-
-    .faq-item[open] {
-      border-color: rgba(217, 190, 137, 0.4);
-      background: rgba(24, 21, 18, 0.88);
-    }
-
-    .faq-item__q {
-      list-style: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 16px 18px;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: #f6efe2;
-      user-select: none;
-    }
-
-    .faq-item__q::-webkit-details-marker {
-      display: none;
-    }
-
-    .faq-item__icon {
-      flex-shrink: 0;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 1px solid rgba(217, 190, 137, 0.28);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #d9be89;
-      transition: transform 0.25s ease;
-    }
-
-    .faq-item[open] .faq-item__icon {
-      transform: rotate(45deg);
-    }
-
-    .faq-item__a {
-      padding: 0 18px 16px;
-      font-size: 0.88rem;
-      line-height: 1.65;
-      color: rgba(246, 239, 226, 0.78);
-    }
-
-    .faq-item__a p {
-      margin: 0;
-    }
-
-    @media (max-width: 900px) {
-      .faq-shell {
-        grid-template-columns: 1fr;
-        padding: 22px;
-        gap: 22px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .maison-map-card {
-        height: 228px;
-      }
-
-      .maison-map-card__footer {
-        flex-wrap: wrap;
-      }
-    }
-  </style>
-
   <!-- Local Vendor Scripts -->
   <script defer src="js/vendor/three.min.js"></script>
   <script defer src="js/vendor/OrbitControls.js"></script>
@@ -488,7 +158,7 @@
           </h1>
 
           <p class="hero__desc" data-i18n="hero.desc">
-            Asyl K9 optik kristal lýustralar, şampan altyny karkaslar we belent potolokly dubleks modeller. Aşgabatdaky salonmyzda saýlaň ýa-da 3D sergide ähli tarapdan görüň.
+            Ýokary hilli dury kristal lýustralar, şampan altyny karkaslar we belent potolokly dubleks modeller. Aşgabatdaky salonmyzda saýlaň ýa-da 3D sergide ähli tarapdan görüň.
           </p>
 
           <div class="hero__cta">
@@ -589,7 +259,7 @@
           </div>
           <div class="section-header__right">
             <p class="section-subtitle" data-i18n="catalog.subtitle">
-              Klassyky kristal lýustralar, döwrebap LED halkalar, belent potolokly dubleks kaskadlar we diwar aplikleri.
+              Klassyky kristal lýustralar, döwrebap LED halkalar, belent potolokly dubleks kaskadlar we diwar üçin BRA çyralar.
             </p>
             <span class="atelier-note" data-i18n="catalog.atelierNote">Şahsy ölçeg boýunça sargyt mümkin</span>
           </div>
@@ -682,12 +352,12 @@
           <div class="catalog-filters" id="catalogFilters" role="tablist" aria-label="Catalog Categories">
             <button type="button" class="filter-pill is-active" data-category="all" role="tab" aria-selected="true">
               <span data-i18n="catalog.catAll">Hemmesi</span>
-              <span class="filter-pill__count" data-count-for="all">10</span>
+              <span class="filter-pill__count" data-count-for="all">9</span>
             </button>
             <button type="button" class="filter-pill filter-pill--highlight" data-category="3d" role="tab" aria-selected="false">
               <i data-lucide="box"></i>
               <span data-i18n="catalog.cat3d">3D Modeller</span>
-              <span class="filter-pill__count" data-count-for="3d">3</span>
+              <span class="filter-pill__count" data-count-for="3d">9</span>
             </button>
             <button type="button" class="filter-pill" data-category="crystal" role="tab" aria-selected="false">
               <span data-i18n="catalog.catCrystal">Kristal Lýustralar</span>
@@ -695,14 +365,14 @@
             </button>
             <button type="button" class="filter-pill" data-category="modern" role="tab" aria-selected="false">
               <span data-i18n="catalog.catModern">Döwrebap LED</span>
-              <span class="filter-pill__count" data-count-for="modern">2</span>
+              <span class="filter-pill__count" data-count-for="modern">1</span>
             </button>
             <button type="button" class="filter-pill" data-category="duplex" role="tab" aria-selected="false">
               <span data-i18n="catalog.catDuplex">Dubleks / Belent Potolok</span>
               <span class="filter-pill__count" data-count-for="duplex">2</span>
             </button>
             <button type="button" class="filter-pill" data-category="sconce" role="tab" aria-selected="false">
-              <span data-i18n="catalog.catSconce">Diwar Aplikleri</span>
+              <span data-i18n="catalog.catSconce">Diwar üçin BRA çyralar</span>
               <span class="filter-pill__count" data-count-for="sconce">2</span>
             </button>
           </div>
@@ -737,16 +407,18 @@
 
         <div class="showroom-stage reveal" id="showroomStage">
           <div class="showroom-topbar">
-            <div class="model-tabs" role="tablist" aria-label="3D Chandelier Models">
-              <button type="button" class="model-tab is-active" data-model="1" role="tab" aria-selected="true">
-                <span data-i18n="showroom.model1">Altyn Täç Kristal</span>
-              </button>
-              <button type="button" class="model-tab" data-model="2" role="tab" aria-selected="false">
-                <span data-i18n="showroom.model2">Aýna Ýelek Imperial</span>
-              </button>
-              <button type="button" class="model-tab" data-model="3" role="tab" aria-selected="false">
-                <span data-i18n="showroom.model3">Ýyldyzly Şa Kaskady</span>
-              </button>
+            <div class="model-tabs-shell">
+              <div class="model-tabs" role="tablist" aria-label="3D Chandelier Models">
+                <button type="button" class="model-tab is-active" data-model="1" role="tab" aria-selected="true"><span data-i18n="showroom.model1">Altyn Täç Kristal</span></button>
+                <button type="button" class="model-tab" data-model="2" role="tab" aria-selected="false"><span data-i18n="showroom.model2">Aýna Ýelek Imperial</span></button>
+                <button type="button" class="model-tab" data-model="3" role="tab" aria-selected="false"><span data-i18n="showroom.model3">Ýyldyzly Şa Kaskady</span></button>
+                <button type="button" class="model-tab" data-model="4" role="tab" aria-selected="false"><span data-i18n="showroom.model4">Lotus Dubleks</span></button>
+                <button type="button" class="model-tab" data-model="7" role="tab" aria-selected="false"><span data-i18n="showroom.model7">Grand Versailles</span></button>
+                <button type="button" class="model-tab" data-model="8" role="tab" aria-selected="false"><span data-i18n="showroom.model8">Aura Halo Halka</span></button>
+                <button type="button" class="model-tab" data-model="9" role="tab" aria-selected="false"><span data-i18n="showroom.model9">Solis Halo Aplik</span></button>
+                <button type="button" class="model-tab" data-model="10" role="tab" aria-selected="false"><span data-i18n="showroom.model10">Royal Kristal Aplik</span></button>
+                <button type="button" class="model-tab" data-model="11" role="tab" aria-selected="false"><span data-i18n="showroom.model11">Kristal Damjalar</span></button>
+              </div>
             </div>
 
             <div class="showroom-topbar__tools">
@@ -863,16 +535,16 @@
 
             <div class="story-stats">
               <div class="story-stat">
-                <span class="story-stat__num">7 ýyl</span>
+                <span class="story-stat__num" data-i18n="video.stat1Num">7+</span>
                 <span class="story-stat__label" data-i18n="video.stat1">Ýyllyk tejribe</span>
               </div>
               <div class="story-stat">
-                <span class="story-stat__num">1 800+</span>
+                <span class="story-stat__num" data-i18n="video.stat2Num">1 800+</span>
                 <span class="story-stat__label" data-i18n="video.stat2">Tamamlanan taslama</span>
               </div>
               <div class="story-stat">
-                <span class="story-stat__num">LED çyralar üçin 1 ýyl</span>
-                <span class="story-stat__label" data-i18n="video.stat3">Resmi kepillik</span>
+                <span class="story-stat__num" data-i18n="video.stat3Num">1 ýyl</span>
+                <span class="story-stat__label" data-i18n="video.stat3">LED çyralar üçin resmi kepillik</span>
               </div>
             </div>
           </div>
@@ -988,8 +660,9 @@
                 aria-label="Ýagty Şäher — Google Maps-da salgymyzy açmak"
               >
                 <iframe
+                  id="maisonMapIframe"
                   class="maison-map-card__iframe"
-                  src="https://maps.google.com/maps?q=YAGTY+SHAHER,+GALAXY+LIGHTING,+RED+CUBE+CHANDELIER,+Ashgabat&hl=ru&z=15&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=YAGTY+SHAHER,+GALAXY+LIGHTING,+RED+CUBE+CHANDELIER,+Ashgabat&hl=tk&z=15&ie=UTF8&iwloc=&output=embed"
                   title="YAGTY SHAHER, GALAXY LIGHTING — Aşgabat"
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
@@ -1405,6 +1078,8 @@
         var ctx = seasonCanvas.getContext('2d');
         if (!ctx) return;
 
+        var lastWidth = window.innerWidth;
+
         function resize() {
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           seasonCanvas.width = Math.floor(window.innerWidth * dpr);
@@ -1412,22 +1087,46 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
+        function stopLoop() {
+          if (seasonRaf !== null) {
+            cancelAnimationFrame(seasonRaf);
+            seasonRaf = null;
+          }
+        }
+
+        function resumeLoop() {
+          if (seasonRaf === null && !document.hidden) {
+            seasonRaf = requestAnimationFrame(draw);
+          }
+        }
+
         resize();
         window.addEventListener('resize', function () {
           resize();
-          initSeasonalParticles();
+          if (window.innerWidth !== lastWidth) {
+            lastWidth = window.innerWidth;
+            initSeasonalParticles();
+          }
         }, { passive: true });
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            stopLoop();
+          } else {
+            resumeLoop();
+          }
+        });
 
         initSeasonalParticles();
 
         function draw(time) {
-          var active = resolveSeason();
-          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
           if (document.hidden) {
-            seasonRaf = requestAnimationFrame(draw);
+            seasonRaf = null;
             return;
           }
+
+          var active = resolveSeason();
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
           var t = time * 0.001;
           for (var i = 0; i < seasonParticles.length; i++) {
@@ -1486,8 +1185,8 @@
           seasonRaf = requestAnimationFrame(draw);
         }
 
-        if (seasonRaf) cancelAnimationFrame(seasonRaf);
-        seasonRaf = requestAnimationFrame(draw);
+        stopLoop();
+        resumeLoop();
       }
 
       /* ========================================================================
@@ -1556,9 +1255,33 @@
         }
       };
 
+      function resolveHtmlLang(lang) {
+        if (lang === 'ru') return 'ru';
+        if (lang === 'en') return 'en';
+        return 'tk';
+      }
+
+      function syncMapIframeLang(lang) {
+        var iframe = document.getElementById('maisonMapIframe') || document.querySelector('.maison-map-card__iframe');
+        if (!iframe || !iframe.src) return;
+        var hl = resolveHtmlLang(lang);
+        try {
+          var url = new URL(iframe.src);
+          if (url.searchParams.get('hl') !== hl) {
+            url.searchParams.set('hl', hl);
+            iframe.src = url.toString();
+          }
+        } catch (err) {
+          var nextSrc = iframe.src.replace(/([?&])hl=[^&]*/i, '$1hl=' + hl);
+          if (nextSrc !== iframe.src) iframe.src = nextSrc;
+        }
+      }
+
       function applyCustomTranslations(lang) {
         var pack = YS_DICT[lang] || YS_DICT.tm;
         var live = window.__YS_SITE_SETTINGS || null;
+        document.documentElement.lang = resolveHtmlLang(lang);
+        syncMapIframeLang(lang);
         document.querySelectorAll('[data-ys-i18n]').forEach(function (el) {
           var key = el.getAttribute('data-ys-i18n');
           var override = live && live[key] && (live[key][lang] || live[key].tm);
@@ -1571,41 +1294,8 @@
       }
 
       /* ========================================================================
-         3. ESKİ PARILTILI KUYRUĞU GİZLE & SADE KUYRUK EKLE (Orijinal #luxCursor Korunur)
+         3. SADE İMLEÇ KUYRUĞU (#luxSmoothTrailCanvas — Orijinal #luxCursor ile birlikte)
          ======================================================================== */
-      function hideLegacyTrailNode(node) {
-        try {
-          if (!node || node.nodeType !== 1) return;
-          if (
-            node.id === 'chandelierCanvas' ||
-            node.id === 'luxSmoothTrailCanvas' ||
-            node.id === 'seasonalAtmosphereCanvas'
-          ) return;
-
-          var tag = node.tagName ? node.tagName.toLowerCase() : '';
-          var cls = typeof node.className === 'string' ? node.className.toLowerCase() : '';
-          var id = (node.id || '').toLowerCase();
-          var parent = node.parentElement;
-          var isDirectCursorChild = parent === document.body || (parent && parent.id === 'luxCursor');
-
-          if (isDirectCursorChild && tag === 'canvas') {
-            node.setAttribute('data-legacy-cursor-trail', 'hidden');
-            return;
-          }
-          if (cls.indexOf('trail') !== -1 || cls.indexOf('ribbon') !== -1 || id.indexOf('trail') !== -1) {
-            node.setAttribute('data-legacy-cursor-trail', 'hidden');
-          }
-        } catch (err) {}
-      }
-
-      try {
-        new MutationObserver(function (mutations) {
-          mutations.forEach(function (m) {
-            m.addedNodes.forEach(hideLegacyTrailNode);
-          });
-        }).observe(document.body, { childList: true, subtree: true });
-      } catch (err) {}
-
       document.addEventListener('DOMContentLoaded', function () {
         var savedLang = (localStorage.getItem('yagty_saher_lang') || localStorage.getItem('ys_lang') || localStorage.getItem('lang') || 'tm').toLowerCase();
         applyCustomTranslations(savedLang);
@@ -1621,7 +1311,6 @@
         });
 
         startSeasonalLoop();
-        document.querySelectorAll('body > canvas, #luxCursor canvas').forEach(hideLegacyTrailNode);
 
         try {
           var isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -1647,6 +1336,12 @@
             window.addEventListener('resize', resizeTrailCanvas, { passive: true });
 
             function renderTrail() {
+              if (document.hidden) {
+                points.length = 0;
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                rafId = null;
+                return;
+              }
               var now = performance.now();
               ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
               while (points.length > 0 && now - points[0].t > maxLifeMs) points.shift();
@@ -1685,6 +1380,15 @@
             document.addEventListener('mouseleave', function () {
               points.length = 0;
               ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            });
+
+            document.addEventListener('visibilitychange', function () {
+              if (document.hidden && rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+                points.length = 0;
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+              }
             });
           }
         } catch (err) {}

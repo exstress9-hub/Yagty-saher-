@@ -5,12 +5,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import sqlite3
 import time
 from contextlib import contextmanager
 from typing import Any, Iterator
 
 from . import config
+
+log = logging.getLogger("ys.db")
 
 DB_PATH = config.DATA_DIR / "app.db"
 
@@ -20,6 +23,7 @@ CREATE TABLE IF NOT EXISTS users (
     username            TEXT NOT NULL UNIQUE COLLATE NOCASE,
     display_name        TEXT NOT NULL,
     role                TEXT NOT NULL CHECK (role IN ('director', 'admin')),
+    slot_number         INTEGER,
     password_hash       TEXT NOT NULL,
     is_active           INTEGER NOT NULL DEFAULT 1,
     created_at          REAL NOT NULL,
@@ -74,6 +78,38 @@ CREATE TABLE IF NOT EXISTS trusted_devices (
     created_at   REAL NOT NULL,
     last_used_at REAL NOT NULL,
     ip           TEXT
+);
+
+CREATE TABLE IF NOT EXISTS device_requests (
+    id               TEXT PRIMARY KEY,
+    kind             TEXT NOT NULL CHECK (kind IN ('bind_existing', 'new_device')),
+    status           TEXT NOT NULL DEFAULT 'pending'
+                         CHECK (status IN ('pending', 'approved', 'rejected', 'claimed', 'expired')),
+    user_id          INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    target_slot      INTEGER,
+    username         TEXT NOT NULL,
+    display_name     TEXT NOT NULL,
+    password_hash    TEXT,
+    code_hash        TEXT NOT NULL,
+    poll_token_hash  TEXT NOT NULL,
+    device_label     TEXT NOT NULL,
+    ip               TEXT,
+    user_agent       TEXT,
+    email_sent       INTEGER NOT NULL DEFAULT 0,
+    attempts         INTEGER NOT NULL DEFAULT 0,
+    send_count       INTEGER NOT NULL DEFAULT 1,
+    last_sent_at     REAL NOT NULL,
+    created_at       REAL NOT NULL,
+    expires_at       REAL NOT NULL,
+    decided_at       REAL,
+    decided_by       TEXT
+);
+CREATE INDEX IF NOT EXISTS device_requests_status ON device_requests(status, expires_at);
+
+CREATE TABLE IF NOT EXISTS revoked_devices (
+    token_hash TEXT PRIMARY KEY,
+    reason     TEXT NOT NULL,
+    revoked_at REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS products (
@@ -159,21 +195,104 @@ def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
         conn.execute("COMMIT")
 
 
+def _migrate_slots_and_devices(conn: sqlite3.Connection) -> None:
+    """Mevcut veritabanını 1 Kilitli Müdür Cihazı + 3 Admin Bölmesi şemasına güvenle taşır."""
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "slot_number" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN slot_number INTEGER")
+
+    # Müdürün slot_number değeri her zaman NULL olmalı
+    conn.execute("UPDATE users SET slot_number = NULL WHERE role = 'director' AND slot_number IS NOT NULL")
+
+    # Mevcut slot'suz adminleri sırayla 1, 2, 3 bölmelerine yerleştir
+    used = {
+        r["slot_number"]
+        for r in conn.execute("SELECT slot_number FROM users WHERE role = 'admin' AND slot_number IS NOT NULL")
+        if r["slot_number"] in config.ADMIN_SLOTS
+    }
+    unassigned = conn.execute(
+        "SELECT id FROM users WHERE role = 'admin' AND (slot_number IS NULL OR slot_number NOT IN (1, 2, 3)) ORDER BY created_at ASC, id ASC"
+    ).fetchall()
+    for row in unassigned:
+        free = next((s for s in config.ADMIN_SLOTS if s not in used), None)
+        if free is not None:
+            conn.execute("UPDATE users SET slot_number = ? WHERE id = ?", (free, row["id"]))
+            used.add(free)
+
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS one_admin_per_slot"
+        " ON users(slot_number) WHERE role = 'admin' AND slot_number IS NOT NULL"
+    )
+
+    # Her kullanıcı için en fazla 1 bağlı cihaz (en son kullanılan korunur)
+    dup_users = conn.execute(
+        "SELECT user_id FROM trusted_devices GROUP BY user_id HAVING COUNT(*) > 1"
+    ).fetchall()
+    for row in dup_users:
+        keep = conn.execute(
+            "SELECT id FROM trusted_devices WHERE user_id = ? ORDER BY last_used_at DESC, id DESC LIMIT 1",
+            (row["user_id"],),
+        ).fetchone()
+        if keep:
+            conn.execute(
+                "DELETE FROM trusted_devices WHERE user_id = ? AND id != ?",
+                (row["user_id"], keep["id"]),
+            )
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS one_device_per_user ON trusted_devices(user_id)"
+    )
+
+
+def used_slots(conn: sqlite3.Connection) -> set[int]:
+    rows = conn.execute(
+        "SELECT slot_number FROM users WHERE role = 'admin' AND slot_number IS NOT NULL"
+    ).fetchall()
+    return {int(r["slot_number"]) for r in rows if r["slot_number"] in config.ADMIN_SLOTS}
+
+
+def free_slots(conn: sqlite3.Connection) -> list[int]:
+    used = used_slots(conn)
+    return [s for s in config.ADMIN_SLOTS if s not in used]
+
+
+def first_free_slot(conn: sqlite3.Connection) -> int | None:
+    slots = free_slots(conn)
+    return slots[0] if slots else None
+
+
 def init_db() -> None:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     with get_db() as conn:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
         with transaction(conn):
+            _migrate_slots_and_devices(conn)
             for key, value in DEFAULT_SETTINGS.items():
                 conn.execute(
                     "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
                     (key, json.dumps(value, ensure_ascii=False)),
                 )
-            # Temizlik: süresi dolmuş oturum ve kodlar
+            # Temizlik: süresi dolmuş oturum, kod ve eski cihaz kayıtları
             now = time.time()
             conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
             conn.execute("DELETE FROM login_challenges WHERE expires_at < ?", (now - 3600,))
+            conn.execute("DELETE FROM device_requests WHERE expires_at < ?", (now - 86400,))
+            conn.execute("DELETE FROM revoked_devices WHERE revoked_at < ?", (now - 7 * 86400,))
+            # Büyük/küçük harf tutarlılığı: eski 'optimized/' yollarını kanonik 'OPTIMIZED/' yap
+            for row in conn.execute("SELECT id, data FROM products"):
+                try:
+                    pdata = json.loads(row["data"])
+                except json.JSONDecodeError:
+                    continue
+                glb = pdata.get("glbPath")
+                if isinstance(glb, str) and glb.lstrip("/").lower().startswith("optimized/"):
+                    normalized = "OPTIMIZED/" + glb.lstrip("/")[len("optimized/"):]
+                    if normalized != glb:
+                        pdata["glbPath"] = normalized
+                        conn.execute(
+                            "UPDATE products SET data = ? WHERE id = ?",
+                            (json.dumps(pdata, ensure_ascii=False), row["id"]),
+                        )
     seed_products_if_empty()
     bootstrap_director_from_env()
 
@@ -186,12 +305,18 @@ def bootstrap_director_from_env() -> bool:
         return False
     from . import security
 
-    if not security.USERNAME_RE.match(username) or security.password_problem(password):
+    if not security.USERNAME_RE.match(username):
+        log.warning("DIRECTOR_USERNAME geçersiz (3-32 karakter, harf/rakam/._- olmalı); otomatik Müdür oluşturulmadı.")
+        return False
+    pw_problem = security.password_problem(password)
+    if pw_problem:
+        log.warning("DIRECTOR_PASSWORD geçersiz (%s — en az 10 karakter, harf + rakam olmalı); otomatik Müdür oluşturulmadı.", pw_problem)
         return False
     with get_db() as conn:
         if conn.execute("SELECT 1 FROM users WHERE role = 'director'").fetchone():
             return False
         if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
+            log.warning("DIRECTOR_USERNAME (%s) zaten kullanılıyor; otomatik Müdür oluşturulmadı.", username)
             return False
         display_name = config.DIRECTOR_DISPLAY_NAME or username
         now = time.time()
@@ -202,6 +327,7 @@ def bootstrap_director_from_env() -> bool:
                 (username, display_name, security.hash_password(password), now, now),
             )
             audit(conn, {"id": cur.lastrowid, "username": username, "role": "director"}, "director_created_env")
+        log.info("İlk Müdür hesabı ortam değişkenlerinden oluşturuldu: %s", username)
         return True
 
 
