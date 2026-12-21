@@ -86,10 +86,11 @@ def cmd_create_director(_args: argparse.Namespace) -> int:
                 print("İptal edildi.")
                 return 0
             pw = _ask_password()
+            pw_hash = security.hash_password(pw)
             with db.transaction(conn):
                 conn.execute(
                     "UPDATE users SET password_hash = ?, is_active = 1, password_changed_at = ? WHERE id = ?",
-                    (security.hash_password(pw), time.time(), existing["id"]),
+                    (pw_hash, time.time(), existing["id"]),
                 )
                 conn.execute("DELETE FROM sessions WHERE user_id = ?", (existing["id"],))
                 conn.execute("DELETE FROM throttle WHERE key = ?", (f"user:{existing['username'].lower()}",))
@@ -111,12 +112,13 @@ def cmd_create_director(_args: argparse.Namespace) -> int:
 
         display_name = input("Görünecek ad (ör. Müdür / adınız): ").strip() or username
         pw = _ask_password()
+        pw_hash = security.hash_password(pw)
         now = time.time()
         with db.transaction(conn):
             cur = conn.execute(
                 "INSERT INTO users(username, display_name, role, password_hash, created_at, password_changed_at)"
                 " VALUES (?, ?, 'director', ?, ?, ?)",
-                (username, display_name, security.hash_password(pw), now, now),
+                (username, display_name, pw_hash, now, now),
             )
             db.audit(conn, {"id": cur.lastrowid, "username": username, "role": "director"}, "director_created_cli")
         print(f"\nMüdür hesabı oluşturuldu: {username} ({display_name})")
@@ -237,10 +239,11 @@ def cmd_reset_password(args: argparse.Namespace) -> int:
             return 1
         print(f"Kullanıcı: {row['username']} ({row['display_name']}, {row['role']})")
         pw = _ask_password()
+        pw_hash = security.hash_password(pw)
         with db.transaction(conn):
             conn.execute(
                 "UPDATE users SET password_hash = ?, is_active = 1, password_changed_at = ? WHERE id = ?",
-                (security.hash_password(pw), time.time(), row["id"]),
+                (pw_hash, time.time(), row["id"]),
             )
             conn.execute("DELETE FROM sessions WHERE user_id = ?", (row["id"],))
             conn.execute("DELETE FROM throttle WHERE key = ?", (f"user:{row['username'].lower()}",))

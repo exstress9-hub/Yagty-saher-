@@ -634,9 +634,12 @@
     });
     if (state.calcInteracted) {
       const c = state.calc;
+      const mUnit = t('favorites.whatsappMeterUnit');
+      const cmUnit = t('calculator.unitCm');
+      const ceilingLabel = t('favorites.whatsappCeilingLabel');
       lines.push('');
       lines.push(
-        `${t('favorites.whatsappRoomNote')} ${c.width.toFixed(1)}×${c.length.toFixed(1)} m, potolok ${c.ceiling.toFixed(1)} m (Ø ${c.minDiam}–${c.maxDiam} sm)`
+        `${t('favorites.whatsappRoomNote')} ${c.width.toFixed(1)}×${c.length.toFixed(1)} ${mUnit}, ${ceilingLabel} ${c.ceiling.toFixed(1)} ${mUnit} (Ø ${c.minDiam}–${c.maxDiam} ${cmUnit})`
       );
     }
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;

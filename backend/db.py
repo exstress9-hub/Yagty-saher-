@@ -319,12 +319,15 @@ def bootstrap_director_from_env() -> bool:
             log.warning("DIRECTOR_USERNAME (%s) zaten kullanılıyor; otomatik Müdür oluşturulmadı.", username)
             return False
         display_name = config.DIRECTOR_DISPLAY_NAME or username
+        pw_hash = security.hash_password(password)
         now = time.time()
         with transaction(conn):
+            if conn.execute("SELECT 1 FROM users WHERE role = 'director'").fetchone():
+                return False
             cur = conn.execute(
                 "INSERT INTO users(username, display_name, role, password_hash, created_at, password_changed_at)"
                 " VALUES (?, ?, 'director', ?, ?, ?)",
-                (username, display_name, security.hash_password(password), now, now),
+                (username, display_name, pw_hash, now, now),
             )
             audit(conn, {"id": cur.lastrowid, "username": username, "role": "director"}, "director_created_env")
         log.info("İlk Müdür hesabı ortam değişkenlerinden oluşturuldu: %s", username)

@@ -15,13 +15,13 @@ Admin (çerez oturumu + cihaz bağlama + X-YS-Request başlığı):
   POST /api/admin/verify           -> Müdür ilk cihaz bağlama 6 haneli kodu
   POST /api/admin/resend           -> Müdür kodunu yeniden gönder
   POST /api/admin/logout
-  GET  /api/admin/session | /me
+  GET  /api/admin/session
   POST /api/admin/password         -> kendi şifresini değiştir
   ...  /api/admin/products         -> ürün ekle / düzenle / stok / sil    (Admin + Müdür)
   POST /api/admin/upload/{kind}    -> image | model | video | poster       (Admin + Müdür)
   POST /api/admin/translate        -> TM -> RU/EN (Gemini)                 (Admin + Müdür)
   ...  /api/admin/settings         -> site bilgileri / banner / medya      (Admin + Müdür)
-  ...  /api/admin/slots | requests | users | devices | audit               (sadece Müdür)
+  ...  /api/admin/slots | requests | devices | audit                       (sadece Müdür)
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ import time
 import uuid
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
@@ -451,24 +451,36 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
     dev_tok = request.cookies.get(config.DEVICE_COOKIE)
 
     with db.get_db() as conn:
-        with db.transaction(conn):
-            remaining = security.lock_remaining(conn, keys)
-            if remaining:
-                raise _locked(remaining)
+        remaining = security.lock_remaining(conn, keys)
+        if remaining:
+            raise _locked(remaining)
+        row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
 
-            row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
-            ok = security.verify_password(body.password, row["password_hash"]) if row else False
-            if not row:
-                security.burn_password_time(body.password)
-            if not ok:
+    # CPU-yoğun scrypt doğrulamasını SQLite yazma kilidi (BEGIN IMMEDIATE) dışında çalıştır
+    ok = security.verify_password(body.password, row["password_hash"]) if row else False
+    if not row:
+        security.burn_password_time(body.password)
+
+    with db.get_db() as conn:
+        if not ok:
+            with db.transaction(conn):
+                remaining = security.lock_remaining(conn, keys)
+                if remaining:
+                    raise _locked(remaining)
                 lock_for = security.register_failure(conn, keys)
                 db.audit(conn, None, "login_failed", target=username[:64], details={"step": "password"}, ip=ip)
                 lock_error = _locked(lock_for) if lock_for else None
                 left = min(security.attempts_left(conn, k) for k in keys)
-        if not ok:
             if lock_error:
                 raise lock_error
             raise fail(401, "invalid_credentials", attempts_left=left)
+
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (row["id"],)).fetchone()
+        if not row:
+            raise fail(401, "invalid_credentials")
+        remaining = security.lock_remaining(conn, keys)
+        if remaining:
+            raise _locked(remaining)
 
         if not row["is_active"]:
             with db.transaction(conn):
@@ -486,6 +498,9 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
         if row["role"] == "director":
             blocked_err: HTTPException | None = None
             with db.transaction(conn):
+                remaining = security.lock_remaining(conn, keys)
+                if remaining:
+                    raise _locked(remaining)
                 bound = security.get_user_bound_device(conn, row["id"])
                 if bound:
                     if dev_tok and len(dev_tok) <= 200 and secrets.compare_digest(
@@ -538,6 +553,9 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
         # --- ADMİN GİRİŞİ (Her cihaz 1 bölme tutar) ---
         blocked_err = None
         with db.transaction(conn):
+            remaining = security.lock_remaining(conn, keys)
+            if remaining:
+                raise _locked(remaining)
             bound = security.get_user_bound_device(conn, row["id"])
             if bound:
                 if dev_tok and len(dev_tok) <= 200 and secrets.compare_digest(
@@ -629,6 +647,27 @@ def request_slot(body: RequestSlotIn, request: Request) -> dict[str, Any]:
 
     keys = [f"req_ip:{ip}", f"user:{username.lower()}"]
     with db.get_db() as conn:
+        remaining = security.lock_remaining(conn, keys)
+        if remaining:
+            raise _locked(remaining)
+        if security.find_device_owner(conn, dev_tok):
+            raise fail(403, "device_already_bound")
+        if not db.free_slots(conn):
+            raise fail(400, "slots_full", max_admins=config.MAX_ADMINS)
+        if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
+            raise fail(400, "username_taken")
+        now_check = time.time()
+        recent_ip_reqs = conn.execute(
+            "SELECT COUNT(*) FROM device_requests WHERE ip = ? AND created_at > ?",
+            (ip, now_check - 600),
+        ).fetchone()[0]
+        if recent_ip_reqs >= 8:
+            raise fail(429, "too_many_requests", retry_after=120)
+
+    # scrypt özetini yazma kilidi açmadan önce hesapla
+    pw_hash = security.hash_password(body.password)
+
+    with db.get_db() as conn:
         with db.transaction(conn):
             remaining = security.lock_remaining(conn, keys)
             if remaining:
@@ -666,7 +705,7 @@ def request_slot(body: RequestSlotIn, request: Request) -> dict[str, Any]:
                 display_name=display_name,
                 ip=ip,
                 ua=ua,
-                password_hash=security.hash_password(body.password),
+                password_hash=pw_hash,
             )
             db.audit(
                 conn, None, "device_request_created",
@@ -980,12 +1019,6 @@ def session_status(request: Request, response: Response) -> dict[str, Any]:
     return _session_payload(request, response, user)
 
 
-@admin_router.get("/me")
-def me(request: Request, response: Response, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
-    response.headers["Cache-Control"] = "no-store"
-    return _session_payload(request, response, user)
-
-
 class PasswordIn(BaseModel):
     current: str = Field(min_length=1, max_length=256)
     new: str = Field(min_length=1, max_length=256)
@@ -1000,16 +1033,31 @@ def change_password(body: PasswordIn, request: Request, user: dict[str, Any] = D
     keys = [f"pw:{user['id']}"]
     lock_for = 0
     with db.get_db() as conn:
+        remaining = security.lock_remaining(conn, keys)
+        if remaining:
+            raise _locked(remaining)
+        row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+        if not row:
+            raise fail(401, "not_authenticated")
+
+    old_hash = row["password_hash"]
+    ok = security.verify_password(body.current, old_hash)
+    new_hash = security.hash_password(body.new) if ok else None
+
+    with db.get_db() as conn:
         with db.transaction(conn):
             remaining = security.lock_remaining(conn, keys)
             if remaining:
                 raise _locked(remaining)
-            row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
-            ok = security.verify_password(body.current, row["password_hash"])
-            if ok:
+            cur_row = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
+            if not cur_row:
+                raise fail(401, "not_authenticated")
+            if ok and cur_row["password_hash"] != old_hash:
+                ok = False
+            if ok and new_hash is not None:
                 conn.execute(
                     "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?",
-                    (security.hash_password(body.new), time.time(), user["id"]),
+                    (new_hash, time.time(), user["id"]),
                 )
                 # Diğer tüm oturumları kapat (bu oturum açık kalır)
                 conn.execute("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?", (user["id"], user["session_hash"]))
@@ -1058,6 +1106,56 @@ def _validate_media_path(value: str, pattern: re.Pattern[str]) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _resolve_upload_file(url: str | None) -> Path | None:
+    """/uploads/<kind>/<file> yolunu güvenli biçimde UPLOAD_DIR altındaki gerçek dosyaya çözer."""
+    if not url or not isinstance(url, str) or not url.startswith("/uploads/"):
+        return None
+    if "\\" in url or ".." in url or "\x00" in url:
+        return None
+    rel = url[len("/uploads/"):]
+    parts = rel.split("/")
+    if len(parts) != 2 or parts[0] not in ("images", "models", "videos"):
+        return None
+    if not _SAFE_SEGMENT_RE.fullmatch(parts[1]):
+        return None
+    root = config.UPLOAD_DIR.resolve()
+    candidate = (root / parts[0] / parts[1]).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        return None
+    return candidate
+
+
+def _cleanup_unused_upload_paths(conn: sqlite3.Connection, candidate_urls: Iterable[str | None]) -> None:
+    """Artık hiçbir ürün veya site ayarında kullanılmayan /uploads/ dosyalarını diskten temizler."""
+    unique_urls = {u for u in candidate_urls if isinstance(u, str) and u.startswith("/uploads/")}
+    if not unique_urls:
+        return
+    referenced: set[str] = set()
+    for row in conn.execute("SELECT data FROM products"):
+        try:
+            pdata = json.loads(row["data"])
+        except json.JSONDecodeError:
+            continue
+        for field in ("image", "glbPath"):
+            val = pdata.get(field)
+            if isinstance(val, str) and val.startswith("/uploads/"):
+                referenced.add(val)
+    settings_data = db.get_settings(conn)
+    for field in ("hero_video", "hero_poster", "atelier_image"):
+        val = settings_data.get(field)
+        if isinstance(val, str) and val.startswith("/uploads/"):
+            referenced.add(val)
+    for url in unique_urls - referenced:
+        target = _resolve_upload_file(url)
+        if target is not None and target.is_file():
+            try:
+                target.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 class I18nText(BaseModel):
@@ -1163,10 +1261,12 @@ def create_product(body: ProductIn, request: Request, user: dict[str, Any] = Dep
 @admin_router.put("/products/{product_id}")
 def update_product(product_id: str, body: ProductIn, request: Request, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     data = _clean_product(body)
+    old_uploads: list[str | None] = []
     with db.get_db() as conn:
         with db.transaction(conn):
             row = _get_product(conn, product_id)
             old = json.loads(row["data"])
+            old_uploads = [old.get("image"), old.get("glbPath")]
             merged = {**old, **data}  # 'studio' gibi panelde olmayan alanlar korunur
             changed = sorted(k for k in data if old.get(k) != data[k])
             if row["in_stock"] != int(body.in_stock):
@@ -1179,6 +1279,7 @@ def update_product(product_id: str, body: ProductIn, request: Request, user: dic
             db.audit(conn, user, "product_updated", target=product_id,
                      details={"name": merged["name"]["tm"], "changed": changed}, ip=client_ip(request))
             product = db.product_row_to_dict(_get_product(conn, product_id))
+        _cleanup_unused_upload_paths(conn, old_uploads)
     return {"product": product}
 
 
@@ -1203,11 +1304,15 @@ def set_stock(product_id: str, body: StockIn, request: Request, user: dict[str, 
 
 @admin_router.delete("/products/{product_id}")
 def delete_product(product_id: str, request: Request, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    old_uploads: list[str | None] = []
     with db.get_db() as conn:
         with db.transaction(conn):
             row = _get_product(conn, product_id)
+            old_data = json.loads(row["data"])
+            old_uploads = [old_data.get("image"), old_data.get("glbPath")]
             conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
-            db.audit(conn, user, "product_deleted", target=product_id, details={"backup": json.loads(row["data"])}, ip=client_ip(request))
+            db.audit(conn, user, "product_deleted", target=product_id, details={"backup": old_data}, ip=client_ip(request))
+        _cleanup_unused_upload_paths(conn, old_uploads)
     return {"ok": True}
 
 
@@ -1443,9 +1548,11 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
         "banner_accent": {k: v.strip()[:160] for k, v in body.banner_accent.model_dump().items()},
         "banner_desc": {k: v.strip()[:500] for k, v in body.banner_desc.model_dump().items()},
     }
+    old_uploads: list[str | None] = []
     with db.get_db() as conn:
         with db.transaction(conn):
             old = db.get_settings(conn)
+            old_uploads = [old.get("hero_video"), old.get("hero_poster"), old.get("atelier_image")]
             changed = [k for k, v in new_values.items() if old.get(k) != v]
             for key, value in new_values.items():
                 conn.execute(
@@ -1453,6 +1560,7 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
                     (key, json.dumps(value, ensure_ascii=False)),
                 )
             db.audit(conn, user, "settings_updated", details={"changed": changed}, ip=client_ip(request))
+        _cleanup_unused_upload_paths(conn, old_uploads)
     return {"settings": new_values}
 
 
@@ -1650,6 +1758,14 @@ def assign_slot(slot_number: int, body: NewUserIn, request: Request, user: dict[
     if problem:
         raise fail(400, problem)
     with db.get_db() as conn:
+        if conn.execute(
+            "SELECT 1 FROM users WHERE role = 'admin' AND slot_number = ?", (slot_number,)
+        ).fetchone():
+            raise fail(400, "slot_occupied")
+        if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
+            raise fail(400, "username_taken")
+    pw_hash = security.hash_password(body.password)
+    with db.get_db() as conn:
         with db.transaction(conn):
             if conn.execute(
                 "SELECT 1 FROM users WHERE role = 'admin' AND slot_number = ?", (slot_number,)
@@ -1661,7 +1777,7 @@ def assign_slot(slot_number: int, body: NewUserIn, request: Request, user: dict[
             cur = conn.execute(
                 "INSERT INTO users(username, display_name, role, slot_number, password_hash, is_active, created_at, password_changed_at)"
                 " VALUES (?, ?, 'admin', ?, ?, 1, ?, ?)",
-                (username, body.display_name.strip(), slot_number, security.hash_password(body.password), now, now),
+                (username, body.display_name.strip(), slot_number, pw_hash, now, now),
             )
             db.audit(
                 conn, user, "admin_created",
@@ -1676,10 +1792,17 @@ def assign_slot(slot_number: int, body: NewUserIn, request: Request, user: dict[
 @admin_router.patch("/slots/{slot_number}")
 def update_slot_admin(slot_number: int, body: UpdateUserIn, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
     _validate_slot_number(slot_number)
+    pw_hash: str | None = None
     if body.password is not None:
         problem = security.password_problem(body.password)
         if problem:
             raise fail(400, problem)
+        with db.get_db() as conn:
+            if not conn.execute(
+                "SELECT 1 FROM users WHERE role = 'admin' AND slot_number = ?", (slot_number,)
+            ).fetchone():
+                raise fail(404, "slot_empty")
+        pw_hash = security.hash_password(body.password)
     with db.get_db() as conn:
         with db.transaction(conn):
             row = conn.execute(
@@ -1691,10 +1814,10 @@ def update_slot_admin(slot_number: int, body: UpdateUserIn, request: Request, us
             if body.display_name is not None:
                 conn.execute("UPDATE users SET display_name = ? WHERE id = ?", (body.display_name.strip(), row["id"]))
                 changed.append("display_name")
-            if body.password is not None:
+            if pw_hash is not None:
                 conn.execute(
                     "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?",
-                    (security.hash_password(body.password), time.time(), row["id"]),
+                    (pw_hash, time.time(), row["id"]),
                 )
                 changed.append("password")
             if body.is_active is not None:
@@ -1829,109 +1952,6 @@ def reject_request(request_id: str, request: Request, user: dict[str, Any] = Dep
                 details={"kind": req["kind"], "device": req["device_label"]},
                 ip=client_ip(request),
             )
-    return {"ok": True}
-
-
-@admin_router.get("/users")
-def list_users(user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
-    now = time.time()
-    with db.get_db() as conn:
-        rows = conn.execute(
-            "SELECT u.id, u.username, u.display_name, u.role, u.slot_number, u.is_active, u.created_at, u.last_login_at,"
-            " (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > ?) AS active_sessions"
-            " FROM users u ORDER BY CASE u.role WHEN 'director' THEN 0 ELSE 1 END, u.slot_number, u.created_at",
-            (now,),
-        ).fetchall()
-    return {"users": [dict(r) for r in rows], "max_admins": config.MAX_ADMINS}
-
-
-def _get_admin_target(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row:
-    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
-    if not row:
-        raise fail(404, "user_not_found")
-    if row["role"] == "director":
-        # Müdür hesabı web üzerinden değiştirilemez / silinemez
-        raise fail(403, "director_protected")
-    return row
-
-
-@admin_router.post("/users")
-def create_user(body: NewUserIn, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
-    username = body.username.strip()
-    if not security.USERNAME_RE.match(username):
-        raise fail(400, "invalid_username")
-    problem = security.password_problem(body.password)
-    if problem:
-        raise fail(400, problem)
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            free = db.free_slots(conn)
-            if not free:
-                raise fail(400, "slots_full", max_admins=config.MAX_ADMINS)
-            if body.slot_number is not None:
-                _validate_slot_number(body.slot_number)
-                if body.slot_number not in free:
-                    raise fail(400, "slot_occupied")
-                slot_num = body.slot_number
-            else:
-                slot_num = free[0]
-            if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
-                raise fail(400, "username_taken")
-            now = time.time()
-            cur = conn.execute(
-                "INSERT INTO users(username, display_name, role, slot_number, password_hash, created_at, password_changed_at)"
-                " VALUES (?, ?, 'admin', ?, ?, ?, ?)",
-                (username, body.display_name.strip(), slot_num, security.hash_password(body.password), now, now),
-            )
-            db.audit(conn, user, "admin_created", target=username, details={"slot": slot_num}, ip=client_ip(request))
-            new_id = cur.lastrowid
-    return {"ok": True, "id": new_id, "slot_number": slot_num}
-
-
-@admin_router.patch("/users/{user_id}")
-def update_user(user_id: int, body: UpdateUserIn, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
-    if body.password is not None:
-        problem = security.password_problem(body.password)
-        if problem:
-            raise fail(400, problem)
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            row = _get_admin_target(conn, user_id)
-            changed = []
-            if body.display_name is not None:
-                conn.execute("UPDATE users SET display_name = ? WHERE id = ?", (body.display_name.strip(), user_id))
-                changed.append("display_name")
-            if body.password is not None:
-                conn.execute(
-                    "UPDATE users SET password_hash = ?, password_changed_at = ? WHERE id = ?",
-                    (security.hash_password(body.password), time.time(), user_id),
-                )
-                changed.append("password")
-            if body.is_active is not None:
-                conn.execute("UPDATE users SET is_active = ? WHERE id = ?", (int(body.is_active), user_id))
-                changed.append("is_active")
-            if "password" in changed or body.is_active is False:
-                conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
-            db.audit(conn, user, "admin_updated", target=row["username"], details={"slot": row["slot_number"], "changed": changed}, ip=client_ip(request))
-    return {"ok": True}
-
-
-@admin_router.post("/users/{user_id}/logout")
-def force_logout(user_id: int, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            row = _get_admin_target(conn, user_id)
-            conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
-            db.audit(conn, user, "admin_forced_logout", target=row["username"], details={"slot": row["slot_number"]}, ip=client_ip(request))
-    return {"ok": True}
-
-
-@admin_router.delete("/users/{user_id}")
-def delete_user(user_id: int, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            row = _get_admin_target(conn, user_id)
-            _fire_admin_user(conn, user, row, client_ip(request))
     return {"ok": True}
 
 
