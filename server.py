@@ -22,7 +22,7 @@ import webbrowser
 from contextlib import asynccontextmanager
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -105,6 +105,11 @@ def health() -> dict[str, bool]:
     return {"ok": True}
 
 
+@app.head("/api/health", include_in_schema=False)
+def health_head() -> Response:
+    return Response(status_code=200)
+
+
 app.include_router(public_router)
 app.include_router(admin_router)
 
@@ -138,6 +143,15 @@ def serve_index() -> FileResponse:
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="index.html not found")
     return FileResponse(str(index_path), media_type="text/html; charset=utf-8")
+
+
+@app.head("/", include_in_schema=False)
+@app.head("/index.html", include_in_schema=False)
+def serve_index_head() -> Response:
+    index_path = config.BASE_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="index.html not found")
+    return Response(status_code=200, media_type="text/html; charset=utf-8")
 
 
 def _open_browser_soon(port: int) -> None:
