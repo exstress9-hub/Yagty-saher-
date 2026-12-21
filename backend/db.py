@@ -139,6 +139,30 @@ CREATE TABLE IF NOT EXISTS audit_log (
     ip       TEXT
 );
 CREATE INDEX IF NOT EXISTS audit_ts ON audit_log(ts DESC);
+
+CREATE TABLE IF NOT EXISTS inquiries (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    ref_code        TEXT NOT NULL,
+    kind            TEXT NOT NULL DEFAULT 'callback',
+    customer_name   TEXT NOT NULL,
+    phone           TEXT NOT NULL,
+    contact_channel TEXT NOT NULL DEFAULT 'phone',
+    preferred_time  TEXT NOT NULL DEFAULT '',
+    product_sku     TEXT NOT NULL DEFAULT '',
+    product_name    TEXT NOT NULL DEFAULT '',
+    room_info       TEXT NOT NULL DEFAULT '',
+    items_json      TEXT NOT NULL DEFAULT '[]',
+    message         TEXT NOT NULL DEFAULT '',
+    lang            TEXT NOT NULL DEFAULT 'tm',
+    status          TEXT NOT NULL DEFAULT 'new'
+                        CHECK (status IN ('new', 'contacted', 'done')),
+    ip              TEXT,
+    created_at      REAL NOT NULL,
+    updated_at      REAL,
+    updated_by      TEXT
+);
+CREATE INDEX IF NOT EXISTS inquiries_created ON inquiries(created_at DESC);
+CREATE INDEX IF NOT EXISTS inquiries_status ON inquiries(status, created_at DESC);
 """
 
 DEFAULT_SETTINGS: dict[str, Any] = {
@@ -149,12 +173,30 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "ru": "г. Ашхабад, Объездная дорога, рынок «Ak Tam»",
         "en": "Ashgabat, Ring Road, «Ak Tam» Market",
     },
+    "showroom_unit": {
+        "tm": "",
+        "ru": "",
+        "en": "",
+    },
     "hours": {
         "tm": "Her gün: 09:00 – 19:00",
         "ru": "Ежедневно: 09:00 – 19:00",
         "en": "Daily: 09:00 – 19:00",
     },
     "instagram": "",
+    "telegram": "",
+    "imo": "",
+    "email": "",
+    "delivery_note": {
+        "tm": "Aşgabat boýunça ýerinde ölçeg, howpsuz eltip bermek we ussa gurnama; welaýatlara goragly ibermek şertleri habarlaşylanda ylalaşylýar.",
+        "ru": "Замер на объекте, бережная доставка и профессиональный монтаж по Ашхабаду; отправка в велаяты согласуется индивидуально.",
+        "en": "On-site measurement, safe delivery & technician installation across Ashgabat; regional delivery arranged on request.",
+    },
+    "payment_note": {
+        "tm": "Töleg görnüşleri we şahsy ölçeg boýunça sargyt şertleri salonda ýa-da maslahat wagtynda takyklanylýar.",
+        "ru": "Способы оплаты и условия индивидуального заказа уточняются в салоне или при консультации.",
+        "en": "Payment methods and bespoke-order terms are confirmed at the showroom or during consultation.",
+    },
     "hero_video": "assets/videos/showroom.mp4",
     "hero_poster": "assets/images/atelier-film-poster.jpg",
     "atelier_image": "assets/images/atelier-architecture.jpg",
@@ -279,20 +321,40 @@ def init_db() -> None:
             conn.execute("DELETE FROM device_requests WHERE expires_at < ?", (now - 86400,))
             conn.execute("DELETE FROM revoked_devices WHERE revoked_at < ?", (now - 7 * 86400,))
             # Büyük/küçük harf tutarlılığı: eski 'optimized/' yollarını kanonik 'OPTIMIZED/' yap
+            # ve mevcut ürünlere eksik olan teknik detay alanlarını seed_products.json'dan güvenle tamamla
+            seed_by_id: dict[str, dict[str, Any]] = {}
+            seed_file = config.BASE_DIR / "backend" / "seed_products.json"
+            if seed_file.is_file():
+                try:
+                    for sitem in json.loads(seed_file.read_text(encoding="utf-8")):
+                        if isinstance(sitem, dict) and sitem.get("id"):
+                            seed_by_id[str(sitem["id"])] = sitem
+                except (OSError, json.JSONDecodeError):
+                    seed_by_id = {}
+            _BACKFILL_KEYS = ("weight", "drop_range", "rooms", "ceiling_type", "control", "warranty", "gallery")
             for row in conn.execute("SELECT id, data FROM products"):
                 try:
                     pdata = json.loads(row["data"])
                 except json.JSONDecodeError:
                     continue
+                dirty = False
                 glb = pdata.get("glbPath")
                 if isinstance(glb, str) and glb.lstrip("/").lower().startswith("optimized/"):
                     normalized = "OPTIMIZED/" + glb.lstrip("/")[len("optimized/"):]
                     if normalized != glb:
                         pdata["glbPath"] = normalized
-                        conn.execute(
-                            "UPDATE products SET data = ? WHERE id = ?",
-                            (json.dumps(pdata, ensure_ascii=False), row["id"]),
-                        )
+                        dirty = True
+                seed_match = seed_by_id.get(str(row["id"]))
+                if seed_match:
+                    for key in _BACKFILL_KEYS:
+                        if key not in pdata and key in seed_match:
+                            pdata[key] = seed_match[key]
+                            dirty = True
+                if dirty:
+                    conn.execute(
+                        "UPDATE products SET data = ? WHERE id = ?",
+                        (json.dumps(pdata, ensure_ascii=False), row["id"]),
+                    )
     seed_products_if_empty()
     bootstrap_director_from_env()
 

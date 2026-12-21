@@ -7,11 +7,30 @@
     "studio": true,
     "category": "crystal",
     "image": "assets/images/studio-avize1-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "110W · 3000K–6000K LED",
     "dimensions": "Ø 80 × 75 sm",
     "price": "16 800 TMT",
     "area": "30–45 m²",
+    "weight": "~16 kg",
+    "drop_range": "75–135 sm",
+    "rooms": ["living", "dining"],
+    "ceiling_type": {
+      "tm": "Beton, gipsokarton we natýažnoý potolok (berkidiji platforma bilen)",
+      "ru": "Бетон, гипсокартон и натяжной потолок (с закладной)",
+      "en": "Concrete, gypsum & stretch ceilings (with reinforcement mount)"
+    },
+    "control": {
+      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
+      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
+      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Altyn Täç Royal Kristal",
       "ru": "Корона Роял Хрусталь",
@@ -36,11 +55,30 @@
     "studio": true,
     "category": "crystal",
     "image": "assets/images/studio-avize2-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "125W · 3000K–6000K LED",
     "dimensions": "Ø 85 × 80 sm",
     "price": "19 400 TMT",
     "area": "35–50 m²",
+    "weight": "~18 kg",
+    "drop_range": "80–140 sm",
+    "rooms": ["living", "dining", "bedroom"],
+    "ceiling_type": {
+      "tm": "Beton, gipsokarton we natýažnoý potolok (berkidiji platforma bilen)",
+      "ru": "Бетон, гипсокартон и натяжной потолок (с закладной)",
+      "en": "Concrete, gypsum & stretch ceilings (with reinforcement mount)"
+    },
+    "control": {
+      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
+      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
+      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Aýna Ýelek Imperial",
       "ru": "Империал Хрустальное Перо",
@@ -65,11 +103,30 @@
     "studio": true,
     "category": "duplex",
     "image": "assets/images/studio-avize3-dual.jpg",
+    "gallery": [],
     "contain": true,
     "power": "280W · 3000K–6000K LED",
     "dimensions": "Ø 95 × 260 sm",
     "price": "54 500 TMT",
     "area": "50–100 m²",
+    "weight": "~44 kg",
+    "drop_range": "260–350 sm",
+    "rooms": ["duplex", "living"],
+    "ceiling_type": {
+      "tm": "Belent beton ýa-da güýçlendirilen polat berkidiş (ussa gurnamasy maslahat berilýär)",
+      "ru": "Высокий бетон или усиленное стальное крепление (рекомендуется монтаж мастером)",
+      "en": "High concrete or steel-reinforced ceiling (pro installation recommended)"
+    },
+    "control": {
+      "tm": "Pult + köp zonali diwar açary (3000K / 4000K / 6000K)",
+      "ru": "Пульт + многозонный выключатель (3000K / 4000K / 6000K)",
+      "en": "Remote + multi-zone wall switch (3000K / 4000K / 6000K)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · belent potolok ussa goldawy",
+      "ru": "Официальная гарантия 1 год на LED · сервис для высоких потолков",
+      "en": "1-year official LED warranty · tall-ceiling technician support"
+    },
     "name": {
       "tm": "Ýyldyzly Şa Kaskady",
       "ru": "Звёздный Королевский Каскад",
@@ -93,11 +150,30 @@
     "studio": true,
     "category": "sconce",
     "image": "assets/images/studio-avize10-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "18W · 3000K–6000K Dual LED",
     "dimensions": "18 × 52 sm",
     "price": "3 400 TMT",
     "area": "8–14 m²",
+    "weight": "~3.2 kg",
+    "drop_range": "Diwar gurnama · 12 sm çykýan",
+    "rooms": ["bedroom", "hallway", "living"],
+    "ceiling_type": {
+      "tm": "Ähli diwar görnüşleri (gips, kerpiç, mermer we agaç panel)",
+      "ru": "Любые стены (гипсокартон, кирпич, мрамор и стеновые панели)",
+      "en": "All wall surfaces (drywall, brick, marble & timber panels)"
+    },
+    "control": {
+      "tm": "Diwar açary bilen 3 reňk (3000K / Dual / 6000K)",
+      "ru": "Настенный выключатель, 3 режима (3000K / Dual / 6000K)",
+      "en": "Wall switch, 3 color modes (3000K / Dual / 6000K)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Altyn Prizma Diwar Apligi",
       "ru": "Бра Золотая Призма K9",
@@ -121,11 +197,30 @@
     "studio": true,
     "category": "sconce",
     "image": "assets/images/studio-avize9-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "16W · 3000K–6000K Dual LED",
     "dimensions": "26 × 26 sm",
     "price": "2 950 TMT",
     "area": "6–12 m²",
+    "weight": "~2.6 kg",
+    "drop_range": "Diwar gurnama · 8 sm çykýan",
+    "rooms": ["bedroom", "hallway", "living"],
+    "ceiling_type": {
+      "tm": "Ähli diwar görnüşleri (gips, kerpiç, mermer we agaç panel)",
+      "ru": "Любые стены (гипсокартон, кирпич, мрамор и стеновые панели)",
+      "en": "All wall surfaces (drywall, brick, marble & timber panels)"
+    },
+    "control": {
+      "tm": "Diwar açary bilen 3 reňk (3000K / Dual / 6000K)",
+      "ru": "Настенный выключатель, 3 режима (3000K / Dual / 6000K)",
+      "en": "Wall switch, 3 color modes (3000K / Dual / 6000K)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Solis Halo Diwar Apligi",
       "ru": "Настенное Бра Solis Halo",
@@ -149,11 +244,30 @@
     "studio": true,
     "category": "modern",
     "image": "assets/images/studio-avize8-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "72W · 3000K–6000K Dimmer LED",
     "dimensions": "Ø 70 × 120 sm",
     "price": "11 900 TMT",
     "area": "22–32 m²",
+    "weight": "~9.5 kg",
+    "drop_range": "55–150 sm (sazlanýan tros)",
+    "rooms": ["dining", "living", "bedroom"],
+    "ceiling_type": {
+      "tm": "Beton, gipsokarton we natýažnoý potolok (ýeňil berkidiş)",
+      "ru": "Бетон, гипсокартон и натяжной потолок (лёгкий монтаж)",
+      "en": "Concrete, gypsum & stretch ceilings (lightweight mount)"
+    },
+    "control": {
+      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
+      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
+      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Aura Halo LED Halka",
       "ru": "Световое Кольцо Aura Halo",
@@ -177,11 +291,30 @@
     "studio": true,
     "category": "crystal",
     "image": "assets/images/studio-avize7-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "150W · 3000K–6000K LED",
     "dimensions": "Ø 100 × 90 sm",
     "price": "24 500 TMT",
     "area": "45–65 m²",
+    "weight": "~24 kg",
+    "drop_range": "90–150 sm",
+    "rooms": ["living", "dining"],
+    "ceiling_type": {
+      "tm": "Beton ýa-da güýçlendirilen gipsokarton / natýažnoý potolok",
+      "ru": "Бетон или усиленный гипсокартон / натяжной потолок",
+      "en": "Concrete or reinforced gypsum / stretch ceiling"
+    },
+    "control": {
+      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
+      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
+      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Grand Versailles Prizma",
       "ru": "Гранд Версаль Призма",
@@ -206,11 +339,30 @@
     "studio": true,
     "category": "duplex",
     "image": "assets/images/studio-avize4-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "240W · 3000K–6000K Dual LED",
     "dimensions": "Ø 120 × 210 sm",
     "price": "48 000 TMT",
     "area": "60–110 m²",
+    "weight": "~42 kg",
+    "drop_range": "210–320 sm",
+    "rooms": ["duplex", "living"],
+    "ceiling_type": {
+      "tm": "Belent beton ýa-da güýçlendirilen polat berkidiş (ussa gurnamasy maslahat berilýär)",
+      "ru": "Высокий бетон или усиленное стальное крепление (рекомендуется монтаж мастером)",
+      "en": "High concrete or steel-reinforced ceiling (pro installation recommended)"
+    },
+    "control": {
+      "tm": "Pult + köp zonali diwar açary (3000K / 4000K / 6000K)",
+      "ru": "Пульт + многозонный выключатель (3000K / 4000K / 6000K)",
+      "en": "Remote + multi-zone wall switch (3000K / 4000K / 6000K)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · belent potolok ussa goldawy",
+      "ru": "Официальная гарантия 1 год на LED · сервис для высоких потолков",
+      "en": "1-year official LED warranty · tall-ceiling technician support"
+    },
     "name": {
       "tm": "Imperial Lotus Dubleks",
       "ru": "Империал Лотос Дуплекс",
@@ -234,11 +386,30 @@
     "studio": true,
     "category": "crystal",
     "image": "assets/images/studio-avize11-dual.jpg",
+    "gallery": [],
     "contain": false,
     "power": "115W · 3000K–6000K Dual LED",
     "dimensions": "Ø 72 × 125 sm",
     "price": "21 800 TMT",
     "area": "30–50 m²",
+    "weight": "~15 kg",
+    "drop_range": "110–180 sm (sazlanýan)",
+    "rooms": ["living", "duplex", "dining"],
+    "ceiling_type": {
+      "tm": "Beton, gipsokarton we natýažnoý potolok (berkidiji platforma bilen)",
+      "ru": "Бетон, гипсокартон и натяжной потолок (с закладной)",
+      "en": "Concrete, gypsum & stretch ceilings (with reinforcement mount)"
+    },
+    "control": {
+      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
+      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
+      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
+    },
+    "warranty": {
+      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+      "en": "1-year official LED warranty · spare drivers in stock"
+    },
     "name": {
       "tm": "Kristal Damjalar Kaskady",
       "ru": "Каскад Хрустальные Капли",

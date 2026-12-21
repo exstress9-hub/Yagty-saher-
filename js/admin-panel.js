@@ -43,11 +43,32 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Dolandyryş paneli diňe serwer üstünden işleýär (python server.py).',
       tabProducts: 'Önümler',
+      tabInquiries: 'Müşderi Arzalary',
       tabSite: 'Saýt we Banner',
       tabSlots: 'Bölmeler (1+3)',
       tabAdmins: 'Adminler',
       tabAccount: 'Hasap',
       tabAudit: 'Hereket ýazgysy',
+      inquiriesEmpty: 'Heniz müşderi arzasy ýok.',
+      inqNew: 'Täze',
+      inqContacted: 'Habarlaşyldy',
+      inqDone: 'Tamamlandy',
+      markContacted: 'Habarlaşyldy',
+      markDone: 'Tamamlandy',
+      confirmDeleteInquiry: 'Bu müşderi arzasyny pozmak isleýärsiňizmi?',
+      telegram: 'Telegram salgysy (mys. https://t.me/... ýa-da @ady)',
+      imo: 'IMO belgisi (hökmany däl)',
+      email: 'E-poçta (hökmany däl)',
+      showroomUnit: 'Dükan / Pawilýon belgisi («Ak Tam» içinde)',
+      deliveryNote: 'Eltip bermek we gurnama bellik',
+      paymentNote: 'Töleg we şahsy sargyt bellik',
+      weight: 'Agramy (mys. ~16 kg)',
+      dropRange: 'Asgy beýikligi (mys. 75–135 sm)',
+      galleryLabel: 'Goşmaça suratlar (otagdaky / gündizki)',
+      addGalleryPhoto: '+ Goşmaça surat ýükle',
+      ceilingType: 'Potolok gabat gelşi (TM / RU / EN)',
+      controlLabel: 'Dolandyryş / Pult (TM / RU / EN)',
+      warrantyLabel: 'Kepillik (TM / RU / EN)',
       addProduct: 'Täze önüm',
       panelBtn: 'Panel',
       signOut: 'Çykmak',
@@ -243,6 +264,8 @@
         invalid_phone: 'Telefon belgisi nädogry.',
         invalid_whatsapp: 'WhatsApp belgisi diňe sanlardan ybarat bolmaly (8–15 san).',
         invalid_instagram: 'Instagram salgysy https://instagram.com/... görnüşinde bolmaly.',
+        invalid_telegram: 'Telegram salgysy https://t.me/... ýa-da @ulanyjy görnüşinde bolmaly.',
+        invalid_email: 'E-poçta salgysy nädogry.',
         translation_disabled: 'GEMINI_API_KEY girizilmedik.',
         translation_failed: 'Terjime şowsuz boldy.',
         network: 'Serwere baglanyp bolmady.',
@@ -315,11 +338,32 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Панель управления работает только через сервер (python server.py).',
       tabProducts: 'Товары',
+      tabInquiries: 'Заявки клиентов',
       tabSite: 'Сайт и Баннер',
       tabSlots: 'Слоты (1+3)',
       tabAdmins: 'Админы',
       tabAccount: 'Аккаунт',
       tabAudit: 'Журнал действий',
+      inquiriesEmpty: 'Заявок клиентов пока нет.',
+      inqNew: 'Новая',
+      inqContacted: 'Связались',
+      inqDone: 'Выполнена',
+      markContacted: 'Связались',
+      markDone: 'Готово',
+      confirmDeleteInquiry: 'Удалить эту заявку клиента?',
+      telegram: 'Telegram (напр. https://t.me/... или @имя)',
+      imo: 'Номер IMO (необязательно)',
+      email: 'E-mail (необязательно)',
+      showroomUnit: 'Павильон / номер магазина (в «Ak Tam»)',
+      deliveryNote: 'Текст о доставке и монтаже',
+      paymentNote: 'Текст об оплате и спецзаказе',
+      weight: 'Вес (напр. ~16 kg)',
+      dropRange: 'Высота подвеса (напр. 75–135 sm)',
+      galleryLabel: 'Доп. фото (в интерьере / днём)',
+      addGalleryPhoto: '+ Добавить фото в галерею',
+      ceilingType: 'Совместимость с потолками (TM / RU / EN)',
+      controlLabel: 'Управление / пульт (TM / RU / EN)',
+      warrantyLabel: 'Гарантия (TM / RU / EN)',
       addProduct: 'Новый товар',
       panelBtn: 'Панель',
       signOut: 'Выйти',
@@ -515,6 +559,8 @@
         invalid_phone: 'Некорректный номер телефона.',
         invalid_whatsapp: 'WhatsApp должен содержать 8–15 цифр.',
         invalid_instagram: 'Ссылка Instagram должна начинаться с https://instagram.com/...',
+        invalid_telegram: 'Ссылка Telegram должна начинаться с https://t.me/... или @имя.',
+        invalid_email: 'Неверный адрес электронной почты.',
         translation_disabled: 'GEMINI_API_KEY не настроен.',
         translation_failed: 'Ошибка перевода.',
         network: 'Нет связи с сервером.',
@@ -587,11 +633,32 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Admin panel requires running the server (python server.py).',
       tabProducts: 'Products',
+      tabInquiries: 'Customer Inquiries',
       tabSite: 'Site & Banner',
       tabSlots: 'Slots (1+3)',
       tabAdmins: 'Admins',
       tabAccount: 'Account',
       tabAudit: 'Audit Log',
+      inquiriesEmpty: 'No customer inquiries yet.',
+      inqNew: 'New',
+      inqContacted: 'Contacted',
+      inqDone: 'Done',
+      markContacted: 'Mark Contacted',
+      markDone: 'Mark Done',
+      confirmDeleteInquiry: 'Delete this customer inquiry?',
+      telegram: 'Telegram URL or @username (optional)',
+      imo: 'IMO phone/ID (optional)',
+      email: 'Email (optional)',
+      showroomUnit: 'Shop / Pavilion number inside «Ak Tam»',
+      deliveryNote: 'Delivery & Installation summary',
+      paymentNote: 'Payment & Bespoke Order note',
+      weight: 'Weight (e.g. ~16 kg)',
+      dropRange: 'Drop Height Range (e.g. 75–135 sm)',
+      galleryLabel: 'Extra Gallery Photos (installed / daylight)',
+      addGalleryPhoto: '+ Upload Gallery Photo',
+      ceilingType: 'Ceiling Compatibility (TM / RU / EN)',
+      controlLabel: 'Control / Remote (TM / RU / EN)',
+      warrantyLabel: 'Warranty (TM / RU / EN)',
       addProduct: 'New Product',
       panelBtn: 'Panel',
       signOut: 'Sign Out',
@@ -787,6 +854,8 @@
         invalid_phone: 'Invalid phone number.',
         invalid_whatsapp: 'WhatsApp must be 8–15 digits.',
         invalid_instagram: 'Instagram URL must start with https://instagram.com/...',
+        invalid_telegram: 'Telegram must be https://t.me/... or @username.',
+        invalid_email: 'Invalid email address.',
         translation_disabled: 'GEMINI_API_KEY is not configured.',
         translation_failed: 'Translation failed.',
         network: 'Could not connect to server.',
@@ -834,6 +903,8 @@
     user: null,
     trustedDevice: false,
     pendingRequestsCount: 0,
+    newInquiriesCount: 0,
+    inquiries: [],
     features: { translate: false, max_admins: 3, admin_count: 0, limits: { image_mb: 8, model_mb: 50, video_mb: 150 } },
     activeTab: 'products',
     products: [],
@@ -1125,6 +1196,7 @@
         state.user = data.user;
         state.trustedDevice = Boolean(data.trusted_device);
         state.pendingRequestsCount = Number(data.pending_requests_count || 0);
+        state.newInquiriesCount = Number(data.new_inquiries_count || 0);
         state.features = data.features || state.features;
         startLivePolling();
       } else {
@@ -1706,6 +1778,10 @@
       if (tab === 'products') {
         const res = await api('/api/admin/products');
         state.products = res.products || [];
+      } else if (tab === 'inquiries') {
+        const res = await api('/api/admin/inquiries?limit=100');
+        state.inquiries = res.items || [];
+        state.newInquiriesCount = Number(res.new_count || 0);
       } else if (tab === 'site') {
         const res = await api('/api/admin/settings');
         state.settings = res.settings || null;
@@ -1733,6 +1809,7 @@
     const dir = isDirector();
     const tabs = [
       { id: 'products', label: t.tabProducts },
+      { id: 'inquiries', label: t.tabInquiries, badge: state.newInquiriesCount },
       { id: 'site', label: t.tabSite },
     ];
     if (dir) tabs.push({ id: 'slots', label: t.tabSlots, badge: state.pendingRequestsCount });
@@ -1741,6 +1818,7 @@
 
     let bodyHtml = '';
     if (state.activeTab === 'products') bodyHtml = renderProductsTab();
+    else if (state.activeTab === 'inquiries') bodyHtml = renderInquiriesTab();
     else if (state.activeTab === 'site') bodyHtml = renderSiteTab();
     else if (state.activeTab === 'slots' && dir) bodyHtml = renderSlotsTab();
     else if (state.activeTab === 'account') bodyHtml = renderAccountTab();
@@ -1768,7 +1846,9 @@
             ${tabs.map((tb) => {
               const pill = tb.id === 'slots'
                 ? `<span class="ys-adm-tab__pill" id="ysAdmSlotsTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
-                : '';
+                : tb.id === 'inquiries'
+                  ? `<span class="ys-adm-tab__pill" id="ysAdmInquiriesTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
+                  : '';
               return `<button type="button" class="ys-adm-tab${state.activeTab === tb.id ? ' is-active' : ''}" data-adm-tab="${tb.id}" role="tab" aria-selected="${state.activeTab === tb.id}">${esc(tb.label)}${pill}</button>`;
             }).join('')}
           </div>
@@ -1845,6 +1925,52 @@
         </div>`}`;
   }
 
+  /* --- Sekme 1B: Müşteri Arzaları (Inquiries) ---------------------------- */
+  function renderInquiriesTab() {
+    const t = L();
+    const list = state.inquiries || [];
+    if (!list.length) {
+      return `<div class="ys-adm-empty">${esc(t.inquiriesEmpty)}</div>`;
+    }
+    const statusLabel = (st) => (st === 'done' ? t.inqDone : st === 'contacted' ? t.inqContacted : t.inqNew);
+    return `
+      <div class="ys-adm-list" style="display:flex;flex-direction:column;gap:0.75rem">
+        ${list.map((it) => {
+          const cleanPhone = String(it.phone || '').replace(/[^\d+]/g, '');
+          const waDigits = String(it.phone || '').replace(/\D/g, '');
+          const itemsSummary = Array.isArray(it.items) && it.items.length
+            ? it.items.map((x) => `${x.name || x.sku}${x.qty > 1 ? ` ×${x.qty}` : ''}`).join(', ')
+            : '';
+          return `
+            <div class="ys-adm-section" style="margin:0;padding:0.95rem 1.05rem">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem">
+                  <strong style="color:#efe0c2">${esc(it.customer_name)}</strong>
+                  <span class="ys-adm-badge">${esc(it.ref_code)}</span>
+                  <span class="ys-adm-badge">${esc(it.kind)} · ${esc(it.contact_channel)}</span>
+                  <span class="ys-adm-badge${it.status === 'new' ? ' ys-adm-badge--director' : ''}">${esc(statusLabel(it.status))}</span>
+                </div>
+                <span style="font-size:0.76rem;color:#9d9386">${esc(fmtTime(it.created_at))}</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.85rem;font-size:0.84rem;color:#ded5c7;margin-bottom:0.4rem">
+                <a href="tel:${esc(cleanPhone)}" style="color:#efe0c2;text-decoration:underline">${esc(it.phone)}</a>
+                ${it.preferred_time ? `<span>⏰ ${esc(it.preferred_time)}</span>` : ''}
+                ${it.product_name ? `<span>💡 ${esc(it.product_name)} (${esc(it.product_sku)})</span>` : ''}
+                ${itemsSummary ? `<span>❤️ ${esc(itemsSummary)}</span>` : ''}
+                ${it.room_info ? `<span>📐 ${esc(it.room_info)}</span>` : ''}
+              </div>
+              ${it.message ? `<p style="margin:0 0 0.6rem;font-size:0.82rem;color:#c2b8aa;white-space:pre-wrap">${esc(it.message)}</p>` : ''}
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem">
+                ${waDigits ? `<a class="ys-adm-btn ys-adm-btn--sm" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
+                ${it.status !== 'contacted' ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-inq-status="${it.id}" data-status="contacted">${esc(t.markContacted)}</button>` : ''}
+                ${it.status !== 'done' ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--primary" data-adm-inq-status="${it.id}" data-status="done">${esc(t.markDone)}</button>` : ''}
+                <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-inq-del="${it.id}">${esc(t.del)}</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
   /* --- Sekme 2: Site & Banner (Müdür) ------------------------------------ */
   function renderSiteTab() {
     const t = L();
@@ -1886,8 +2012,25 @@
               <input class="ys-adm-input" id="ysSetIg" type="url" value="${esc(s.instagram || '')}" placeholder="https://instagram.com/..." />
             </div>
           </div>
+          <div class="ys-adm-grid3">
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysSetTg">${esc(t.telegram)}</label>
+              <input class="ys-adm-input" id="ysSetTg" type="text" value="${esc(s.telegram || '')}" placeholder="https://t.me/... / @yagtysaher" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysSetImo">${esc(t.imo)}</label>
+              <input class="ys-adm-input" id="ysSetImo" type="text" value="${esc(s.imo || '')}" placeholder="+993 63 75 29 49" />
+            </div>
+            <div class="ys-adm-field">
+              <label class="ys-adm-label" for="ysSetEmail">${esc(t.email)}</label>
+              <input class="ys-adm-input" id="ysSetEmail" type="email" value="${esc(s.email || '')}" placeholder="info@yagtysaher.tm" />
+            </div>
+          </div>
           ${i18nGroup('address', t.address, s.address, false)}
+          ${i18nGroup('showroom_unit', t.showroomUnit, s.showroom_unit, false)}
           ${i18nGroup('hours', t.hours, s.hours, false)}
+          ${i18nGroup('delivery_note', t.deliveryNote, s.delivery_note, true)}
+          ${i18nGroup('payment_note', t.paymentNote, s.payment_note, true)}
         </div>
 
         <div class="ys-adm-section">
@@ -2360,6 +2503,32 @@
                 </div>
               </div>
 
+              <div class="ys-adm-grid2">
+                <div class="ys-adm-field">
+                  <label class="ys-adm-label" for="ysEdWeight">${esc(t.weight)}</label>
+                  <input class="ys-adm-input" id="ysEdWeight" value="${esc(p.weight || '')}" maxlength="40" placeholder="~16 kg" />
+                </div>
+                <div class="ys-adm-field">
+                  <label class="ys-adm-label" for="ysEdDrop">${esc(t.dropRange)}</label>
+                  <input class="ys-adm-input" id="ysEdDrop" value="${esc(p.drop_range || '')}" maxlength="80" placeholder="75–135 sm" />
+                </div>
+              </div>
+
+              <div class="ys-adm-field">
+                <label class="ys-adm-label">${esc(t.galleryLabel)}</label>
+                <div id="ysEdGalleryList" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.45rem">
+                  ${(Array.isArray(p.gallery) ? p.gallery : []).map((gurl, gi) => `
+                    <div class="ys-adm-gal-item" data-gal-url="${esc(gurl)}" style="position:relative;width:62px;height:62px;border-radius:10px;overflow:hidden;border:1px solid rgba(217,190,137,.3)">
+                      <img src="${esc(gurl)}" alt="" style="width:100%;height:100%;object-fit:cover" />
+                      <button type="button" data-adm-remove-gal="${gi}" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:12px;line-height:1">&times;</button>
+                    </div>`).join('')}
+                </div>
+                <label class="ys-adm-btn ys-adm-btn--sm">
+                  ${esc(t.addGalleryPhoto)}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-adm-upload-target="prod-gallery" />
+                </label>
+              </div>
+
               <div style="display:flex;flex-wrap:wrap;gap:1.1rem;margin:0.2rem 0 0.9rem">
                 <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdStock"${p.in_stock !== false ? ' checked' : ''} /><span>${esc(t.inStock)}</span></label>
                 <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdFeatured"${p.featured ? ' checked' : ''} /><span>${esc(t.featured)}</span></label>
@@ -2530,6 +2699,13 @@
       power: document.getElementById('ysEdPower')?.value || '',
       dimensions: document.getElementById('ysEdDim')?.value || '',
       area: document.getElementById('ysEdArea')?.value || '',
+      weight: document.getElementById('ysEdWeight')?.value || '',
+      drop_range: document.getElementById('ysEdDrop')?.value || '',
+      gallery: Array.from(document.querySelectorAll('#ysEdGalleryList [data-gal-url]')).map((el) => el.getAttribute('data-gal-url')).filter(Boolean),
+      rooms: Array.isArray(p.rooms) ? p.rooms : [],
+      ceiling_type: p.ceiling_type && typeof p.ceiling_type === 'object' ? p.ceiling_type : { tm: '', ru: '', en: '' },
+      control: p.control && typeof p.control === 'object' ? p.control : { tm: '', ru: '', en: '' },
+      warranty: p.warranty && typeof p.warranty === 'object' ? p.warranty : { tm: '', ru: '', en: '' },
       in_stock: Boolean(document.getElementById('ysEdStock')?.checked),
       featured: Boolean(document.getElementById('ysEdFeatured')?.checked),
       contain: Boolean(document.getElementById('ysEdContain')?.checked),
@@ -2662,8 +2838,14 @@
       phone: document.getElementById('ysSetPhone')?.value || '',
       whatsapp: document.getElementById('ysSetWa')?.value || '',
       instagram: document.getElementById('ysSetIg')?.value || '',
+      telegram: document.getElementById('ysSetTg')?.value || '',
+      imo: document.getElementById('ysSetImo')?.value || '',
+      email: document.getElementById('ysSetEmail')?.value || '',
       address: readI18n('address'),
+      showroom_unit: readI18n('showroom_unit'),
       hours: readI18n('hours'),
+      delivery_note: readI18n('delivery_note'),
+      payment_note: readI18n('payment_note'),
       banner_badge: readI18n('banner_badge'),
       banner_title: readI18n('banner_title'),
       banner_accent: readI18n('banner_accent'),
@@ -2700,6 +2882,7 @@
     if (!file || !target) return;
     const kindMap = {
       'prod-image': 'image',
+      'prod-gallery': 'image',
       'prod-model': 'model',
       video: 'video',
       poster: 'poster',
@@ -2714,6 +2897,17 @@
         document.getElementById('ysEdImg').value = url;
         document.getElementById('ysEdImgPath').textContent = url;
         document.getElementById('ysEdImgPrev').src = url;
+      } else if (target === 'prod-gallery') {
+        const list = document.getElementById('ysEdGalleryList');
+        if (list) {
+          const idx = list.children.length;
+          const item = document.createElement('div');
+          item.className = 'ys-adm-gal-item';
+          item.setAttribute('data-gal-url', url);
+          item.style.cssText = 'position:relative;width:62px;height:62px;border-radius:10px;overflow:hidden;border:1px solid rgba(217,190,137,.3)';
+          item.innerHTML = `<img src="${esc(url)}" alt="" style="width:100%;height:100%;object-fit:cover" /><button type="button" data-adm-remove-gal="${idx}" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:12px;line-height:1">&times;</button>`;
+          list.appendChild(item);
+        }
       } else if (target === 'prod-model') {
         document.getElementById('ysEdGlbPath').value = url;
         document.getElementById('ysEdGlbLabel').textContent = url;
@@ -2887,6 +3081,41 @@
         document.getElementById('ysEdGlbPath').value = '';
         document.getElementById('ysEdGlbLabel').textContent = '';
         document.getElementById('ysEdGlbClear').hidden = true;
+        return;
+      }
+
+      const remGalBtn = e.target.closest('[data-adm-remove-gal]');
+      if (remGalBtn) {
+        remGalBtn.closest('.ys-adm-gal-item')?.remove();
+        return;
+      }
+
+      const inqStatusBtn = e.target.closest('[data-adm-inq-status]');
+      if (inqStatusBtn) {
+        const inqId = inqStatusBtn.getAttribute('data-adm-inq-status');
+        const nextStatus = inqStatusBtn.getAttribute('data-status');
+        api(`/api/admin/inquiries/${encodeURIComponent(inqId)}`, { method: 'PATCH', json: { status: nextStatus } })
+          .then((res) => {
+            state.newInquiriesCount = Number(res.new_count || 0);
+            toast(L().savedOk, 'success');
+            return loadTabData('inquiries');
+          })
+          .catch((err) => toast(errMsg(err), 'error'));
+        return;
+      }
+
+      const inqDelBtn = e.target.closest('[data-adm-inq-del]');
+      if (inqDelBtn) {
+        const inqId = inqDelBtn.getAttribute('data-adm-inq-del');
+        askConfirm(L().confirmDeleteInquiry, () => {
+          api(`/api/admin/inquiries/${encodeURIComponent(inqId)}`, { method: 'DELETE' })
+            .then((res) => {
+              state.newInquiriesCount = Number(res.new_count || 0);
+              toast(L().savedOk, 'success');
+              return loadTabData('inquiries');
+            })
+            .catch((err) => toast(errMsg(err), 'error'));
+        });
         return;
       }
 
@@ -3197,6 +3426,10 @@
   document.addEventListener('DOMContentLoaded', () => {
     syncLangFromSite();
     bindEvents();
-    checkSession();
+    checkSession().then(() => {
+      if (window.location.hash === '#admin') {
+        openHelpEntry();
+      }
+    });
   });
 })();

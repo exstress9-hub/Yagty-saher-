@@ -23,8 +23,9 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend import config, db, translate
 from backend.api import admin_router, public_router
@@ -97,7 +98,52 @@ async def security_and_cache_headers(request: Request, call_next):
     elif path.startswith(("/css/", "/js/")):
         # ETag doğrulamalı yeniden kontrol: mobil tarayıcılarda eski CSS/JS önbellekte kalmaz
         response.headers["Cache-Control"] = "no-cache"
+    elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/")):
+        response.headers["Cache-Control"] = "public, max-age=86400"
     return response
+
+
+_NOT_FOUND_HTML = """<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Ýagty Şäher</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 25%,#1e1913 0%,#0c0b0a 70%);color:#f4eee4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:center}
+    .card{max-width:480px;padding:40px 32px;border-radius:26px;background:rgba(24,21,17,.92);border:1px solid rgba(217,190,137,.28);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+    .code{font-size:3.6rem;letter-spacing:.08em;color:#e7cf9e;font-family:Georgia,serif;line-height:1}
+    h1{margin:14px 0 10px;font-size:1.35rem;font-weight:500;color:#f6efe2}
+    p{color:rgba(244,238,228,.76);font-size:.94rem;line-height:1.6;margin-bottom:24px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    a{display:inline-flex;align-items:center;justify-content:center;padding:11px 22px;border-radius:999px;font-size:.9rem;font-weight:600;text-decoration:none;transition:transform .2s ease}
+    .primary{background:linear-gradient(135deg,#efe0c2,#d4b47c);color:#14120f}
+    .soft{border:1px solid rgba(217,190,137,.36);color:#efe0c2;background:rgba(217,190,137,.08)}
+    a:hover{transform:translateY(-1px)}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="code">404</div>
+    <h1>Sahypa tapylmady · Страница не найдена · Page Not Found</h1>
+    <p>Gözleýän sahypaňyz ýok ýa-da göçürilen bolmagy mümkin. «Ýagty Şäher» baş sahypasyna we kolleksiýa dolanyp bilersiňiz.</p>
+    <div class="actions">
+      <a class="primary" href="/">Baş sahypa / На главную</a>
+      <a class="soft" href="/#catalog">Kolleksiýa / Каталог</a>
+    </div>
+  </main>
+</body>
+</html>"""
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and not request.url.path.startswith("/api/"):
+        accept = request.headers.get("accept", "")
+        if "text/html" in accept or "*/*" in accept or not accept:
+            return HTMLResponse(content=_NOT_FOUND_HTML, status_code=404)
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
 @app.get("/api/health", include_in_schema=False)

@@ -203,10 +203,40 @@ def director_only(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any
 # ===========================================================================
 
 PUBLIC_SETTING_KEYS = (
-    "phone", "whatsapp", "address", "hours", "instagram",
+    "phone", "whatsapp", "address", "showroom_unit", "hours",
+    "instagram", "telegram", "imo", "email",
+    "delivery_note", "payment_note",
     "hero_video", "hero_poster", "atelier_image",
     "banner_badge", "banner_title", "banner_accent", "banner_desc",
 )
+
+_INQUIRY_KINDS = ("callback", "measurement", "custom_order", "product", "shortlist")
+_INQUIRY_CHANNELS = ("phone", "whatsapp", "telegram", "imo")
+_INQUIRY_STATUSES = ("new", "contacted", "done")
+_inquiry_hits: dict[str, deque[float]] = defaultdict(deque)
+
+
+class InquiryItemIn(BaseModel):
+    id: str = Field(default="", max_length=64)
+    sku: str = Field(default="", max_length=40)
+    name: str = Field(default="", max_length=140)
+    price: str = Field(default="", max_length=40)
+    qty: int = Field(default=1, ge=1, le=99)
+
+
+class InquiryIn(BaseModel):
+    kind: str = Field(default="callback", max_length=32)
+    customer_name: str = Field(min_length=2, max_length=80)
+    phone: str = Field(min_length=6, max_length=32)
+    contact_channel: str = Field(default="phone", max_length=20)
+    preferred_time: str = Field(default="", max_length=80)
+    product_sku: str = Field(default="", max_length=40)
+    product_name: str = Field(default="", max_length=140)
+    room_info: str = Field(default="", max_length=220)
+    items: list[InquiryItemIn] = Field(default_factory=list, max_length=30)
+    message: str = Field(default="", max_length=1200)
+    lang: str = Field(default="tm", max_length=8)
+    website: str = Field(default="", max_length=120)  # honeypot
 
 
 @public_router.get("/catalog")
@@ -222,6 +252,83 @@ def public_settings(response: Response) -> dict[str, Any]:
     with db.get_db() as conn:
         data = db.get_settings(conn)
     return {"settings": {k: data.get(k) for k in PUBLIC_SETTING_KEYS}}
+
+
+@public_router.post("/inquiries")
+def create_inquiry(body: InquiryIn, request: Request) -> dict[str, Any]:
+    check_csrf(request)
+    # Sessiz bot filtresi
+    if body.website.strip():
+        return {"ok": True, "reference": "YS-REQ-0000"}
+
+    ip = client_ip(request)
+    now = time.time()
+    hits = _inquiry_hits[ip]
+    while hits and now - hits[0] > 600:
+        hits.popleft()
+    if len(hits) >= 6:
+        raise fail(429, "too_many_requests", retry_after=int(600 - (now - hits[0])) + 1)
+
+    name = body.customer_name.strip()
+    phone = body.phone.strip()
+    if len(name) < 2:
+        raise fail(400, "invalid_name")
+    digits = re.sub(r"\D", "", phone)
+    if not re.fullmatch(r"[+\d\s()\-]{6,32}", phone) or not 7 <= len(digits) <= 15:
+        raise fail(400, "invalid_phone")
+
+    kind = body.kind if body.kind in _INQUIRY_KINDS else "callback"
+    channel = body.contact_channel if body.contact_channel in _INQUIRY_CHANNELS else "phone"
+    lang = body.lang if body.lang in ("tm", "ru", "en") else "tm"
+    items_dump = [it.model_dump() for it in body.items[:30]]
+    ref_code = f"YS-{int(now) % 100000:05d}-{secrets.randbelow(90) + 10}"
+
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            cur = conn.execute(
+                "INSERT INTO inquiries("
+                " ref_code, kind, customer_name, phone, contact_channel, preferred_time,"
+                " product_sku, product_name, room_info, items_json, message, lang, status, ip, created_at"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)",
+                (
+                    ref_code,
+                    kind,
+                    name,
+                    phone,
+                    channel,
+                    body.preferred_time.strip()[:80],
+                    body.product_sku.strip()[:40],
+                    body.product_name.strip()[:140],
+                    body.room_info.strip()[:220],
+                    json.dumps(items_dump, ensure_ascii=False),
+                    body.message.strip()[:1200],
+                    lang,
+                    ip,
+                    now,
+                ),
+            )
+            inquiry_id = cur.lastrowid
+
+    hits.append(now)
+    # SMTP varsa arka planda yöneticiye e-posta bildirimi gönder (müşteri yanıtını bekletmeden)
+    if config.SMTP_USER and config.SMTP_PASS and config.ADMIN_CODE_EMAIL:
+        import threading
+
+        notice = {
+            "ref_code": ref_code,
+            "kind": kind,
+            "customer_name": name,
+            "phone": phone,
+            "contact_channel": channel,
+            "preferred_time": body.preferred_time.strip()[:80],
+            "product_sku": body.product_sku.strip()[:40],
+            "product_name": body.product_name.strip()[:140],
+            "room_info": body.room_info.strip()[:220],
+            "message": body.message.strip()[:1200],
+        }
+        threading.Thread(target=mailer.send_inquiry_notification, args=(notice,), daemon=True).start()
+
+    return {"ok": True, "id": inquiry_id, "reference": ref_code}
 
 
 # ===========================================================================
@@ -971,8 +1078,12 @@ def _session_payload(request: Request, response: Response, user: dict[str, Any])
         set_cookie(response, config.DEVICE_COOKIE, dev_tok, config.DEVICE_COOKIE_SECONDS)
     now = time.time()
     pending_count = 0
+    new_inquiries_count = 0
     with db.get_db() as conn:
         admin_count = conn.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]
+        new_inquiries_count = conn.execute(
+            "SELECT COUNT(*) FROM inquiries WHERE status = 'new'"
+        ).fetchone()[0]
         if user["role"] == "director":
             pending_count = conn.execute(
                 "SELECT COUNT(*) FROM device_requests WHERE status = 'pending' AND expires_at > ?",
@@ -983,6 +1094,7 @@ def _session_payload(request: Request, response: Response, user: dict[str, Any])
         "user": public_user(user),
         "trusted_device": trusted,
         "pending_requests_count": pending_count,
+        "new_inquiries_count": new_inquiries_count,
         "features": {
             "translate": translate.is_enabled(),
             "max_admins": config.MAX_ADMINS,
@@ -1144,6 +1256,11 @@ def _cleanup_unused_upload_paths(conn: sqlite3.Connection, candidate_urls: Itera
             val = pdata.get(field)
             if isinstance(val, str) and val.startswith("/uploads/"):
                 referenced.add(val)
+        gallery = pdata.get("gallery")
+        if isinstance(gallery, list):
+            for gurl in gallery:
+                if isinstance(gurl, str) and gurl.startswith("/uploads/"):
+                    referenced.add(gurl)
     settings_data = db.get_settings(conn)
     for field in ("hero_video", "hero_poster", "atelier_image"):
         val = settings_data.get(field)
@@ -1168,12 +1285,19 @@ class ProductIn(BaseModel):
     sku: str = Field(default="", max_length=40)
     category: str
     image: str = Field(max_length=300)
+    gallery: list[str] = Field(default_factory=list, max_length=8)
     glbPath: str | None = Field(default=None, max_length=300)
     model3d: str | None = None
     price: str = Field(default="", max_length=40)
     power: str = Field(default="", max_length=80)
     dimensions: str = Field(default="", max_length=80)
     area: str = Field(default="", max_length=40)
+    weight: str = Field(default="", max_length=40)
+    drop_range: str = Field(default="", max_length=80)
+    rooms: list[str] = Field(default_factory=list, max_length=8)
+    ceiling_type: I18nText = I18nText()
+    control: I18nText = I18nText()
+    warranty: I18nText = I18nText()
     name: I18nText
     material: I18nText = I18nText()
     desc: I18nText = I18nText()
@@ -1183,11 +1307,23 @@ class ProductIn(BaseModel):
     sort_order: int | None = None
 
 
+_VALID_ROOMS = ("living", "dining", "bedroom", "duplex", "hallway")
+
+
 def _clean_product(body: ProductIn) -> dict[str, Any]:
     if body.category not in config.CATEGORIES:
         raise fail(400, "invalid_category")
     if not _validate_media_path(body.image, IMAGE_PATH_RE):
         raise fail(400, "invalid_image")
+    clean_gallery: list[str] = []
+    for gurl in body.gallery[:8]:
+        gurl_s = (gurl or "").strip()
+        if not gurl_s:
+            continue
+        if not _validate_media_path(gurl_s, IMAGE_PATH_RE):
+            raise fail(400, "invalid_image")
+        if gurl_s not in clean_gallery:
+            clean_gallery.append(gurl_s)
     if body.glbPath and not _validate_media_path(body.glbPath, GLB_PATH_RE):
         raise fail(400, "invalid_model")
     if body.model3d not in (None, "", *VALID_BUILTIN_MODELS):
@@ -1198,16 +1334,24 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
         for lang in ("tm", "ru", "en"):
             if len(getattr(getattr(body, field), lang)) > 120:
                 raise fail(400, "name_too_long")
+    clean_rooms = [r for r in body.rooms if r in _VALID_ROOMS]
     data = {
         "sku": body.sku.strip(),
         "category": body.category,
         "image": body.image,
+        "gallery": clean_gallery,
         "glbPath": body.glbPath or None,
         "model3d": body.model3d or None,
         "price": body.price.strip(),
         "power": body.power.strip(),
         "dimensions": body.dimensions.strip(),
         "area": body.area.strip(),
+        "weight": body.weight.strip()[:40],
+        "drop_range": body.drop_range.strip()[:80],
+        "rooms": clean_rooms,
+        "ceiling_type": {k: v.strip()[:220] for k, v in body.ceiling_type.model_dump().items()},
+        "control": {k: v.strip()[:220] for k, v in body.control.model_dump().items()},
+        "warranty": {k: v.strip()[:220] for k, v in body.warranty.model_dump().items()},
         "name": {k: v.strip() for k, v in body.name.model_dump().items()},
         "material": {k: v.strip() for k, v in body.material.model_dump().items()},
         "desc": {k: v.strip() for k, v in body.desc.model_dump().items()},
@@ -1267,6 +1411,8 @@ def update_product(product_id: str, body: ProductIn, request: Request, user: dic
             row = _get_product(conn, product_id)
             old = json.loads(row["data"])
             old_uploads = [old.get("image"), old.get("glbPath")]
+            if isinstance(old.get("gallery"), list):
+                old_uploads.extend(old["gallery"])
             merged = {**old, **data}  # 'studio' gibi panelde olmayan alanlar korunur
             changed = sorted(k for k in data if old.get(k) != data[k])
             if row["in_stock"] != int(body.in_stock):
@@ -1310,6 +1456,8 @@ def delete_product(product_id: str, request: Request, user: dict[str, Any] = Dep
             row = _get_product(conn, product_id)
             old_data = json.loads(row["data"])
             old_uploads = [old_data.get("image"), old_data.get("glbPath")]
+            if isinstance(old_data.get("gallery"), list):
+                old_uploads.extend(old_data["gallery"])
             conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
             db.audit(conn, user, "product_deleted", target=product_id, details={"backup": old_data}, ip=client_ip(request))
         _cleanup_unused_upload_paths(conn, old_uploads)
@@ -1499,8 +1647,14 @@ class SettingsIn(BaseModel):
     phone: str = Field(max_length=40)
     whatsapp: str = Field(max_length=20)
     address: I18nText
+    showroom_unit: I18nText = I18nText()
     hours: I18nText
     instagram: str = Field(default="", max_length=200)
+    telegram: str = Field(default="", max_length=200)
+    imo: str = Field(default="", max_length=120)
+    email: str = Field(default="", max_length=120)
+    delivery_note: I18nText = I18nText()
+    payment_note: I18nText = I18nText()
     hero_video: str = Field(max_length=300)
     hero_poster: str = Field(max_length=300)
     atelier_image: str = Field(default="assets/images/atelier-architecture.jpg", max_length=300)
@@ -1533,13 +1687,29 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
     instagram = body.instagram.strip()
     if instagram and not re.fullmatch(r"https://(www\.)?instagram\.com/[\w.\-/]+", instagram):
         raise fail(400, "invalid_instagram")
+    telegram = body.telegram.strip()
+    if telegram:
+        if telegram.startswith("@"):
+            telegram = "https://t.me/" + telegram[1:]
+        if not re.fullmatch(r"https://(t\.me|telegram\.me)/[+\w.\-/]+", telegram):
+            raise fail(400, "invalid_telegram")
+    imo = body.imo.strip()[:120]
+    email = body.email.strip()
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise fail(400, "invalid_email")
 
     new_values = {
         "phone": body.phone.strip(),
         "whatsapp": whatsapp,
         "address": {k: v.strip()[:200] for k, v in body.address.model_dump().items()},
+        "showroom_unit": {k: v.strip()[:160] for k, v in body.showroom_unit.model_dump().items()},
         "hours": {k: v.strip()[:120] for k, v in body.hours.model_dump().items()},
         "instagram": instagram,
+        "telegram": telegram,
+        "imo": imo,
+        "email": email,
+        "delivery_note": {k: v.strip()[:400] for k, v in body.delivery_note.model_dump().items()},
+        "payment_note": {k: v.strip()[:400] for k, v in body.payment_note.model_dump().items()},
         "hero_video": body.hero_video,
         "hero_poster": body.hero_poster,
         "atelier_image": body.atelier_image,
@@ -1562,6 +1732,90 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
             db.audit(conn, user, "settings_updated", details={"changed": changed}, ip=client_ip(request))
         _cleanup_unused_upload_paths(conn, old_uploads)
     return {"settings": new_values}
+
+
+# ===========================================================================
+# Müşteri Arzaları / Arama & Ölçüm Talepleri (Admin + Müdür)
+# ===========================================================================
+
+
+class InquiryStatusIn(BaseModel):
+    status: str = Field(max_length=20)
+
+
+@admin_router.get("/inquiries")
+def list_inquiries(limit: int = 80, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    limit = max(1, min(limit, 200))
+    with db.get_db() as conn:
+        rows = conn.execute(
+            "SELECT * FROM inquiries ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
+    items = []
+    for r in rows:
+        item = dict(r)
+        try:
+            item["items"] = json.loads(item.pop("items_json", "[]") or "[]")
+        except json.JSONDecodeError:
+            item["items"] = []
+        items.append(item)
+    return {"items": items, "new_count": new_count}
+
+
+@admin_router.patch("/inquiries/{inquiry_id}")
+def update_inquiry_status(
+    inquiry_id: int,
+    body: InquiryStatusIn,
+    request: Request,
+    user: dict[str, Any] = Depends(current_user),
+) -> dict[str, Any]:
+    if body.status not in _INQUIRY_STATUSES:
+        raise fail(400, "invalid_status")
+    now = time.time()
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            row = conn.execute("SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)).fetchone()
+            if not row:
+                raise fail(404, "inquiry_not_found")
+            conn.execute(
+                "UPDATE inquiries SET status = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                (body.status, now, user["username"], inquiry_id),
+            )
+            db.audit(
+                conn,
+                user,
+                "inquiry_updated",
+                target=row["ref_code"],
+                details={"status": body.status},
+                ip=client_ip(request),
+            )
+        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
+    return {"ok": True, "status": body.status, "new_count": new_count}
+
+
+@admin_router.delete("/inquiries/{inquiry_id}")
+def delete_inquiry(
+    inquiry_id: int,
+    request: Request,
+    user: dict[str, Any] = Depends(current_user),
+) -> dict[str, Any]:
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            row = conn.execute("SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)).fetchone()
+            if not row:
+                raise fail(404, "inquiry_not_found")
+            conn.execute("DELETE FROM inquiries WHERE id = ?", (inquiry_id,))
+            db.audit(
+                conn,
+                user,
+                "inquiry_deleted",
+                target=row["ref_code"],
+                details={"customer": row["customer_name"]},
+                ip=client_ip(request),
+            )
+        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
+    return {"ok": True, "new_count": new_count}
 
 
 # ===========================================================================
