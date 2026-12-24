@@ -166,7 +166,9 @@
       vec3 bg = uBgColor + uGlowColor * uGlowStrength * (exp(-r * r * 6.5) * 0.65 + exp(-r * 10.0) * 0.35);
       col += bg * (1.0 - clamp(sceneTex.a, 0.0, 1.0));
 
-      col += texture2D(tBloom, vUv).rgb * uBloomStrength;
+      if (uBloomStrength > 0.0) {
+        col += texture2D(tBloom, vUv).rgb * uBloomStrength;
+      }
       col *= uExposure;
 
       vec3 outCol = agx(col);
@@ -208,8 +210,14 @@
       this.renderer = renderer;
       this.levels = Math.max(2, Math.min(6, opts.levels || 6));
       this.maxLevels = this.levels;
+      this.maxDpr = typeof opts.maxDpr === 'number' && opts.maxDpr > 0 ? Math.min(opts.maxDpr, 1.25) : 1.25;
+      this.dpr = Math.min(this.renderer.getPixelRatio() || 1, this.maxDpr);
       this.width = 1;
       this.height = 1;
+      this._sized = false;
+      this._mipWidth = 0;
+      this._mipHeight = 0;
+      this._blackTex = null;
       this._tmpClearColor = new THREE.Color();
 
       const isWebGL2 = renderer.capabilities.isWebGL2;
@@ -220,10 +228,8 @@
         samples: this.samples,
       });
 
+      // Lazily allocated only when bloomStrength > 0
       this.mips = [];
-      for (let i = 0; i < this.maxLevels; i++) {
-        this.mips.push(makeTarget(1, 1));
-      }
 
       this.quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
       this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -285,29 +291,121 @@
       });
 
       this.params = {
-        bloomStrength: 0.045,
-        bloomThreshold: 2.8,
-        bloomKnee: 0.5,
-        bloomRadius: 0.78,
-        exposure: 1.0,
+        bloomStrength: typeof opts.bloomStrength === 'number' ? Math.max(0, opts.bloomStrength) : 0.045,
+        bloomThreshold: typeof opts.bloomThreshold === 'number' ? opts.bloomThreshold : 2.8,
+        bloomKnee: typeof opts.bloomKnee === 'number' ? opts.bloomKnee : 0.5,
+        bloomRadius: typeof opts.bloomRadius === 'number' ? opts.bloomRadius : 0.78,
+        exposure: typeof opts.exposure === 'number' ? opts.exposure : 1.0,
       };
     }
 
-    setSize(width, height) {
-      const pr = this.renderer.getPixelRatio();
-      const w = Math.max(1, Math.floor(width * pr));
-      const h = Math.max(1, Math.floor(height * pr));
-      this.width = w;
-      this.height = h;
-      this.sceneRT.setSize(w, h);
+    _getBlackTexture() {
+      if (!this._blackTex) {
+        const tex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat);
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        this._blackTex = tex;
+      }
+      return this._blackTex;
+    }
+
+    _ensureAndSizeMips(w, h) {
       let mw = w;
       let mh = h;
       for (let i = 0; i < this.maxLevels; i++) {
         mw = Math.max(1, Math.floor(mw / 2));
         mh = Math.max(1, Math.floor(mh / 2));
-        this.mips[i].setSize(mw, mh);
+        if (!this.mips[i]) {
+          this.mips[i] = makeTarget(mw, mh);
+        } else if (this.mips[i].width !== mw || this.mips[i].height !== mh) {
+          this.mips[i].setSize(mw, mh);
+        }
       }
-      this.compositeMat.uniforms.uAspect.value = w / h;
+      this._mipWidth = w;
+      this._mipHeight = h;
+    }
+
+    setSize(width, height) {
+      const pr = Math.min(this.renderer.getPixelRatio() || 1, this.maxDpr);
+      const w = Math.max(1, Math.floor((Number(width) || 1) * pr));
+      const h = Math.max(1, Math.floor((Number(height) || 1) * pr));
+      const needMips = this.params.bloomStrength > 0;
+      const mipsReady = !needMips || (
+        this.mips.length >= this.maxLevels &&
+        this._mipWidth === w &&
+        this._mipHeight === h
+      );
+      if (
+        this._sized &&
+        this.width === w &&
+        this.height === h &&
+        this.dpr === pr &&
+        this.sceneRT &&
+        this.sceneRT.width === w &&
+        this.sceneRT.height === h &&
+        this.sceneRT.samples === this.samples &&
+        mipsReady
+      ) {
+        return;
+      }
+
+      const sizeChanged = !this._sized || this.width !== w || this.height !== h;
+      this.width = w;
+      this.height = h;
+      this.dpr = pr;
+      this._sized = true;
+
+      if (this.sceneRT && (this.sceneRT.width !== w || this.sceneRT.height !== h)) {
+        this.sceneRT.setSize(w, h);
+      }
+      if (this.mips.length > 0 || needMips) {
+        this._ensureAndSizeMips(w, h);
+      }
+      if (sizeChanged) {
+        this.compositeMat.uniforms.uAspect.value = w / h;
+      }
+    }
+
+    setBloom(strength, opts) {
+      if (strength && typeof strength === 'object') {
+        opts = strength;
+        strength = opts.strength !== undefined ? opts.strength : opts.bloomStrength;
+      }
+      if (typeof strength === 'number' && Number.isFinite(strength)) {
+        this.params.bloomStrength = Math.max(0, strength);
+      }
+      if (opts && typeof opts === 'object') {
+        if (typeof opts.bloomThreshold === 'number') this.params.bloomThreshold = opts.bloomThreshold;
+        else if (typeof opts.threshold === 'number') this.params.bloomThreshold = opts.threshold;
+        if (typeof opts.bloomKnee === 'number') this.params.bloomKnee = opts.bloomKnee;
+        else if (typeof opts.knee === 'number') this.params.bloomKnee = opts.knee;
+        if (typeof opts.bloomRadius === 'number') this.params.bloomRadius = opts.bloomRadius;
+        else if (typeof opts.radius === 'number') this.params.bloomRadius = opts.radius;
+      }
+    }
+
+    setExposure(exposure) {
+      if (typeof exposure === 'number' && Number.isFinite(exposure)) {
+        this.params.exposure = exposure;
+      }
+    }
+
+    setSamples(samples) {
+      if (typeof samples === 'number' && this.renderer.capabilities.isWebGL2) {
+        const nextSamples = Math.max(0, Math.round(samples));
+        if (nextSamples !== this.samples || (this.sceneRT && this.sceneRT.samples !== nextSamples)) {
+          this.samples = nextSamples;
+          const prevW = this.width;
+          const prevH = this.height;
+          if (this.sceneRT) this.sceneRT.dispose();
+          this.sceneRT = makeTarget(prevW, prevH, {
+            depthBuffer: true,
+            samples: nextSamples,
+          });
+        }
+      }
     }
 
     setQuality(opts) {
@@ -319,20 +417,10 @@
         this.params.bloomRadius = opts.bloomRadius;
       }
       if (typeof opts.bloomStrength === 'number') {
-        this.params.bloomStrength = opts.bloomStrength;
+        this.params.bloomStrength = Math.max(0, opts.bloomStrength);
       }
-      if (typeof opts.samples === 'number' && this.renderer.capabilities.isWebGL2) {
-        const nextSamples = Math.max(0, Math.round(opts.samples));
-        if (nextSamples !== this.samples && this.sceneRT.samples !== nextSamples) {
-          this.samples = nextSamples;
-          const prevW = this.width;
-          const prevH = this.height;
-          this.sceneRT.dispose();
-          this.sceneRT = makeTarget(prevW, prevH, {
-            depthBuffer: true,
-            samples: nextSamples,
-          });
-        }
+      if (typeof opts.samples === 'number') {
+        this.setSamples(opts.samples);
       }
     }
 
@@ -360,42 +448,49 @@
 
       r.autoClear = false;
 
-      // 2) Bloom downsample chain
-      const knee = Math.max(1e-4, p.bloomThreshold * p.bloomKnee);
-      this.downMat.uniforms.uThreshold.value.set(
-        p.bloomThreshold,
-        p.bloomThreshold - knee,
-        knee * 2.0,
-        0.25 / knee
-      );
-      let src = this.sceneRT.texture;
-      let srcW = this.width;
-      let srcH = this.height;
-      for (let i = 0; i < this.levels; i++) {
-        this.downMat.uniforms.tSrc.value = src;
-        this.downMat.uniforms.uTexel.value.set(1 / srcW, 1 / srcH);
-        this.downMat.uniforms.uPrefilter.value = i === 0 ? 1 : 0;
-        this._blit(this.downMat, this.mips[i], true);
-        src = this.mips[i].texture;
-        srcW = this.mips[i].width;
-        srcH = this.mips[i].height;
-      }
+      const bloomActive = p.bloomStrength > 0;
+      if (bloomActive) {
+        if (this.mips.length < this.maxLevels || this._mipWidth !== this.width || this._mipHeight !== this.height) {
+          this._ensureAndSizeMips(this.width, this.height);
+        }
 
-      // 3) Bloom upsample chain (additive)
-      for (let i = this.levels - 1; i > 0; i--) {
-        const s = this.mips[i];
-        this.upMat.uniforms.tSrc.value = s.texture;
-        this.upMat.uniforms.uTexel.value.set(1 / s.width, 1 / s.height);
-        this.upMat.uniforms.uRadius.value = p.bloomRadius;
-        this.upMat.uniforms.uWeight.value = 1.0;
-        this._blit(this.upMat, this.mips[i - 1], false);
+        // 2) Bloom downsample chain
+        const knee = Math.max(1e-4, p.bloomThreshold * p.bloomKnee);
+        this.downMat.uniforms.uThreshold.value.set(
+          p.bloomThreshold,
+          p.bloomThreshold - knee,
+          knee * 2.0,
+          0.25 / knee
+        );
+        let src = this.sceneRT.texture;
+        let srcW = this.width;
+        let srcH = this.height;
+        for (let i = 0; i < this.levels; i++) {
+          this.downMat.uniforms.tSrc.value = src;
+          this.downMat.uniforms.uTexel.value.set(1 / srcW, 1 / srcH);
+          this.downMat.uniforms.uPrefilter.value = i === 0 ? 1 : 0;
+          this._blit(this.downMat, this.mips[i], true);
+          src = this.mips[i].texture;
+          srcW = this.mips[i].width;
+          srcH = this.mips[i].height;
+        }
+
+        // 3) Bloom upsample chain (additive)
+        for (let i = this.levels - 1; i > 0; i--) {
+          const s = this.mips[i];
+          this.upMat.uniforms.tSrc.value = s.texture;
+          this.upMat.uniforms.uTexel.value.set(1 / s.width, 1 / s.height);
+          this.upMat.uniforms.uRadius.value = p.bloomRadius;
+          this.upMat.uniforms.uWeight.value = 1.0;
+          this._blit(this.upMat, this.mips[i - 1], false);
+        }
       }
 
       // 4) Composite to screen
       const u = this.compositeMat.uniforms;
       u.tScene.value = this.sceneRT.texture;
-      u.tBloom.value = this.mips[0].texture;
-      u.uBloomStrength.value = p.bloomStrength;
+      u.tBloom.value = bloomActive ? this.mips[0].texture : this._getBlackTexture();
+      u.uBloomStrength.value = bloomActive ? p.bloomStrength : 0.0;
       u.uExposure.value = p.exposure;
       if (look) {
         if (look.glowColor) u.uGlowColor.value.set(look.glowColor.r, look.glowColor.g, look.glowColor.b);
@@ -410,8 +505,22 @@
     }
 
     dispose() {
-      this.sceneRT.dispose();
-      this.mips.forEach((m) => m.dispose());
+      if (this.sceneRT) {
+        this.sceneRT.dispose();
+        this.sceneRT = null;
+      }
+      if (Array.isArray(this.mips) && this.mips.length > 0) {
+        for (let i = 0; i < this.mips.length; i++) {
+          if (this.mips[i]) this.mips[i].dispose();
+        }
+      }
+      this.mips = [];
+      this._mipWidth = 0;
+      this._mipHeight = 0;
+      if (this._blackTex) {
+        this._blackTex.dispose();
+        this._blackTex = null;
+      }
       this.downMat.dispose();
       this.upMat.dispose();
       this.compositeMat.dispose();

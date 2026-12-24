@@ -7,6 +7,22 @@
   <meta name="description" content="Ýagty Şäher — Aşgabatda K9 optik kristal lýustralar, şampan altyny karkaslar, belent potolokly dubleks modeller we 3D interaktiw sergi." />
   <meta name="theme-color" content="#0c0b0a" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <script>
+    (function () {
+      try {
+        var q = '';
+        try { q = (new URLSearchParams(window.location.search).get('theme') || '').toLowerCase(); } catch (e2) {}
+        var saved = localStorage.getItem('yagty_saher_theme');
+        var pick = (q === 'ivory' || q === 'emerald' || q === 'obsidian') ? q : saved;
+        var theme = (pick === 'ivory' || pick === 'emerald' || pick === 'obsidian') ? pick : 'obsidian';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'ivory' ? '#f7f3ec' : (theme === 'emerald' ? '#0d241c' : '#0c0b0a'));
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Inline SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='12' fill='%230c0b0a'/%3E%3Ccircle cx='18' cy='18' r='14.5' stroke='%23D9BE89' stroke-opacity='0.45' stroke-width='1' fill='none'/%3E%3Cpath d='M18 7V11.5M12 14.5C12 12.8 14.5 11.5 18 11.5C21.5 11.5 24 12.8 24 14.5' stroke='%23EFE0C2' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M11.5 14.5H24.5L22.2 20H13.8L11.5 14.5Z' stroke='%23D9BE89' stroke-width='1.15' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M14.8 20L18 27.5L21.2 20' stroke='%23EFE0C2' stroke-width='1.15' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
@@ -35,18 +51,18 @@
       "priceRange": "2950 - 54500 TMT",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Aýlanyşyk ýoly, «Ak Tam» bazary",
+        "streetAddress": "Halkalaýyn köçesi, «Aýdyň mekan» bazary",
         "addressLocality": "Aşgabat",
         "addressCountry": "TM"
       }
     }
   </script>
 
-  <!-- Fonts -->
+  <!-- Fonts: Editorial Display Serif (Instrument Serif + Cormorant Light) & Architectural Geometric Sans (DM Sans + Jost) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -84,11 +100,11 @@
         <a href="#hero" class="brand" aria-label="Ýagty Şäher">
           <span class="brand__emblem" aria-hidden="true">
             <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="18" cy="18" r="16.5" stroke="#D9BE89" stroke-opacity="0.34" stroke-width="1" />
-              <path d="M18 6.5V11M11.5 14.5C11.5 12.6 14.3 11 18 11C21.7 11 24.5 12.6 24.5 14.5" stroke="#EFE0C2" stroke-width="1.2" stroke-linecap="round" />
-              <path d="M10.8 14.5H25.2L22.8 20.5H13.2L10.8 14.5Z" stroke="#D9BE89" stroke-width="1.15" stroke-linejoin="round" />
-              <path d="M14.6 20.5L18 28L21.4 20.5" stroke="#EFE0C2" stroke-width="1.15" stroke-linejoin="round" />
-              <circle cx="18" cy="17.5" r="1.35" fill="#EFE0C2" />
+              <circle class="emblem-ring" cx="18" cy="18" r="16.5" stroke-width="1" />
+              <path class="emblem-bright" d="M18 6.5V11M11.5 14.5C11.5 12.6 14.3 11 18 11C21.7 11 24.5 12.6 24.5 14.5" stroke-width="1.2" stroke-linecap="round" />
+              <path class="emblem-gold" d="M10.8 14.5H25.2L22.8 20.5H13.2L10.8 14.5Z" stroke-width="1.15" stroke-linejoin="round" />
+              <path class="emblem-bright" d="M14.6 20.5L18 28L21.4 20.5" stroke-width="1.15" stroke-linejoin="round" />
+              <circle class="emblem-dot" cx="18" cy="17.5" r="1.35" />
             </svg>
           </span>
           <span class="brand__text">
@@ -97,7 +113,7 @@
           </span>
         </a>
 
-        <nav class="nav-links" aria-label="Main Navigation">
+        <nav class="nav-links" aria-label="Esasy nawigasiýa" data-i18n-aria="a11y.primaryNav">
           <a href="#catalog" class="nav-links__item" data-i18n="nav.catalog">Kolleksiýa</a>
           <a href="#showroom-3d" class="nav-links__item" data-i18n="nav.showroom">3D Sergi</a>
           <a href="#video-showcase" class="nav-links__item" data-i18n="nav.video">Wideo</a>
@@ -112,7 +128,7 @@
             class="nav-fav-btn"
             id="favoritesToggleBtn"
             aria-label="Halanlarym"
-            data-i18n-aria="favorites.navLabel"
+            data-i18n-aria="a11y.favBtn"
             aria-haspopup="dialog"
           >
             <i data-lucide="heart"></i>
@@ -120,19 +136,58 @@
             <span class="nav-fav-btn__badge" id="favoritesBadge" hidden>0</span>
           </button>
 
-          <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <div class="theme-switcher" role="group" aria-label="Tema saýlawy" data-i18n-aria="a11y.themeSwitcher">
+            <button
+              type="button"
+              class="theme-btn is-active"
+              data-theme-pick="obsidian"
+              aria-pressed="true"
+              aria-label="Garaňky Obsidian temasy"
+              title="Garaňky"
+              data-i18n-aria="a11y.themeObsidian"
+              data-i18n-title="theme.obsidian"
+            >
+              <span class="theme-swatch theme-swatch--obsidian" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="theme-btn"
+              data-theme-pick="ivory"
+              aria-pressed="false"
+              aria-label="Ak mermer temasy"
+              title="Ak"
+              data-i18n-aria="a11y.themeIvory"
+              data-i18n-title="theme.ivory"
+            >
+              <span class="theme-swatch theme-swatch--ivory" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="theme-btn"
+              data-theme-pick="emerald"
+              aria-pressed="false"
+              aria-label="Zümerret ýaşyl temasy"
+              title="Zümerret"
+              data-i18n-aria="a11y.themeEmerald"
+              data-i18n-title="theme.emerald"
+            >
+              <span class="theme-swatch theme-swatch--emerald" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="lang-switcher" role="group" aria-label="Dil saýlawy" data-i18n-aria="a11y.languageSwitcher">
             <button type="button" class="lang-btn is-active" data-lang="tm" aria-pressed="true">TM</button>
             <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
             <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
           </div>
 
-          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobileNav">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menýuny açmak" data-i18n-aria="a11y.openMenu" aria-expanded="false" aria-controls="mobileNav">
             <i data-lucide="menu"></i>
           </button>
         </div>
       </div>
 
-      <div class="mobile-nav" id="mobileNav">
+      <div class="mobile-nav" id="mobileNav" role="navigation" aria-label="Mobil menýu" data-i18n-aria="a11y.mobileMenu">
         <a href="#catalog" class="mobile-nav__link" data-i18n="nav.catalog">Kolleksiýa</a>
         <a href="#roomCalculator" class="mobile-nav__link" data-i18n="nav.calculator">Akylly Ölçeg</a>
         <a href="#showroom-3d" class="mobile-nav__link" data-i18n="nav.showroom">3D Sergi</a>
@@ -140,6 +195,23 @@
         <a href="#atelier" class="mobile-nav__link" data-i18n="nav.atelier">Salon barada</a>
         <a href="#faq" class="mobile-nav__link" data-ys-i18n="navFaq">Sorag-Jogap</a>
         <a href="#contact" class="mobile-nav__link" data-i18n="nav.contact">Habarlaşmak</a>
+        <div class="mobile-nav__themes" role="group" aria-label="Tema saýlawy" data-i18n-aria="a11y.themeSwitcher">
+          <span class="mobile-nav__themes-label" data-i18n="theme.label">Tema</span>
+          <div class="mobile-nav__themes-btns">
+            <button type="button" class="mobile-theme-btn is-active" data-theme-pick="obsidian" aria-pressed="true">
+              <span class="theme-swatch theme-swatch--obsidian" aria-hidden="true"></span>
+              <span data-i18n="theme.obsidian">Garaňky</span>
+            </button>
+            <button type="button" class="mobile-theme-btn" data-theme-pick="ivory" aria-pressed="false">
+              <span class="theme-swatch theme-swatch--ivory" aria-hidden="true"></span>
+              <span data-i18n="theme.ivory">Ak</span>
+            </button>
+            <button type="button" class="mobile-theme-btn" data-theme-pick="emerald" aria-pressed="false">
+              <span class="theme-swatch theme-swatch--emerald" aria-hidden="true"></span>
+              <span data-i18n="theme.emerald">Zümerret</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -151,14 +223,14 @@
 
       <div class="container hero__layout">
         <div class="hero__editorial">
-          <span class="eyebrow" data-i18n="hero.edition">Aşgabat Salony · Täze Tapgyr</span>
+          <span class="eyebrow" data-i18n="hero.edition" data-text-reveal="eyebrow" data-text-immediate="true">Aşgabat Salony · Täze Tapgyr</span>
 
           <h1 class="hero__headline">
-            <span class="hero__headline-row" data-i18n="hero.titleLine1">Öýüňiziň ruhuna laýyk</span>
-            <span class="hero__headline-row hero__headline-row--accent" data-i18n="hero.titleItalic">kristal we ýagtylyk</span>
+            <span class="hero__headline-row" data-i18n="hero.titleLine1" data-text-reveal="curtain" data-text-immediate="true">Öýüňiziň ruhuna laýyk</span>
+            <span class="hero__headline-row hero__headline-row--accent" data-i18n="hero.titleItalic" data-text-reveal="curtain" data-text-immediate="true" data-text-delay="180">kristal we ýagtylyk</span>
           </h1>
 
-          <p class="hero__desc" data-i18n="hero.desc">
+          <p class="hero__desc" data-i18n="hero.desc" data-text-reveal="soft" data-text-immediate="true" data-text-delay="340">
             Ýokary hilli dury kristal lýustralar, şampan altyny karkaslar we belent potolokly dubleks modeller. Aşgabatdaky salonmyzda saýlaň ýa-da 3D sergide ähli tarapdan görüň.
           </p>
 
@@ -171,22 +243,22 @@
               <i data-lucide="box"></i>
               <span data-i18n="hero.ctaPrimary">3D Sergä Gir</span>
             </a>
-            <button type="button" class="btn btn--ghost" data-open-inquiry="measurement">
+            <a href="#contact" class="btn btn--ghost">
               <i data-lucide="phone-call"></i>
-              <span data-i18n="hero.ctaCallback">Ölçeg / Maslahat</span>
-            </button>
+              <span data-i18n="hero.ctaContact">Habarlaşmak</span>
+            </a>
           </div>
 
           <div class="hero__salon-meta">
             <a
-              href="https://www.google.com/maps/search/?api=1&query=YAGTY+SHAHER+GALAXY+LIGHTING+RED+CUBE+CHANDELIER+Ashgabat&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
+              href="https://www.google.com/maps/search/?api=1&query=37.977742%2C58.485936&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
               target="_blank"
               rel="noopener noreferrer"
               class="hero__meta-item"
               style="color: inherit; text-decoration: none;"
             >
               <i data-lucide="map-pin"></i>
-              <span data-ys-i18n="address">Aşgabat ş., Aýlanyşyk ýoly, «Ak Tam» bazary</span>
+              <span data-ys-i18n="address">Aşgabat ş., Halkalaýyn köçesi, «Aýdyň mekan» bazary</span>
             </a>
             <span class="hero__meta-sep" aria-hidden="true"></span>
             <span class="hero__meta-item">
@@ -227,22 +299,22 @@
               </div>
 
               <div class="sculpture-stage__bar">
-                <div class="hero-piece-tabs" role="tablist" aria-label="Featured Pieces">
+                <div class="hero-piece-tabs" role="tablist" aria-label="Saýlama model" data-i18n-aria="hero.featuredLabel">
                   <button type="button" class="hero-piece-btn is-active" data-hero-piece="1" role="tab" aria-selected="true">01</button>
                   <button type="button" class="hero-piece-btn" data-hero-piece="2" role="tab" aria-selected="false">02</button>
                   <button type="button" class="hero-piece-btn" data-hero-piece="3" role="tab" aria-selected="false">03</button>
                 </div>
 
-                <div class="hero-light-tabs" role="group" aria-label="Hero Light Atmosphere">
-                  <button type="button" class="hero-light-btn" data-hero-temp="warm" aria-pressed="false" title="3000K">
+                <div class="hero-light-tabs" role="group" aria-label="Yşyk öwüşgini" data-i18n-aria="a11y.lightToneAria">
+                  <button type="button" class="hero-light-btn" data-hero-temp="warm" aria-pressed="false" title="3000K Ýyly" data-i18n-title="hero.lightWarmShort">
                     <span class="temp-dot temp-dot--warm"></span>
                     <span>3000K</span>
                   </button>
-                  <button type="button" class="hero-light-btn is-active" data-hero-temp="dual" aria-pressed="true" title="Dual">
+                  <button type="button" class="hero-light-btn is-active" data-hero-temp="dual" aria-pressed="true" title="Dual" data-i18n-title="hero.lightDualShort">
                     <span class="temp-dot temp-dot--dual"></span>
                     <span>Dual</span>
                   </button>
-                  <button type="button" class="hero-light-btn" data-hero-temp="cool" aria-pressed="false" title="6000K">
+                  <button type="button" class="hero-light-btn" data-hero-temp="cool" aria-pressed="false" title="6000K Sowuk" data-i18n-title="hero.lightCoolShort">
                     <span class="temp-dot temp-dot--cool"></span>
                     <span>6000K</span>
                   </button>
@@ -254,24 +326,29 @@
       </div>
     </section>
 
+    <!-- Scroll-Reactive Kinetic Editorial Typography Band -->
+    <div class="ys-kinetic-band" id="ysKineticBand" aria-hidden="true">
+      <div class="ys-kinetic-band__track" id="ysKineticTrack"></div>
+    </div>
+
     <!-- Primary Section #1: Catalog Collection -->
     <section class="section catalog-section" id="catalog">
       <div class="container container--wide">
         <div class="section-header section-header--editorial reveal">
           <div class="section-header__left">
-            <span class="eyebrow" data-i18n="catalog.kicker">Kolleksiýa</span>
-            <h2 class="section-title" data-i18n="catalog.title">Saýlama Lýustralar</h2>
+            <span class="eyebrow" data-i18n="catalog.kicker" data-text-reveal="eyebrow">Kolleksiýa</span>
+            <h2 class="section-title" data-i18n="catalog.title" data-text-reveal="curtain">Saýlama Lýustralar</h2>
           </div>
           <div class="section-header__right">
-            <p class="section-subtitle" data-i18n="catalog.subtitle">
+            <p class="section-subtitle" data-i18n="catalog.subtitle" data-text-reveal="scrub">
               Klassyky kristal lýustralar, döwrebap LED halkalar, belent potolokly dubleks kaskadlar we diwar üçin BRA çyralar.
             </p>
             <div class="catalog-header-notes">
-              <button type="button" class="atelier-note atelier-note--btn" id="customOrderTriggerBtn" data-open-inquiry="custom_order">
+              <a href="#contact" class="atelier-note atelier-note--btn" id="customOrderTriggerBtn">
                 <i data-lucide="ruler"></i>
                 <span data-i18n="catalog.atelierNote">Şahsy ölçeg boýunça sargyt mümkin</span>
                 <i data-lucide="arrow-up-right"></i>
-              </button>
+              </a>
               <span class="showroom-extra-note" data-i18n="catalog.moreInShowroom">Salonda 50+ goşmaça model bar</span>
             </div>
           </div>
@@ -285,7 +362,7 @@
                 <i data-lucide="compass"></i>
                 <span data-i18n="calculator.kicker">Akylly Ölçeg</span>
               </span>
-              <h3 class="room-calc__title" id="calcHeading" data-i18n="calculator.title">Otag Ölçegi &amp; Lýustra Hasaplaýjy</h3>
+              <h3 class="room-calc__title" id="calcHeading" data-i18n="calculator.title" data-text-reveal="curtain">Otag Ölçegi &amp; Lýustra Hasaplaýjy</h3>
               <p class="room-calc__subtitle" data-i18n="calculator.subtitle">
                 Otagyňyzyň ini, uzynlygy we potolok belentligini giriziň — ideal diametr we asgy zynjyr beýikligini dessine hasaplaň.
               </p>
@@ -296,13 +373,9 @@
                 <span data-i18n="calculator.filterBtn">Laýyk Modelleri Filterle</span>
                 <span class="room-calc__match-pill" id="calcMatchCount">0</span>
               </button>
-              <button type="button" class="btn btn--soft btn--sm" id="calcConsultBtn" data-open-inquiry="measurement">
-                <i data-lucide="phone-call"></i>
-                <span data-i18n="calculator.consultBtn">Bu ölçeg boýunça maslahat</span>
-              </button>
-              <button type="button" class="btn btn--ghost btn--sm" id="calcResetBtn" hidden>
-                <i data-lucide="x"></i>
-                <span data-i18n="calculator.resetBtn">Filteri Aýyr</span>
+              <button type="button" class="btn btn--soft btn--sm" id="calcResetBtn">
+                <i data-lucide="rotate-ccw"></i>
+                <span data-i18n="calculator.resetBtn">Filteri aýyr</span>
               </button>
             </div>
           </div>
@@ -365,7 +438,7 @@
         </div>
 
         <div class="catalog-toolbar reveal">
-          <div class="catalog-filters" id="catalogFilters" role="tablist" aria-label="Catalog Categories">
+          <div class="catalog-filters" id="catalogFilters" role="tablist" aria-label="Kolleksiýa" data-i18n-aria="catalog.kicker">
             <button type="button" class="filter-pill is-active" data-category="all" role="tab" aria-selected="true">
               <span data-i18n="catalog.catAll">Hemmesi</span>
               <span class="filter-pill__count" data-count-for="all">9</span>
@@ -394,6 +467,18 @@
           </div>
 
           <div class="catalog-controls">
+            <button
+              type="button"
+              id="catalogClearAllBtn"
+              class="catalog-trash-btn"
+              aria-label="Ähli filterleri aýyr"
+              data-i18n-aria="catalog.clearAllFilters"
+              title="Ähli filterleri aýyr"
+              data-i18n-title="catalog.clearAllFilters"
+            >
+              <i data-lucide="trash-2"></i>
+            </button>
+
             <div class="catalog-search">
               <i data-lucide="search" class="catalog-search__icon" aria-hidden="true"></i>
               <input
@@ -417,21 +502,38 @@
             </div>
 
             <div class="catalog-controls__right">
-              <select id="catalogRoomSelect" class="catalog-select" aria-label="Room Type" data-i18n-aria="catalog.roomAll">
-                <option value="all" data-i18n="catalog.roomAll">Ähli otaglar</option>
-                <option value="living" data-i18n="catalog.roomLiving">Myhman otagy</option>
-                <option value="dining" data-i18n="catalog.roomDining">Nahar otagy</option>
-                <option value="bedroom" data-i18n="catalog.roomBedroom">Ýatylýan otag</option>
-                <option value="duplex" data-i18n="catalog.roomDuplex">Dubleks / Merdiwan</option>
-                <option value="hallway" data-i18n="catalog.roomHallway">Koridor / Giriş</option>
-              </select>
-
-              <select id="catalogSortSelect" class="catalog-select" aria-label="Sort" data-i18n-aria="catalog.sortLabel">
-                <option value="featured" data-i18n="catalog.sortFeatured">Saýlama tertip</option>
-                <option value="price-asc" data-i18n="catalog.sortPriceAsc">Bahasy: arzandan gymmada</option>
-                <option value="price-desc" data-i18n="catalog.sortPriceDesc">Bahasy: gymmatdan arzana</option>
-                <option value="area-desc" data-i18n="catalog.sortAreaDesc">Otag meýdany: ulydan kiçä</option>
-              </select>
+              <div class="ys-select" id="catalogSortDropdown" data-value="featured">
+                <button
+                  type="button"
+                  class="ys-select__trigger"
+                  id="catalogSortTrigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-label="Tertiple"
+                  data-i18n-aria="catalog.sortLabel"
+                >
+                  <span class="ys-select__label" id="catalogSortLabel" data-i18n="catalog.sortFeatured">Saýlama tertip</span>
+                  <i data-lucide="chevron-down" class="ys-select__chevron" aria-hidden="true"></i>
+                </button>
+                <ul class="ys-select__menu" id="catalogSortMenu" role="listbox" tabindex="-1" hidden>
+                  <li role="option" class="ys-select__option is-selected" data-value="featured" aria-selected="true" tabindex="-1">
+                    <span data-i18n="catalog.sortFeatured">Saýlama tertip</span>
+                    <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
+                  </li>
+                  <li role="option" class="ys-select__option" data-value="price-asc" aria-selected="false" tabindex="-1">
+                    <span data-i18n="catalog.sortPriceAsc">Bahasy: arzandan gymmada</span>
+                    <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
+                  </li>
+                  <li role="option" class="ys-select__option" data-value="price-desc" aria-selected="false" tabindex="-1">
+                    <span data-i18n="catalog.sortPriceDesc">Bahasy: gymmatdan arzana</span>
+                    <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
+                  </li>
+                  <li role="option" class="ys-select__option" data-value="area-desc" aria-selected="false" tabindex="-1">
+                    <span data-i18n="catalog.sortAreaDesc">Otag meýdany: ulydan kiçä</span>
+                    <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
+                  </li>
+                </ul>
+              </div>
 
               <label class="catalog-stock-toggle">
                 <input type="checkbox" id="catalogStockOnly" />
@@ -462,10 +564,10 @@
       <div class="container container--wide">
         <div class="section-header section-header--editorial reveal">
           <div class="section-header__left">
-            <span class="eyebrow" data-i18n="showroom.kicker">Interaktiw 3D Sergi</span>
-            <h2 class="section-title" data-i18n="showroom.title">360° 3D Syn</h2>
+            <span class="eyebrow" data-i18n="showroom.kicker" data-text-reveal="eyebrow">Interaktiw 3D Sergi</span>
+            <h2 class="section-title" data-i18n="showroom.title" data-text-reveal="curtain">360° 3D Syn</h2>
           </div>
-          <p class="section-subtitle" data-i18n="showroom.subtitle">
+          <p class="section-subtitle" data-i18n="showroom.subtitle" data-text-reveal="scrub">
             Lýustrany islän tarapyňyza aýlaň, kristal detallaryna ýakynlaşyň we 3000K ýyly ýa-da 6000K sowuk yşygy synap görüň.
           </p>
         </div>
@@ -473,10 +575,10 @@
         <div class="showroom-stage reveal" id="showroomStage">
           <div class="showroom-topbar">
             <div class="model-tabs-shell" id="modelTabsShell">
-              <button type="button" class="model-tabs-nav model-tabs-nav--prev" id="modelTabsPrev" aria-label="Previous models" hidden>
+              <button type="button" class="model-tabs-nav model-tabs-nav--prev" id="modelTabsPrev" aria-label="Öňki modeller" data-i18n-aria="a11y.prevSlide" hidden>
                 <i data-lucide="chevron-left"></i>
               </button>
-              <div class="model-tabs" id="modelTabsList" role="tablist" aria-label="3D Chandelier Models">
+              <div class="model-tabs" id="modelTabsList" role="tablist" aria-label="3D Modeller" data-i18n-aria="catalog.cat3d">
                 <button type="button" class="model-tab is-active" data-model="1" role="tab" aria-selected="true"><span data-i18n="showroom.model1">Altyn Täç Kristal</span></button>
                 <button type="button" class="model-tab" data-model="2" role="tab" aria-selected="false"><span data-i18n="showroom.model2">Aýna Ýelek Imperial</span></button>
                 <button type="button" class="model-tab" data-model="3" role="tab" aria-selected="false"><span data-i18n="showroom.model3">Ýyldyzly Şa Kaskady</span></button>
@@ -487,13 +589,13 @@
                 <button type="button" class="model-tab" data-model="10" role="tab" aria-selected="false"><span data-i18n="showroom.model10">Royal Kristal Aplik</span></button>
                 <button type="button" class="model-tab" data-model="11" role="tab" aria-selected="false"><span data-i18n="showroom.model11">Kristal Damjalar</span></button>
               </div>
-              <button type="button" class="model-tabs-nav model-tabs-nav--next" id="modelTabsNext" aria-label="Next models" hidden>
+              <button type="button" class="model-tabs-nav model-tabs-nav--next" id="modelTabsNext" aria-label="Indiki modeller" data-i18n-aria="a11y.nextSlide" hidden>
                 <i data-lucide="chevron-right"></i>
               </button>
             </div>
 
             <div class="showroom-topbar__tools">
-              <button type="button" class="btn-stage-tool" id="btnFullscreen3D" aria-pressed="false" title="Fullscreen">
+              <button type="button" class="btn-stage-tool" id="btnFullscreen3D" aria-pressed="false" title="Doly ekran" data-i18n-title="a11y.fullscreen">
                 <i data-lucide="maximize-2"></i>
                 <span data-i18n="showroom.fullscreen">Doly Ekran</span>
               </button>
@@ -553,7 +655,7 @@
           <div class="showroom-dock">
             <div class="dock-group">
               <span class="dock-label" data-i18n="showroom.lightMode">Yşyk öwüşgini</span>
-              <div class="segmented-control" role="group" aria-label="Light Temperature">
+              <div class="segmented-control" role="group" aria-label="Yşyk öwüşgini" data-i18n-aria="a11y.lightToneAria">
                 <button type="button" class="seg-btn" data-light="cool" aria-pressed="false">
                   <span class="temp-dot temp-dot--cool"></span>
                   <span data-i18n="showroom.lightCool">Sowuk · 6000K</span>
@@ -574,13 +676,13 @@
                 <i data-lucide="refresh-cw"></i>
                 <span data-i18n="showroom.autoRotate">Awtomatiki aýlan</span>
               </button>
-              <button type="button" class="dock-icon-btn" id="btnZoomIn" aria-label="Zoom In" title="Zoom In">
+              <button type="button" class="dock-icon-btn" id="btnZoomIn" aria-label="Ýakynlaşdyr" data-i18n-aria="a11y.zoomIn" title="Ýakynlaşdyr" data-i18n-title="a11y.zoomIn">
                 <i data-lucide="zoom-in"></i>
               </button>
-              <button type="button" class="dock-icon-btn" id="btnZoomOut" aria-label="Zoom Out" title="Zoom Out">
+              <button type="button" class="dock-icon-btn" id="btnZoomOut" aria-label="Uzaklaşdyr" data-i18n-aria="a11y.zoomOut" title="Uzaklaşdyr" data-i18n-title="a11y.zoomOut">
                 <i data-lucide="zoom-out"></i>
               </button>
-              <button type="button" class="dock-icon-btn" id="btnResetCamera" aria-label="Reset View" title="Reset View">
+              <button type="button" class="dock-icon-btn" id="btnResetCamera" aria-label="Görüşi başa gaýtar" data-i18n-aria="a11y.resetView" title="Görüşi başa gaýtar" data-i18n-title="a11y.resetView">
                 <i data-lucide="rotate-ccw"></i>
               </button>
             </div>
@@ -594,36 +696,29 @@
       <div class="container">
         <div class="video-panel reveal">
           <div class="video-panel__story">
-            <span class="eyebrow" data-i18n="video.kicker">Salondan Görnüş</span>
+            <span class="eyebrow" data-i18n="video.kicker" data-text-reveal="eyebrow">Salondan Görnüş</span>
 
-            <h2 class="video-panel__title" data-i18n="video.title">
+            <h2 class="video-panel__title" data-i18n="video.title" data-text-reveal="curtain">
               Janly ýagtylyk we hakyky öwüşgin
             </h2>
 
-            <p class="video-panel__desc" data-i18n="video.desc">
+            <p class="video-panel__desc" data-i18n="video.desc" data-text-reveal="scrub">
               Suratda däl-de, hereketde görüň: kristallaryň şöhle oýny, karkasyň inçe detallary we otagda döredýän ýyly atmosferasy.
             </p>
 
             <div class="story-stats">
               <div class="story-stat">
-                <span class="story-stat__num" data-i18n="video.stat1Num">7+</span>
+                <span class="story-stat__num" data-i18n="video.stat1Num" data-text-reveal="curtain">7+</span>
                 <span class="story-stat__label" data-i18n="video.stat1">Ýyllyk tejribe</span>
               </div>
               <div class="story-stat">
-                <span class="story-stat__num" data-i18n="video.stat2Num">1 800+</span>
+                <span class="story-stat__num" data-i18n="video.stat2Num" data-text-reveal="curtain" data-text-delay="90">1 800+</span>
                 <span class="story-stat__label" data-i18n="video.stat2">Tamamlanan taslama</span>
               </div>
               <div class="story-stat">
-                <span class="story-stat__num" data-i18n="video.stat3Num">1 ýyl</span>
+                <span class="story-stat__num" data-i18n="video.stat3Num" data-text-reveal="curtain" data-text-delay="180">1 ýyl</span>
                 <span class="story-stat__label" data-i18n="video.stat3">LED çyralar üçin resmi kepillik</span>
               </div>
-            </div>
-
-            <div class="video-panel__cta">
-              <button type="button" class="btn btn--soft btn--sm" data-open-inquiry="measurement">
-                <i data-lucide="calendar-check"></i>
-                <span data-i18n="video.visitCta">Salona ýazylmak</span>
-              </button>
             </div>
           </div>
 
@@ -646,13 +741,13 @@
               </div>
 
               <div class="video-controls" id="videoControls">
-                <button type="button" class="video-center-play" id="videoCenterPlay" aria-label="Play / Pause">
+                <button type="button" class="video-center-play" id="videoCenterPlay" aria-label="Wideony açmak" data-i18n-aria="a11y.playVideo">
                   <span class="icon-when-paused"><i data-lucide="play"></i></span>
                   <span class="icon-when-playing"><i data-lucide="pause"></i></span>
                 </button>
 
                 <div class="video-bar">
-                  <button type="button" class="video-ctrl-btn" id="videoPlayToggle" aria-label="Play / Pause">
+                  <button type="button" class="video-ctrl-btn" id="videoPlayToggle" aria-label="Oýnat / Duruz" data-i18n-aria="a11y.playPause">
                     <span class="icon-when-paused"><i data-lucide="play"></i></span>
                     <span class="icon-when-playing"><i data-lucide="pause"></i></span>
                   </button>
@@ -671,12 +766,12 @@
                     <div class="video-progress__fill" id="videoProgressFill"></div>
                   </div>
 
-                  <button type="button" class="video-ctrl-btn is-muted" id="videoMuteToggle" aria-label="Mute / Unmute">
+                  <button type="button" class="video-ctrl-btn is-muted" id="videoMuteToggle" aria-label="Sesi öçür / Aç" data-i18n-aria="a11y.muteUnmute">
                     <span class="icon-when-muted"><i data-lucide="volume-x"></i></span>
                     <span class="icon-when-unmuted"><i data-lucide="volume-2"></i></span>
                   </button>
 
-                  <button type="button" class="video-ctrl-btn" id="videoFullscreenToggle" aria-label="Fullscreen">
+                  <button type="button" class="video-ctrl-btn" id="videoFullscreenToggle" aria-label="Doly ekran" data-i18n-aria="a11y.fullscreen">
                     <i data-lucide="maximize-2"></i>
                   </button>
                 </div>
@@ -705,19 +800,19 @@
               />
             </div>
             <figcaption class="maison-plate__caption">
-              <span data-ys-i18n="address">Aşgabat ş., Aýlanyşyk ýoly, «Ak Tam» bazary</span>
+              <span data-ys-i18n="address">Aşgabat ş., Halkalaýyn köçesi, «Aýdyň mekan» bazary</span>
               <span class="maison-plate__unit" id="atelierShowroomUnit" hidden></span>
             </figcaption>
           </figure>
 
           <div class="maison-manifesto reveal reveal--delay">
-            <span class="eyebrow" data-i18n="maison.kicker">Ýagty Şäher</span>
+            <span class="eyebrow" data-i18n="maison.kicker" data-text-reveal="eyebrow">Ýagty Şäher</span>
 
-            <h2 class="maison-manifesto__title" data-i18n="maison.title">
+            <h2 class="maison-manifesto__title" data-i18n="maison.title" data-text-reveal="curtain">
               Inçe zergärlik, dury kristal we ýerinde gurnama
             </h2>
 
-            <p class="maison-manifesto__lead" data-i18n="maison.lead">
+            <p class="maison-manifesto__lead" data-i18n="maison.lead" data-text-reveal="scrub">
               Ýagty Şäher Aşgabatda ýaşaýyş jaýlary, willalar we giň zallar üçin saýlanan lýustralary hem-de diwar apliklerini hödürleýär. Her bir model potologyň belentligine we otagyň ölçegine görä maslahat berilýär.
             </p>
 
@@ -725,7 +820,7 @@
               <div class="pillar">
                 <span class="pillar__badge">01</span>
                 <div class="pillar__body">
-                  <h3 class="pillar__title" data-i18n="maison.pillar1Title">Asyl K9 optik kristal</h3>
+                  <h3 class="pillar__title" data-i18n="maison.pillar1Title" data-text-reveal="curtain">Asyl K9 optik kristal</h3>
                   <p class="pillar__desc" data-i18n="maison.pillar1Desc">
                     Takyk ýonulan kristal prizmalar ýagtylygy arassa we ýumşak öwüşgin bilen ýaýýar.
                   </p>
@@ -735,7 +830,7 @@
               <div class="pillar">
                 <span class="pillar__badge">02</span>
                 <div class="pillar__body">
-                  <h3 class="pillar__title" data-i18n="maison.pillar2Title">Şampan altyny we burünç karkas</h3>
+                  <h3 class="pillar__title" data-i18n="maison.pillar2Title" data-text-reveal="curtain">Şampan altyny we burünç karkas</h3>
                   <p class="pillar__desc" data-i18n="maison.pillar2Desc">
                     Saten örtükli berkitmeler wagtyň geçmegi bilen reňkini we ýalpyldysyny ýitirmeýär.
                   </p>
@@ -745,7 +840,7 @@
               <div class="pillar">
                 <span class="pillar__badge">03</span>
                 <div class="pillar__body">
-                  <h3 class="pillar__title" data-i18n="maison.pillar3Title">Ölçeg we ussa gurnamasy</h3>
+                  <h3 class="pillar__title" data-i18n="maison.pillar3Title" data-text-reveal="curtain">Ölçeg we ussa gurnamasy</h3>
                   <p class="pillar__desc" data-i18n="maison.pillar3Desc">
                     Aşgabat boýunça ýerinde ölçeg, model saýlawy we howpsuz gurnama hyzmaty.
                   </p>
@@ -770,28 +865,28 @@
               </div>
 
               <div class="maison-map-card" id="maisonMapCard">
-                <!-- Architectural Dark Ashgabat Ring Road & Ak Tam Map Artwork (instant, VPN-independent, zero iframe glitches) -->
+                <!-- Architectural Ashgabat Halkalaýyn Street & «Aýdyň mekan» Mall Map Artwork (theme-aware, instant, VPN-independent) -->
                 <svg class="maison-map-card__art" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                   <defs>
                     <radialGradient id="ysMapGlow" cx="50%" cy="44%" r="58%">
-                      <stop offset="0%" stop-color="#e5c88e" stop-opacity="0.28" />
-                      <stop offset="52%" stop-color="#d9be89" stop-opacity="0.08" />
-                      <stop offset="100%" stop-color="#0f1218" stop-opacity="0" />
+                      <stop offset="0%" class="ys-map-glow-0" />
+                      <stop offset="52%" class="ys-map-glow-52" />
+                      <stop offset="100%" class="ys-map-glow-100" />
                     </radialGradient>
                     <linearGradient id="ysRoadGold" x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stop-color="#d9be89" stop-opacity="0.22" />
-                      <stop offset="50%" stop-color="#efe0c2" stop-opacity="0.72" />
-                      <stop offset="100%" stop-color="#d9be89" stop-opacity="0.24" />
+                      <stop offset="0%" class="ys-map-road-edge" />
+                      <stop offset="50%" class="ys-map-road-mid" />
+                      <stop offset="100%" class="ys-map-road-edge" />
                     </linearGradient>
                   </defs>
-                  <rect width="640" height="280" fill="#12141a" />
+                  <rect width="640" height="280" class="ys-map-bg" />
                   <!-- Subtle urban street grid -->
-                  <g stroke="#292e3b" stroke-width="1" opacity="0.65">
+                  <g class="ys-map-grid" stroke-width="1">
                     <path d="M0 36 H640 M0 82 H640 M0 128 H640 M0 174 H640 M0 220 H640 M0 258 H640" />
                     <path d="M58 0 V280 M136 0 V280 M216 0 V280 M296 0 V280 M376 0 V280 M456 0 V280 M536 0 V280 M604 0 V280" />
                   </g>
-                  <!-- Architectural bazaar & surrounding blocks -->
-                  <g fill="#191d26" stroke="#2d3342" stroke-width="1">
+                  <!-- Architectural mall & surrounding blocks -->
+                  <g class="ys-map-blocks" stroke-width="1">
                     <rect x="70" y="44" width="54" height="28" rx="4" />
                     <rect x="148" y="44" width="56" height="28" rx="4" />
                     <rect x="228" y="46" width="56" height="24" rx="4" />
@@ -803,19 +898,22 @@
                     <rect x="468" y="138" width="56" height="26" rx="4" />
                     <rect x="546" y="184" width="48" height="26" rx="4" />
                   </g>
-                  <!-- Highlighted «Ak Tam» Market Complex -->
-                  <rect x="242" y="88" width="156" height="72" rx="10" fill="rgba(217,190,137,0.08)" stroke="rgba(217,190,137,0.36)" stroke-width="1.2" />
+                  <!-- Highlighted «Aýdyň mekan» Mall Complex -->
+                  <rect x="236" y="84" width="168" height="78" rx="12" class="ys-map-mall" stroke-width="1.25" />
                   <!-- Secondary connecting roads -->
-                  <path d="M116 -10 C186 72, 250 116, 320 124 C402 132, 456 186, 524 290" fill="none" stroke="#d9be89" stroke-opacity="0.24" stroke-width="2.2" />
-                  <path d="M320 -10 L320 290" fill="none" stroke="#d9be89" stroke-opacity="0.16" stroke-width="1.5" stroke-dasharray="4 6" />
-                  <!-- Main Ashgabat Ring Road (Aýlanyşyk ýoly) -->
-                  <path d="M-24 226 C96 196, 206 142, 320 124 C434 106, 538 122, 664 78" fill="none" stroke="url(#ysRoadGold)" stroke-width="4.5" stroke-linecap="round" />
+                  <path d="M116 -10 C186 72, 250 116, 320 124 C402 132, 456 186, 524 290" fill="none" class="ys-map-road-sec" stroke-width="2.2" />
+                  <path d="M320 -10 L320 290" fill="none" class="ys-map-road-dash" stroke-width="1.5" stroke-dasharray="4 6" />
+                  <!-- Main Avenue: Halkalaýyn Street -->
+                  <path id="ysHalkalayynPath" d="M-24 226 C96 196, 206 142, 320 124 C434 106, 538 122, 664 78" fill="none" stroke="url(#ysRoadGold)" stroke-width="4.5" stroke-linecap="round" />
+                  <!-- Subtle cartography street & mall labels -->
+                  <text class="ys-map-label" x="62" y="192" transform="rotate(-17 62 192)">HALKALAÝYN KÖÇESI</text>
+                  <text class="ys-map-label ys-map-label--mall" x="320" y="176" text-anchor="middle">AÝDYŇ MEKAN BAZARY</text>
                   <!-- Ambient radial spotlight -->
                   <rect width="640" height="280" fill="url(#ysMapGlow)" />
                   <!-- Beacon rings centered on showroom -->
-                  <circle cx="320" cy="124" r="52" fill="none" stroke="#d9be89" stroke-opacity="0.18" stroke-width="1" />
-                  <circle cx="320" cy="124" r="30" fill="none" stroke="#d9be89" stroke-opacity="0.34" stroke-width="1.2" />
-                  <circle cx="320" cy="124" r="6" fill="#efe0c2" fill-opacity="0.85" />
+                  <circle cx="320" cy="124" r="52" fill="none" class="ys-map-ring-outer" stroke-width="1" />
+                  <circle cx="320" cy="124" r="30" fill="none" class="ys-map-ring-inner" stroke-width="1.2" />
+                  <circle cx="320" cy="124" r="6" class="ys-map-beacon" />
                 </svg>
 
                 <div class="maison-map-card__vignette" aria-hidden="true"></div>
@@ -829,15 +927,15 @@
                     <i data-lucide="shopping-bag" style="width: 15px; height: 15px;"></i>
                   </span>
                   <div class="maison-map-card__pin-text">
-                    <span class="maison-map-card__pin-title">YAGTY SHAHER · GALAXY LIGHTING</span>
+                    <span class="maison-map-card__pin-title">ÝAGTY ŞÄHER · AÝDYŇ MEKAN</span>
                     <span class="maison-map-card__pin-sub" data-i18n="maison.mapPinSub">Ýagty Şäher Yşyklandyryş Salony · Aşgabat</span>
                   </div>
                 </div>
 
                 <div class="maison-map-card__footer" aria-hidden="true">
                   <span class="maison-map-card__loc">
-                    <i data-lucide="map-pin" style="width: 14px; height: 14px; color: #d9be89;"></i>
-                    <span data-ys-i18n="mapShort">Aýlanyşyk ýoly · «Ak Tam» bazary</span>
+                    <i data-lucide="map-pin" style="width: 14px; height: 14px; color: var(--accent);"></i>
+                    <span data-ys-i18n="mapShort">Halkalaýyn köçesi · «Aýdyň mekan» bazary</span>
                   </span>
                   <span class="maison-map-card__cta">
                     <span data-ys-i18n="mapCta">Google Maps-da aç</span>
@@ -846,7 +944,7 @@
                 </div>
 
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=YAGTY+SHAHER+GALAXY+LIGHTING+RED+CUBE+CHANDELIER+Ashgabat&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
+                  href="https://www.google.com/maps/search/?api=1&query=37.977742%2C58.485936&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="maison-map-card__overlay-link"
@@ -856,10 +954,10 @@
               </div>
 
               <div class="maison-cta-row">
-                <button type="button" class="btn btn--primary btn--sm" data-open-inquiry="measurement">
-                  <i data-lucide="ruler"></i>
-                  <span data-i18n="maison.bookVisitBtn">Ýerinde ölçeg / Salona ýazyl</span>
-                </button>
+                <a href="#contact" class="btn btn--primary btn--sm">
+                  <i data-lucide="phone-call"></i>
+                  <span data-i18n="maison.contactBtn">Habarlaşmak</span>
+                </a>
               </div>
             </div>
           </div>
@@ -872,11 +970,11 @@
       <div class="container">
         <div class="faq-shell reveal">
           <div class="faq-intro">
-            <span class="eyebrow" data-ys-i18n="faqKicker">Saýlaw Gollanmasy</span>
-            <h2 class="faq-intro__title" id="faqHeading" data-ys-i18n="faqTitle">
+            <span class="eyebrow" data-ys-i18n="faqKicker" data-text-reveal="eyebrow">Saýlaw Gollanmasy</span>
+            <h2 class="faq-intro__title" id="faqHeading" data-ys-i18n="faqTitle" data-text-reveal="curtain">
               LED ýa-da Lampaly Lýustra?
             </h2>
-            <p class="faq-intro__desc" data-ys-i18n="faqDesc">
+            <p class="faq-intro__desc" data-ys-i18n="faqDesc" data-text-reveal="scrub">
               Lýustra saýlanyňyzda iň köp soralýan soraglara gysga we anyk jogaplar.
             </p>
             <div class="faq-intro__chips">
@@ -885,10 +983,10 @@
               <span class="faq-chip" data-ys-i18n="faqChipCrystal">K9 Kristal</span>
             </div>
             <div class="faq-intro__action">
-              <button type="button" class="btn btn--soft btn--sm" data-open-inquiry="callback">
+              <a href="#contact" class="btn btn--soft btn--sm">
                 <i data-lucide="phone-call"></i>
-                <span data-i18n="footer.callbackBtn">Jaň sargyt et</span>
-              </button>
+                <span data-i18n="footer.contactBtn">Habarlaşmak</span>
+              </a>
             </div>
           </div>
 
@@ -976,6 +1074,13 @@
         </div>
       </div>
     </section>
+
+    <div class="catalog-bottom-cta">
+      <a href="#contact" class="btn btn--primary" id="catalogBottomContactBtn">
+        <i data-lucide="phone-call"></i>
+        <span data-i18n="footer.contactBtn">Habarlaşmak</span>
+      </a>
+    </div>
   </main>
 
   <!-- Compact Footer -->
@@ -986,11 +1091,11 @@
           <div class="brand">
             <span class="brand__emblem" aria-hidden="true">
               <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="18" cy="18" r="16.5" stroke="#D9BE89" stroke-opacity="0.34" stroke-width="1" />
-                <path d="M18 6.5V11M11.5 14.5C11.5 12.6 14.3 11 18 11C21.7 11 24.5 12.6 24.5 14.5" stroke="#EFE0C2" stroke-width="1.2" stroke-linecap="round" />
-                <path d="M10.8 14.5H25.2L22.8 20.5H13.2L10.8 14.5Z" stroke="#D9BE89" stroke-width="1.15" stroke-linejoin="round" />
-                <path d="M14.6 20.5L18 28L21.4 20.5" stroke="#EFE0C2" stroke-width="1.15" stroke-linejoin="round" />
-                <circle cx="18" cy="17.5" r="1.35" fill="#EFE0C2" />
+                <circle class="emblem-ring" cx="18" cy="18" r="16.5" stroke-width="1" />
+                <path class="emblem-bright" d="M18 6.5V11M11.5 14.5C11.5 12.6 14.3 11 18 11C21.7 11 24.5 12.6 24.5 14.5" stroke-width="1.2" stroke-linecap="round" />
+                <path class="emblem-gold" d="M10.8 14.5H25.2L22.8 20.5H13.2L10.8 14.5Z" stroke-width="1.15" stroke-linejoin="round" />
+                <path class="emblem-bright" d="M14.6 20.5L18 28L21.4 20.5" stroke-width="1.15" stroke-linejoin="round" />
+                <circle class="emblem-dot" cx="18" cy="17.5" r="1.35" />
               </svg>
             </span>
             <span class="brand__text">
@@ -1020,11 +1125,11 @@
             <li>
               <i data-lucide="map-pin"></i>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=YAGTY+SHAHER+GALAXY+LIGHTING+RED+CUBE+CHANDELIER+Ashgabat&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
+                href="https://www.google.com/maps/search/?api=1&query=37.977742%2C58.485936&query_place_id=ChIJ7xGLan75bz8RSUG879o4av4"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-ys-i18n="address"
-              >Aşgabat ş., Aýlanyşyk ýoly, «Ak Tam» bazary</a>
+              >Aşgabat ş., Halkalaýyn köçesi, «Aýdyň mekan» bazary</a>
             </li>
             <li id="footerUnitRow" hidden>
               <i data-lucide="store"></i>
@@ -1051,15 +1156,11 @@
             Model saýlawy, ýerinde ölçeg we sargyt üçin bize göni ýüz tutuň.
           </p>
           <div class="footer__cta-stack">
-            <button type="button" class="btn btn--primary btn--sm" data-open-inquiry="callback">
-              <i data-lucide="phone-incoming"></i>
-              <span data-i18n="footer.callbackBtn">Jaň sargyt et</span>
-            </button>
             <a
               href="https://wa.me/99363752949"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn btn--soft btn--sm"
+              class="btn btn--primary btn--sm"
             >
               <i data-lucide="message-circle"></i>
               <span data-i18n="footer.whatsappBtn">WhatsApp ýazmak</span>
@@ -1116,7 +1217,7 @@
         <div class="footer__bottom-right">
           <span class="footer__signature" data-i18n="footer.signature">Aşgabat · Türkmenistan</span>
           <span class="footer__dot" aria-hidden="true">·</span>
-          <button type="button" class="footer__help-link" id="adminHelpBtn" title="Staff Portal">
+          <button type="button" class="footer__help-link" id="adminHelpBtn" title="Işgärler" data-i18n-title="footer.help">
             <i data-lucide="lock" style="width: 11px; height: 11px;"></i>
             <span data-i18n="footer.help">Işgärler</span>
           </button>
@@ -1148,7 +1249,7 @@
   <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal__backdrop" id="modalBackdrop" data-close-modal="productModal"></div>
     <div class="modal__dialog">
-      <button type="button" class="modal__close" id="modalClose" data-close-modal="productModal" aria-label="Close">
+      <button type="button" class="modal__close" id="modalClose" data-close-modal="productModal" aria-label="Penjiräni ýapmak" data-i18n-aria="a11y.closeModal">
         <i data-lucide="x"></i>
       </button>
 
@@ -1157,7 +1258,7 @@
           <img alt="" id="modalImage" class="modal__img" width="1024" height="1280" decoding="async" />
           <span class="modal__sku" id="modalSku">YS-001</span>
           <span class="stock-pill modal__stock" id="modalStockBadge">Stokda bar</span>
-          <div class="modal__light-bar" id="modalLightBar" role="group" aria-label="Light Tone" hidden>
+          <div class="modal__light-bar" id="modalLightBar" role="group" aria-label="Yşyk öwüşgini" data-i18n-aria="a11y.lightToneAria" hidden>
             <button type="button" class="modal-light-btn" data-modal-temp="warm" aria-pressed="false">
               <span class="temp-dot temp-dot--warm"></span><span>3000K</span>
             </button>
@@ -1233,22 +1334,18 @@
                 <span id="modalFavBtnText" data-i18n="favorites.addToFav">Halanlaryma goş</span>
               </button>
             </div>
-            <button type="button" id="modalCallbackBtn" class="btn btn--primary">
-              <i data-lucide="phone-incoming"></i>
-              <span data-i18n="modal.requestCallback">Jaň sargyt et / Bron et</span>
-            </button>
             <div class="modal__actions-row">
               <a
                 href="https://wa.me/99363752949"
                 id="modalWhatsappBtn"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn--soft"
+                class="btn btn--primary"
               >
                 <i data-lucide="message-circle"></i>
                 <span data-i18n="modal.orderWhatsapp">WhatsApp arkaly sora</span>
               </a>
-              <a href="tel:+99363752949" id="modalCallBtn" class="btn btn--ghost">
+              <a href="tel:+99363752949" id="modalCallBtn" class="btn btn--soft">
                 <i data-lucide="phone"></i>
                 <span data-i18n="modal.orderPhone">Jaň etmek</span>
               </a>
@@ -1263,7 +1360,7 @@
   <div class="modal" id="favoritesModal" role="dialog" aria-modal="true" aria-labelledby="favoritesModalTitle" hidden>
     <div class="modal__backdrop" data-close-modal="favoritesModal"></div>
     <div class="modal__dialog modal__dialog--narrow">
-      <button type="button" class="modal__close" data-close-modal="favoritesModal" aria-label="Close">
+      <button type="button" class="modal__close" data-close-modal="favoritesModal" aria-label="Penjiräni ýapmak" data-i18n-aria="a11y.closeModal">
         <i data-lucide="x"></i>
       </button>
 
@@ -1271,7 +1368,7 @@
         <span class="eyebrow" data-i18n="favorites.navLabel">Halanlarym</span>
         <h3 class="drawer-head__title" id="favoritesModalTitle" data-i18n="favorites.title">Halanan Lýustralar</h3>
         <p class="drawer-head__subtitle" data-i18n="favorites.subtitle">
-          Saýlan modelleriňizi WhatsApp arkaly ugradyň ýa-da saýtda göni jaň sargyt ediň.
+          Saýlan modelleriňizi WhatsApp arkaly ugradyň ýa-da salonmyza göni jaň ediň.
         </p>
       </div>
 
@@ -1283,19 +1380,19 @@
       </div>
 
       <div class="fav-modal-footer" id="favoritesFooter" hidden>
-        <button type="button" class="btn btn--primary" id="favoritesCallbackBtn">
-          <i data-lucide="phone-incoming"></i>
-          <span data-i18n="favorites.callbackBundle">Saýtda jaň sargyt et</span>
-        </button>
         <a
           href="https://wa.me/99363752949"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn--soft"
+          class="btn btn--primary"
           id="favoritesWhatsappBtn"
         >
           <i data-lucide="message-circle"></i>
           <span data-i18n="favorites.whatsappBundle">WhatsApp arkaly sora</span>
+        </a>
+        <a href="tel:+99363752949" class="btn btn--soft">
+          <i data-lucide="phone-call"></i>
+          <span data-i18n="favorites.callBundle">Jaň etmek</span>
         </a>
         <button type="button" class="btn btn--ghost btn--sm" id="favoritesClearBtn">
           <i data-lucide="trash-2"></i>
@@ -1305,109 +1402,11 @@
     </div>
   </div>
 
-  <!-- Customer Callback / On-Site Measurement / Custom Order Modal -->
-  <div class="modal" id="inquiryModal" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle" hidden>
-    <div class="modal__backdrop" data-close-modal="inquiryModal"></div>
-    <div class="modal__dialog modal__dialog--narrow">
-      <button type="button" class="modal__close" data-close-modal="inquiryModal" aria-label="Close">
-        <i data-lucide="x"></i>
-      </button>
-
-      <div class="drawer-head">
-        <span class="eyebrow" data-i18n="inquiry.kicker">Müşderi Goldawy</span>
-        <h3 class="drawer-head__title" id="inquiryModalTitle" data-i18n="inquiry.title">Maslahat ýa-da Jaň Sargyt Etmek</h3>
-        <p class="drawer-head__subtitle" data-i18n="inquiry.subtitle">
-          WhatsApp bolmasa-da alada etmäň — belgiňizi galdyryň, hünärmenimiz iş sagatlarynda size özi jaň eder.
-        </p>
-      </div>
-
-      <form id="inquiryForm" class="inquiry-form" novalidate>
-        <input type="text" name="website" id="inquiryHoneypot" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;pointer-events:none" aria-hidden="true" />
-
-        <div class="inquiry-context" id="inquiryContextBox" hidden></div>
-
-        <div class="inquiry-kind-tabs" role="radiogroup" aria-label="Request type">
-          <button type="button" class="inquiry-chip is-active" data-inquiry-kind="callback" aria-pressed="true" data-i18n="inquiry.kindCallback">Jaň / Maslahat</button>
-          <button type="button" class="inquiry-chip" data-inquiry-kind="measurement" aria-pressed="false" data-i18n="inquiry.kindMeasurement">Ýerinde ölçeg</button>
-          <button type="button" class="inquiry-chip" data-inquiry-kind="custom_order" aria-pressed="false" data-i18n="inquiry.kindCustom">Şahsy ölçeg sargydy</button>
-        </div>
-
-        <div class="inquiry-grid2">
-          <div class="inquiry-field">
-            <label for="inqName" data-i18n="inquiry.nameLabel">Adyňyz *</label>
-            <input type="text" id="inqName" required minlength="2" maxlength="80" placeholder="Mysal: Aman" data-i18n-placeholder="inquiry.namePlaceholder" autocomplete="name" />
-          </div>
-          <div class="inquiry-field">
-            <label for="inqPhone" data-i18n="inquiry.phoneLabel">Telefon belgiňiz *</label>
-            <input type="tel" id="inqPhone" required minlength="6" maxlength="32" placeholder="+993 6X XX XX XX" data-i18n-placeholder="inquiry.phonePlaceholder" autocomplete="tel" />
-          </div>
-        </div>
-
-        <div class="inquiry-field">
-          <span class="inquiry-field__label" data-i18n="inquiry.channelLabel">Haýsy usul amatly?</span>
-          <div class="inquiry-channel-row" role="group">
-            <button type="button" class="inquiry-chip is-active" data-inquiry-channel="phone" aria-pressed="true" data-i18n="inquiry.channelPhone">Telefon jaňy</button>
-            <button type="button" class="inquiry-chip" data-inquiry-channel="whatsapp" aria-pressed="false" data-i18n="inquiry.channelWhatsapp">WhatsApp</button>
-            <button type="button" class="inquiry-chip" data-inquiry-channel="telegram" aria-pressed="false" data-i18n="inquiry.channelTelegram">Telegram</button>
-            <button type="button" class="inquiry-chip" data-inquiry-channel="imo" aria-pressed="false" data-i18n="inquiry.channelImo">IMO</button>
-          </div>
-        </div>
-
-        <div class="inquiry-grid2">
-          <div class="inquiry-field">
-            <label for="inqTime" data-i18n="inquiry.timeLabel">Amatly wagt (hökmany däl)</label>
-            <select id="inqTime">
-              <option value="any" data-i18n="inquiry.timeAny">Islendik wagt (09:00 – 19:00)</option>
-              <option value="09:00-13:00" data-i18n="inquiry.timeMorning">Irden (09:00 – 13:00)</option>
-              <option value="13:00-17:00" data-i18n="inquiry.timeAfternoon">Öýlän (13:00 – 17:00)</option>
-              <option value="17:00-19:00" data-i18n="inquiry.timeEvening">Agşam (17:00 – 19:00)</option>
-            </select>
-          </div>
-          <div class="inquiry-field">
-            <label for="inqRoom" data-i18n="inquiry.roomLabel">Otag ölçegi (hökmany däl)</label>
-            <input type="text" id="inqRoom" maxlength="200" placeholder="Mysal: 5×6 m, potolok 3.2 m" data-i18n-placeholder="inquiry.roomPlaceholder" />
-          </div>
-        </div>
-
-        <div class="inquiry-field">
-          <label for="inqMessage" data-i18n="inquiry.messageLabel">Soragyňyz ýa-da belligiňiz</label>
-          <textarea id="inqMessage" rows="3" maxlength="1000" placeholder="Gyrgyňyz, potolok görnüşiňiz ýa-da soraýan maglumatyňyzy ýazyň..." data-i18n-placeholder="inquiry.messagePlaceholder"></textarea>
-        </div>
-
-        <div class="inquiry-error" id="inquiryError" role="alert" hidden></div>
-
-        <button type="submit" class="btn btn--primary" id="inquirySubmitBtn">
-          <i data-lucide="send"></i>
-          <span data-i18n="inquiry.submitBtn">Arzany Ugrat</span>
-        </button>
-      </form>
-
-      <div class="inquiry-success" id="inquirySuccess" hidden>
-        <div class="inquiry-success__icon" aria-hidden="true">
-          <i data-lucide="check-circle-2"></i>
-        </div>
-        <h4 data-i18n="inquiry.successTitle">Arzaňyz kabul edildi!</h4>
-        <p data-i18n="inquiry.successDesc">Sag boluň! Salonmyzyň hünärmeni iň gysga wagtda saýlan usulyňyz arkaly siziň bilen habarlaşar.</p>
-        <div class="inquiry-success__ref">
-          <span data-i18n="inquiry.refLabel">Arza belgisi:</span>
-          <strong id="inquiryRefCode">YS-00000</strong>
-        </div>
-        <div class="inquiry-success__actions">
-          <a href="https://wa.me/99363752949" target="_blank" rel="noopener noreferrer" class="btn btn--soft btn--sm" id="inquirySuccessWa">
-            <i data-lucide="message-circle"></i>
-            <span data-i18n="inquiry.openWaAlso">WhatsApp-da hem ugrat</span>
-          </a>
-          <button type="button" class="btn btn--primary btn--sm" data-close-modal="inquiryModal" data-i18n="inquiry.doneBtn">Ýapmak</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Warranty, Delivery, Returns & Privacy Policy Modal -->
   <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle" hidden>
     <div class="modal__backdrop" data-close-modal="policyModal"></div>
     <div class="modal__dialog modal__dialog--narrow">
-      <button type="button" class="modal__close" data-close-modal="policyModal" aria-label="Close">
+      <button type="button" class="modal__close" data-close-modal="policyModal" aria-label="Penjiräni ýapmak" data-i18n-aria="a11y.closeModal">
         <i data-lucide="x"></i>
       </button>
 
@@ -1507,12 +1506,16 @@
         if (!ctx) return;
 
         var lastWidth = window.innerWidth;
+        var lastFrameTime = 0;
+        var isScrollPaused = false;
+        var scrollResumeTimer = null;
+        var frameInterval = window.innerWidth < 768 ? 60 : 42; // ~16-24fps calm drift (75%+ less GPU fill)
 
         function resize() {
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          seasonCanvas.width = Math.floor(window.innerWidth * dpr);
-          seasonCanvas.height = Math.floor(window.innerHeight * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          // DPR=1 cuts pixel fill by 4x on retina displays for soft ambient particles
+          seasonCanvas.width = Math.max(1, Math.floor(window.innerWidth));
+          seasonCanvas.height = Math.max(1, Math.floor(window.innerHeight));
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
         }
 
         function stopLoop() {
@@ -1523,7 +1526,7 @@
         }
 
         function resumeLoop() {
-          if (seasonRaf === null && !document.hidden) {
+          if (seasonRaf === null && !document.hidden && !isScrollPaused) {
             seasonRaf = requestAnimationFrame(draw);
           }
         }
@@ -1537,6 +1540,16 @@
           }
         }, { passive: true });
 
+        window.addEventListener('scroll', function () {
+          isScrollPaused = true;
+          stopLoop();
+          if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
+          scrollResumeTimer = setTimeout(function () {
+            isScrollPaused = false;
+            resumeLoop();
+          }, 160);
+        }, { passive: true });
+
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) {
             stopLoop();
@@ -1548,10 +1561,16 @@
         initSeasonalParticles();
 
         function draw(time) {
-          if (document.hidden) {
+          if (document.hidden || isScrollPaused) {
             seasonRaf = null;
             return;
           }
+          if (time - lastFrameTime < frameInterval) {
+            seasonRaf = requestAnimationFrame(draw);
+            return;
+          }
+          var stepScale = lastFrameTime ? Math.min(2.5, (time - lastFrameTime) / 16.67) : 1;
+          lastFrameTime = time;
 
           var active = resolveSeason();
           ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -1559,9 +1578,9 @@
           var t = time * 0.001;
           for (var i = 0; i < seasonParticles.length; i++) {
             var p = seasonParticles[i];
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(t * 0.65 + p.phase) * p.sway * 0.32;
-            p.rot += p.rotSpeed;
+            p.y += p.vy * stepScale;
+            p.x += (p.vx + Math.sin(t * 0.65 + p.phase) * p.sway * 0.32) * stepScale;
+            p.rot += p.rotSpeed * stepScale;
 
             if (active === 'winter') {
               if (p.y > window.innerHeight + 12) {
@@ -1577,33 +1596,42 @@
             if (p.x < -12) p.x = window.innerWidth + 10;
             if (p.x > window.innerWidth + 12) p.x = -10;
 
+            var activeTheme = document.documentElement.getAttribute('data-theme') || 'obsidian';
             if (active === 'winter') {
-              ctx.save();
-              ctx.translate(p.x, p.y);
-              ctx.rotate(p.rot);
-              ctx.fillStyle = 'rgba(244, 246, 252, ' + p.alpha.toFixed(3) + ')';
+              if (activeTheme === 'ivory') {
+                ctx.fillStyle = 'rgba(168, 130, 72, ' + (p.alpha * 0.62).toFixed(3) + ')';
+              } else if (activeTheme === 'emerald') {
+                ctx.fillStyle = 'rgba(245, 236, 210, ' + (p.alpha * 0.88).toFixed(3) + ')';
+              } else {
+                ctx.fillStyle = 'rgba(244, 246, 252, ' + p.alpha.toFixed(3) + ')';
+              }
               if (p.isTiny) {
                 ctx.beginPath();
-                ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fill();
               } else {
                 ctx.beginPath();
                 for (var k = 0; k < p.sides; k++) {
-                  var ang = (k / p.sides) * Math.PI * 2;
+                  var ang = p.rot + (k / p.sides) * Math.PI * 2;
                   var rad = p.r * p.radii[k];
-                  var px = Math.cos(ang) * rad;
-                  var py = Math.sin(ang) * rad;
+                  var px = p.x + Math.cos(ang) * rad;
+                  var py = p.y + Math.sin(ang) * rad;
                   if (k === 0) ctx.moveTo(px, py);
                   else ctx.lineTo(px, py);
                 }
                 ctx.closePath();
                 ctx.fill();
               }
-              ctx.restore();
             } else {
               var pulse = 0.65 + 0.35 * Math.sin(t * 1.4 + p.phase);
               var a = p.alpha * 0.75 * pulse;
-              ctx.fillStyle = 'rgba(235, 212, 165, ' + a.toFixed(3) + ')';
+              if (activeTheme === 'ivory') {
+                ctx.fillStyle = 'rgba(174, 134, 68, ' + (a * 0.85).toFixed(3) + ')';
+              } else if (activeTheme === 'emerald') {
+                ctx.fillStyle = 'rgba(237, 213, 149, ' + a.toFixed(3) + ')';
+              } else {
+                ctx.fillStyle = 'rgba(235, 212, 165, ' + a.toFixed(3) + ')';
+              }
               ctx.beginPath();
               ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
               ctx.fill();
@@ -1623,9 +1651,9 @@
       var YS_DICT = {
         tm: {
           navFaq: 'Sorag-Jogap',
-          address: 'Aşgabat ş., Aýlanyşyk ýoly, «Ak Tam» bazary',
+          address: 'Aşgabat ş., Halkalaýyn köçesi, «Aýdyň mekan» bazary',
           hours: 'Her gün: 09:00 – 19:00',
-          mapShort: 'Aýlanyşyk ýoly · «Ak Tam» bazary',
+          mapShort: 'Halkalaýyn köçesi · «Aýdyň mekan» bazary',
           mapCta: 'Google Maps-da aç',
           deliveryNote: 'Aşgabat boýunça ýerinde ölçeg, howpsuz eltip bermek we ussa gurnama; welaýatlara goragly ibermek şertleri habarlaşylanda ylalaşylýar.',
           paymentNote: 'Töleg görnüşleri we şahsy ölçeg boýunça sargyt şertleri salonda ýa-da maslahat wagtynda takyklanylýar.',
@@ -1652,10 +1680,10 @@
           faq8a: 'Eltip bermek wagtynda ähli kristal bölekleri siziň gatnaşmagyňyzda barlanýar we zeper ýeten bölek dessine täzelenýär. Şeýle-de ätiýaç K9 kristal şaýlary salonmyzda elmydama bar.'
         },
         ru: {
-          navFaq: 'Вопросы и ответы',
-          address: 'г. Ашхабад, Объездная дорога, рынок «Ak Tam»',
+          navFaq: 'Вопросы',
+          address: 'г. Ашхабад, ул. Халкалайын, ТЦ «Айдын мекан»',
           hours: 'Ежедневно: 09:00 – 19:00',
-          mapShort: 'Объездная дорога · рынок «Ak Tam»',
+          mapShort: 'ул. Халкалайын · ТЦ «Айдын мекан»',
           mapCta: 'Открыть в Google Maps',
           deliveryNote: 'Замер на объекте, бережная доставка и профессиональный монтаж по Ашхабаду; отправка в велаяты согласуется индивидуально.',
           paymentNote: 'Способы оплаты и условия индивидуального заказа уточняются в салоне или при консультации.',
@@ -1683,9 +1711,9 @@
         },
         en: {
           navFaq: 'FAQ',
-          address: 'Ashgabat, Ring Road, «Ak Tam» Market',
+          address: 'Ashgabat, Halkalayyn Street, «Aydyn Mekan» Mall',
           hours: 'Daily: 09:00 – 19:00',
-          mapShort: 'Ring Road · «Ak Tam» Market',
+          mapShort: 'Halkalayyn St. · «Aydyn Mekan» Mall',
           mapCta: 'Open in Google Maps',
           deliveryNote: 'On-site measurement, safe delivery & technician installation across Ashgabat; regional delivery arranged on request.',
           paymentNote: 'Payment methods and bespoke-order terms are confirmed at the showroom or during consultation.',
@@ -1734,14 +1762,23 @@
             el.textContent = pack[key];
           }
         });
+        window.dispatchEvent(new CustomEvent('yagty:customi18n', { detail: { lang: lang } }));
       }
 
       /* ========================================================================
          3. SADE İMLEÇ KUYRUĞU (#luxSmoothTrailCanvas — Orijinal #luxCursor ile birlikte)
          ======================================================================== */
+      function safeReadLangStorage() {
+        try {
+          return localStorage.getItem('yagty_saher_lang');
+        } catch (e) {
+          return null;
+        }
+      }
+
       document.addEventListener('DOMContentLoaded', function () {
-        var savedLang = (localStorage.getItem('yagty_saher_lang') || localStorage.getItem('ys_lang') || localStorage.getItem('lang') || 'tm').toLowerCase();
-        applyCustomTranslations(savedLang);
+        var initialLang = ((window.YAGTY_APP && window.YAGTY_APP.getLang && window.YAGTY_APP.getLang()) || safeReadLangStorage() || 'tm').toLowerCase();
+        applyCustomTranslations(initialLang);
 
         window.addEventListener('yagty:langchange', function (e) {
           var nextLang = (e.detail && e.detail.lang) || 'tm';
@@ -1749,7 +1786,7 @@
         });
 
         window.addEventListener('yagty:settingschange', function () {
-          var cur = (localStorage.getItem('yagty_saher_lang') || 'tm').toLowerCase();
+          var cur = ((window.YAGTY_APP && window.YAGTY_APP.getLang && window.YAGTY_APP.getLang()) || safeReadLangStorage() || 'tm').toLowerCase();
           applyCustomTranslations(cur);
         });
 
@@ -1765,14 +1802,13 @@
 
             var ctx = canvas.getContext('2d');
             var points = [];
-            var maxLifeMs = 170;
+            var maxLifeMs = 150;
             var rafId = null;
 
             function resizeTrailCanvas() {
-              var dpr = Math.min(window.devicePixelRatio || 1, 2);
-              canvas.width = Math.floor(window.innerWidth * dpr);
-              canvas.height = Math.floor(window.innerHeight * dpr);
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              canvas.width = Math.max(1, Math.floor(window.innerWidth));
+              canvas.height = Math.max(1, Math.floor(window.innerHeight));
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
             }
 
             resizeTrailCanvas();
@@ -1793,6 +1829,10 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 ctx.shadowBlur = 0;
+                var trailTheme = document.documentElement.getAttribute('data-theme') || 'obsidian';
+                var trailRgb = trailTheme === 'ivory'
+                  ? '164, 124, 62'
+                  : (trailTheme === 'emerald' ? '232, 200, 118' : '217, 190, 137');
                 for (var i = 1; i < points.length; i++) {
                   var p0 = points[i - 1];
                   var p1 = points[i];
@@ -1801,7 +1841,7 @@
                   ctx.beginPath();
                   ctx.moveTo(p0.x, p0.y);
                   ctx.lineTo(p1.x, p1.y);
-                  ctx.strokeStyle = 'rgba(217, 190, 137, ' + (life * progress * 0.36).toFixed(3) + ')';
+                  ctx.strokeStyle = 'rgba(' + trailRgb + ', ' + (life * progress * 0.38).toFixed(3) + ')';
                   ctx.lineWidth = Math.max(0.4, progress * life * 1.6);
                   ctx.stroke();
                 }

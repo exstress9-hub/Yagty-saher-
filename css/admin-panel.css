@@ -947,3 +947,132 @@ body:not(.is-director) .director-only {
     border-radius: 16px;
   }
 }
+
+/* --- Admin Panel Theme Adaptation (Ivory & Emerald) ---------------------- */
+html[data-theme='ivory'] .ys-adm-backdrop {
+  background: rgba(28, 24, 18, 0.52);
+}
+
+html[data-theme='ivory'] .ys-adm-modal {
+  background: #fffdf9;
+  color: #1c1916;
+  border-color: rgba(170, 134, 78, 0.34);
+  box-shadow: 0 28px 80px rgba(46, 34, 18, 0.24);
+}
+
+html[data-theme='ivory'] .ys-adm-head {
+  background: linear-gradient(180deg, #f6efe3, #fffdf9);
+  border-bottom-color: rgba(170, 134, 78, 0.2);
+}
+
+html[data-theme='ivory'] .ys-adm-head__title,
+html[data-theme='ivory'] .ys-adm-row__title,
+html[data-theme='ivory'] .ys-adm-slot-user,
+html[data-theme='ivory'] .ys-adm-director-card__name {
+  color: #1c1916;
+}
+
+html[data-theme='ivory'] .ys-adm-close {
+  background: #f5eee2;
+  color: #4f473d;
+  border-color: rgba(170, 134, 78, 0.28);
+}
+
+html[data-theme='ivory'] .ys-adm-close:hover {
+  background: #a48049;
+  color: #fffdf9;
+}
+
+html[data-theme='ivory'] .ys-adm-tabs,
+html[data-theme='ivory'] .ys-adm-foot {
+  background: #f7f1e6;
+  border-color: rgba(170, 134, 78, 0.2);
+}
+
+html[data-theme='ivory'] .ys-adm-tab {
+  color: #6b6256;
+}
+
+html[data-theme='ivory'] .ys-adm-tab:hover,
+html[data-theme='ivory'] .ys-adm-tab.is-active {
+  color: #6b4e23;
+  border-bottom-color: #a48049;
+}
+
+html[data-theme='ivory'] .ys-adm-label,
+html[data-theme='ivory'] .ys-adm-check,
+html[data-theme='ivory'] .ys-adm-section__title,
+html[data-theme='ivory'] .ys-adm-audit-who,
+html[data-theme='ivory'] .ys-adm-audit-what {
+  color: #2c241b;
+}
+
+html[data-theme='ivory'] .ys-adm-input,
+html[data-theme='ivory'] .ys-adm-select,
+html[data-theme='ivory'] .ys-adm-textarea {
+  background: #f8f2e8;
+  color: #1c1916;
+  border-color: rgba(170, 134, 78, 0.28);
+}
+
+html[data-theme='ivory'] .ys-adm-section,
+html[data-theme='ivory'] .ys-adm-row,
+html[data-theme='ivory'] .ys-adm-media-box,
+html[data-theme='ivory'] .ys-adm-audit-item,
+html[data-theme='ivory'] .ys-adm-mode-tabs,
+html[data-theme='ivory'] .ys-adm-slot-card,
+html[data-theme='ivory'] .ys-adm-director-card,
+html[data-theme='ivory'] .ys-adm-pending-row {
+  background: #f8f2e8;
+  border-color: rgba(170, 134, 78, 0.24);
+}
+
+html[data-theme='ivory'] .ys-adm-btn {
+  background: #f4ece0;
+  color: #2c241b;
+  border-color: rgba(170, 134, 78, 0.3);
+}
+
+html[data-theme='ivory'] .ys-adm-btn--primary,
+html[data-theme='ivory'] .ys-adm-lang-btn.is-active,
+html[data-theme='ivory'] .ys-adm-mode-btn.is-active {
+  background: linear-gradient(135deg, #ba9862 0%, #a37f48 100%);
+  border-color: transparent;
+  color: #fffdf9;
+}
+
+html[data-theme='ivory'] .ys-adm-badge,
+html[data-theme='ivory'] .ys-adm-alert,
+html[data-theme='ivory'] .admin-dock__panel {
+  background: #efe5d5;
+  color: #6b4e23;
+  border-color: rgba(170, 134, 78, 0.36);
+}
+
+html[data-theme='emerald'] .ys-adm-backdrop {
+  background: rgba(4, 14, 10, 0.82);
+}
+
+html[data-theme='emerald'] .ys-adm-modal {
+  background: #102a20;
+  border-color: rgba(218, 194, 128, 0.34);
+}
+
+html[data-theme='emerald'] .ys-adm-tabs,
+html[data-theme='emerald'] .ys-adm-foot,
+html[data-theme='emerald'] .ys-adm-input,
+html[data-theme='emerald'] .ys-adm-select,
+html[data-theme='emerald'] .ys-adm-textarea,
+html[data-theme='emerald'] .ys-adm-row,
+html[data-theme='emerald'] .ys-adm-media-box,
+html[data-theme='emerald'] .ys-adm-audit-item,
+html[data-theme='emerald'] .ys-adm-mode-tabs {
+  background: rgba(9, 27, 20, 0.85);
+}
+
+html[data-theme='emerald'] .ys-adm-btn--primary,
+html[data-theme='emerald'] .ys-adm-lang-btn.is-active,
+html[data-theme='emerald'] .ys-adm-mode-btn.is-active {
+  background: linear-gradient(135deg, #e8c973 0%, #c69f46 100%);
+  color: #0d221a;
+}

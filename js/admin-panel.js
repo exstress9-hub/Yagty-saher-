@@ -43,23 +43,15 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Dolandyryş paneli diňe serwer üstünden işleýär (python server.py).',
       tabProducts: 'Önümler',
-      tabInquiries: 'Müşderi Arzalary',
       tabSite: 'Saýt we Banner',
       tabSlots: 'Bölmeler (1+3)',
       tabAdmins: 'Adminler',
       tabAccount: 'Hasap',
       tabAudit: 'Hereket ýazgysy',
-      inquiriesEmpty: 'Heniz müşderi arzasy ýok.',
-      inqNew: 'Täze',
-      inqContacted: 'Habarlaşyldy',
-      inqDone: 'Tamamlandy',
-      markContacted: 'Habarlaşyldy',
-      markDone: 'Tamamlandy',
-      confirmDeleteInquiry: 'Bu müşderi arzasyny pozmak isleýärsiňizmi?',
       telegram: 'Telegram salgysy (mys. https://t.me/... ýa-da @ady)',
       imo: 'IMO belgisi (hökmany däl)',
       email: 'E-poçta (hökmany däl)',
-      showroomUnit: 'Dükan / Pawilýon belgisi («Ak Tam» içinde)',
+      showroomUnit: 'Dükan / Pawilýon belgisi («Aýdyň mekan» içinde)',
       deliveryNote: 'Eltip bermek we gurnama bellik',
       paymentNote: 'Töleg we şahsy sargyt bellik',
       weight: 'Agramy (mys. ~16 kg)',
@@ -338,23 +330,15 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Панель управления работает только через сервер (python server.py).',
       tabProducts: 'Товары',
-      tabInquiries: 'Заявки клиентов',
       tabSite: 'Сайт и Баннер',
       tabSlots: 'Слоты (1+3)',
       tabAdmins: 'Админы',
       tabAccount: 'Аккаунт',
       tabAudit: 'Журнал действий',
-      inquiriesEmpty: 'Заявок клиентов пока нет.',
-      inqNew: 'Новая',
-      inqContacted: 'Связались',
-      inqDone: 'Выполнена',
-      markContacted: 'Связались',
-      markDone: 'Готово',
-      confirmDeleteInquiry: 'Удалить эту заявку клиента?',
       telegram: 'Telegram (напр. https://t.me/... или @имя)',
       imo: 'Номер IMO (необязательно)',
       email: 'E-mail (необязательно)',
-      showroomUnit: 'Павильон / номер магазина (в «Ak Tam»)',
+      showroomUnit: 'Павильон / номер магазина (в «Айдын мекан»)',
       deliveryNote: 'Текст о доставке и монтаже',
       paymentNote: 'Текст об оплате и спецзаказе',
       weight: 'Вес (напр. ~16 kg)',
@@ -633,23 +617,15 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Admin panel requires running the server (python server.py).',
       tabProducts: 'Products',
-      tabInquiries: 'Customer Inquiries',
       tabSite: 'Site & Banner',
       tabSlots: 'Slots (1+3)',
       tabAdmins: 'Admins',
       tabAccount: 'Account',
       tabAudit: 'Audit Log',
-      inquiriesEmpty: 'No customer inquiries yet.',
-      inqNew: 'New',
-      inqContacted: 'Contacted',
-      inqDone: 'Done',
-      markContacted: 'Mark Contacted',
-      markDone: 'Mark Done',
-      confirmDeleteInquiry: 'Delete this customer inquiry?',
       telegram: 'Telegram URL or @username (optional)',
       imo: 'IMO phone/ID (optional)',
       email: 'Email (optional)',
-      showroomUnit: 'Shop / Pavilion number inside «Ak Tam»',
+      showroomUnit: 'Shop / Pavilion number inside «Aydyn Mekan»',
       deliveryNote: 'Delivery & Installation summary',
       paymentNote: 'Payment & Bespoke Order note',
       weight: 'Weight (e.g. ~16 kg)',
@@ -903,8 +879,6 @@
     user: null,
     trustedDevice: false,
     pendingRequestsCount: 0,
-    newInquiriesCount: 0,
-    inquiries: [],
     features: { translate: false, max_admins: 3, admin_count: 0, limits: { image_mb: 8, model_mb: 50, video_mb: 150 } },
     activeTab: 'products',
     products: [],
@@ -980,9 +954,16 @@
     if (!I18N[lang]) return;
     state.lang = lang;
     document.documentElement.lang = lang === 'tm' ? 'tk' : lang === 'ru' ? 'ru' : 'en';
+    const app = getApp();
+    if (app && typeof app.setLang === 'function') {
+      app.setLang(lang, { persist: true });
+      rerenderAll();
+      return;
+    }
     const siteBtn = document.querySelector(`.lang-btn[data-lang="${lang}"]`);
     if (siteBtn) {
       siteBtn.click();
+      rerenderAll();
     } else {
       rerenderAll();
     }
@@ -1196,7 +1177,6 @@
         state.user = data.user;
         state.trustedDevice = Boolean(data.trusted_device);
         state.pendingRequestsCount = Number(data.pending_requests_count || 0);
-        state.newInquiriesCount = Number(data.new_inquiries_count || 0);
         state.features = data.features || state.features;
         startLivePolling();
       } else {
@@ -1767,6 +1747,8 @@
       tab = 'products';
     }
     if (tab === 'admins') tab = 'slots';
+    const validTabs = ['products', 'site', 'slots', 'account', 'audit'];
+    if (tab && !validTabs.includes(tab)) tab = 'products';
     state.activeTab = tab || state.activeTab || 'products';
     state.openModal = 'dashboard';
     rerenderAll();
@@ -1778,10 +1760,6 @@
       if (tab === 'products') {
         const res = await api('/api/admin/products');
         state.products = res.products || [];
-      } else if (tab === 'inquiries') {
-        const res = await api('/api/admin/inquiries?limit=100');
-        state.inquiries = res.items || [];
-        state.newInquiriesCount = Number(res.new_count || 0);
       } else if (tab === 'site') {
         const res = await api('/api/admin/settings');
         state.settings = res.settings || null;
@@ -1809,7 +1787,6 @@
     const dir = isDirector();
     const tabs = [
       { id: 'products', label: t.tabProducts },
-      { id: 'inquiries', label: t.tabInquiries, badge: state.newInquiriesCount },
       { id: 'site', label: t.tabSite },
     ];
     if (dir) tabs.push({ id: 'slots', label: t.tabSlots, badge: state.pendingRequestsCount });
@@ -1818,7 +1795,6 @@
 
     let bodyHtml = '';
     if (state.activeTab === 'products') bodyHtml = renderProductsTab();
-    else if (state.activeTab === 'inquiries') bodyHtml = renderInquiriesTab();
     else if (state.activeTab === 'site') bodyHtml = renderSiteTab();
     else if (state.activeTab === 'slots' && dir) bodyHtml = renderSlotsTab();
     else if (state.activeTab === 'account') bodyHtml = renderAccountTab();
@@ -1846,9 +1822,7 @@
             ${tabs.map((tb) => {
               const pill = tb.id === 'slots'
                 ? `<span class="ys-adm-tab__pill" id="ysAdmSlotsTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
-                : tb.id === 'inquiries'
-                  ? `<span class="ys-adm-tab__pill" id="ysAdmInquiriesTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
-                  : '';
+                : '';
               return `<button type="button" class="ys-adm-tab${state.activeTab === tb.id ? ' is-active' : ''}" data-adm-tab="${tb.id}" role="tab" aria-selected="${state.activeTab === tb.id}">${esc(tb.label)}${pill}</button>`;
             }).join('')}
           </div>
@@ -1923,52 +1897,6 @@
               </div>`;
           }).join('')}
         </div>`}`;
-  }
-
-  /* --- Sekme 1B: Müşteri Arzaları (Inquiries) ---------------------------- */
-  function renderInquiriesTab() {
-    const t = L();
-    const list = state.inquiries || [];
-    if (!list.length) {
-      return `<div class="ys-adm-empty">${esc(t.inquiriesEmpty)}</div>`;
-    }
-    const statusLabel = (st) => (st === 'done' ? t.inqDone : st === 'contacted' ? t.inqContacted : t.inqNew);
-    return `
-      <div class="ys-adm-list" style="display:flex;flex-direction:column;gap:0.75rem">
-        ${list.map((it) => {
-          const cleanPhone = String(it.phone || '').replace(/[^\d+]/g, '');
-          const waDigits = String(it.phone || '').replace(/\D/g, '');
-          const itemsSummary = Array.isArray(it.items) && it.items.length
-            ? it.items.map((x) => `${x.name || x.sku}${x.qty > 1 ? ` ×${x.qty}` : ''}`).join(', ')
-            : '';
-          return `
-            <div class="ys-adm-section" style="margin:0;padding:0.95rem 1.05rem">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem">
-                  <strong style="color:#efe0c2">${esc(it.customer_name)}</strong>
-                  <span class="ys-adm-badge">${esc(it.ref_code)}</span>
-                  <span class="ys-adm-badge">${esc(it.kind)} · ${esc(it.contact_channel)}</span>
-                  <span class="ys-adm-badge${it.status === 'new' ? ' ys-adm-badge--director' : ''}">${esc(statusLabel(it.status))}</span>
-                </div>
-                <span style="font-size:0.76rem;color:#9d9386">${esc(fmtTime(it.created_at))}</span>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.85rem;font-size:0.84rem;color:#ded5c7;margin-bottom:0.4rem">
-                <a href="tel:${esc(cleanPhone)}" style="color:#efe0c2;text-decoration:underline">${esc(it.phone)}</a>
-                ${it.preferred_time ? `<span>⏰ ${esc(it.preferred_time)}</span>` : ''}
-                ${it.product_name ? `<span>💡 ${esc(it.product_name)} (${esc(it.product_sku)})</span>` : ''}
-                ${itemsSummary ? `<span>❤️ ${esc(itemsSummary)}</span>` : ''}
-                ${it.room_info ? `<span>📐 ${esc(it.room_info)}</span>` : ''}
-              </div>
-              ${it.message ? `<p style="margin:0 0 0.6rem;font-size:0.82rem;color:#c2b8aa;white-space:pre-wrap">${esc(it.message)}</p>` : ''}
-              <div style="display:flex;flex-wrap:wrap;gap:0.45rem">
-                ${waDigits ? `<a class="ys-adm-btn ys-adm-btn--sm" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
-                ${it.status !== 'contacted' ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-inq-status="${it.id}" data-status="contacted">${esc(t.markContacted)}</button>` : ''}
-                ${it.status !== 'done' ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--primary" data-adm-inq-status="${it.id}" data-status="done">${esc(t.markDone)}</button>` : ''}
-                <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-inq-del="${it.id}">${esc(t.del)}</button>
-              </div>
-            </div>`;
-        }).join('')}
-      </div>`;
   }
 
   /* --- Sekme 2: Site & Banner (Müdür) ------------------------------------ */
@@ -3087,35 +3015,6 @@
       const remGalBtn = e.target.closest('[data-adm-remove-gal]');
       if (remGalBtn) {
         remGalBtn.closest('.ys-adm-gal-item')?.remove();
-        return;
-      }
-
-      const inqStatusBtn = e.target.closest('[data-adm-inq-status]');
-      if (inqStatusBtn) {
-        const inqId = inqStatusBtn.getAttribute('data-adm-inq-status');
-        const nextStatus = inqStatusBtn.getAttribute('data-status');
-        api(`/api/admin/inquiries/${encodeURIComponent(inqId)}`, { method: 'PATCH', json: { status: nextStatus } })
-          .then((res) => {
-            state.newInquiriesCount = Number(res.new_count || 0);
-            toast(L().savedOk, 'success');
-            return loadTabData('inquiries');
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
-        return;
-      }
-
-      const inqDelBtn = e.target.closest('[data-adm-inq-del]');
-      if (inqDelBtn) {
-        const inqId = inqDelBtn.getAttribute('data-adm-inq-del');
-        askConfirm(L().confirmDeleteInquiry, () => {
-          api(`/api/admin/inquiries/${encodeURIComponent(inqId)}`, { method: 'DELETE' })
-            .then((res) => {
-              state.newInquiriesCount = Number(res.new_count || 0);
-              toast(L().savedOk, 'success');
-              return loadTabData('inquiries');
-            })
-            .catch((err) => toast(errMsg(err), 'error'));
-        });
         return;
       }
 

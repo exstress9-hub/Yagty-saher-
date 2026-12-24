@@ -169,9 +169,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "phone": "+993 63 75 29 49",
     "whatsapp": "99363752949",
     "address": {
-        "tm": "Aşgabat ş., Aýlanyşyk ýoly, «Ak Tam» bazary",
-        "ru": "г. Ашхабад, Объездная дорога, рынок «Ak Tam»",
-        "en": "Ashgabat, Ring Road, «Ak Tam» Market",
+        "tm": "Aşgabat ş., Halkalaýyn köçesi, «Aýdyň mekan» bazary",
+        "ru": "г. Ашхабад, ул. Халкалайын, ТЦ «Айдын мекан»",
+        "en": "Ashgabat, Halkalayyn Street, «Aydyn Mekan» Mall",
     },
     "showroom_unit": {
         "tm": "",
@@ -314,6 +314,20 @@ def init_db() -> None:
                     "INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)",
                     (key, json.dumps(value, ensure_ascii=False)),
                 )
+            # Eski «Ak Tam» varsayılan adresini yeni Halkalaýyn / «Aýdyň mekan» adresine taşı
+            addr_row = conn.execute("SELECT value FROM settings WHERE key = 'address'").fetchone()
+            if addr_row:
+                try:
+                    cur_addr = json.loads(addr_row["value"])
+                except json.JSONDecodeError:
+                    cur_addr = None
+                if isinstance(cur_addr, dict) and any(
+                    isinstance(v, str) and "ak tam" in v.lower() for v in cur_addr.values()
+                ):
+                    conn.execute(
+                        "UPDATE settings SET value = ? WHERE key = 'address'",
+                        (json.dumps(DEFAULT_SETTINGS["address"], ensure_ascii=False),),
+                    )
             # Temizlik: süresi dolmuş oturum, kod ve eski cihaz kayıtları
             now = time.time()
             conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))

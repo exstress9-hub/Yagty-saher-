@@ -18,6 +18,14 @@
   const { TRANSLATIONS, CATEGORY_LABELS, PRODUCTS } = DATA;
   const STORAGE_LANG_KEY = 'yagty_saher_lang';
   const STORAGE_FAV_KEY = 'yagty_saher_favorites';
+  const STORAGE_THEME_KEY = 'yagty_saher_theme';
+  const VALID_THEMES = ['obsidian', 'ivory', 'emerald'];
+  const THEME_META_COLORS = {
+    obsidian: '#0c0b0a',
+    ivory: '#f7f3ec',
+    emerald: '#0d241c',
+  };
+  let themeSwitchTimer = null;
   let WHATSAPP_NUMBER = '99363752949';
   let siteSettings = null;
   const MAX_CUSTOM_GLB_BYTES = 50 * 1024 * 1024;
@@ -149,11 +157,76 @@
     return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
   }
 
+  function detectBrowserLanguage(langsOverride) {
+    const rawList = Array.isArray(langsOverride) && langsOverride.length
+      ? langsOverride
+      : (Array.isArray(navigator.languages) && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language || navigator.userLanguage || '']);
+
+    for (let i = 0; i < rawList.length; i += 1) {
+      const raw = rawList[i];
+      if (!raw || typeof raw !== 'string') continue;
+      const tag = raw.trim().toLowerCase().replace(/_/g, '-');
+      if (!tag) continue;
+      const parts = tag.split('-');
+      const primary = parts[0];
+
+      // Russian phones/browsers -> Russian
+      if (primary === 'ru') return 'ru';
+
+      // Turkmen, Turkish, Kazakh, Uzbek, and Afghan (Pashto / Dari / fa-AF) -> Turkmen
+      if (
+        primary === 'tk' ||
+        primary === 'tm' ||
+        primary === 'tr' ||
+        primary === 'kk' ||
+        primary === 'kz' ||
+        primary === 'uz' ||
+        primary === 'ps' ||
+        primary === 'prs' ||
+        (primary === 'fa' && parts.includes('af'))
+      ) {
+        return 'tm';
+      }
+
+      // All other locales (Iran fa-IR, Arabic ar*, English en*, etc.) -> English
+      return 'en';
+    }
+    return 'en';
+  }
+
+  window.__YS_DETECT_BROWSER_LANG = detectBrowserLanguage;
+
+  function hasOwnTranslation(lang) {
+    return typeof lang === 'string' && Object.prototype.hasOwnProperty.call(TRANSLATIONS, lang);
+  }
+
+  function resolveInitialLanguage() {
+    const stored = safeGetStorage(STORAGE_LANG_KEY);
+    if (hasOwnTranslation(stored)) {
+      return stored;
+    }
+    return detectBrowserLanguage();
+  }
+
+  function resolveInitialTheme() {
+    try {
+      const q = (new URLSearchParams(window.location.search).get('theme') || '').toLowerCase();
+      if (VALID_THEMES.includes(q)) return q;
+    } catch {}
+    const attr = (document.documentElement.getAttribute('data-theme') || '').toLowerCase();
+    if (VALID_THEMES.includes(attr)) return attr;
+    const stored = (safeGetStorage(STORAGE_THEME_KEY) || '').toLowerCase();
+    if (VALID_THEMES.includes(stored)) return stored;
+    return 'obsidian';
+  }
+
   const state = {
-    lang: safeGetStorage(STORAGE_LANG_KEY) || 'tm',
+    lang: resolveInitialLanguage(),
+    theme: resolveInitialTheme(),
     category: 'all',
     searchQuery: '',
-    roomFilter: 'all',
     sortBy: 'featured',
     inStockOnly: false,
     activeProductId: null,
@@ -169,7 +242,6 @@
     favoriteQty: {},
     calcFilterActive: false,
     calcInteracted: false,
-    inquiryContext: null,
     calc: {
       width: 5.0,
       length: 6.0,
@@ -186,9 +258,11 @@
   state.favorites = loadStoredFavorites();
   state.favoriteQty = loadStoredFavQty();
 
-  if (!TRANSLATIONS[state.lang]) {
-    state.lang = 'tm';
+  if (!hasOwnTranslation(state.lang)) {
+    state.lang = 'en';
   }
+  window.__YS_INITIAL_LANG = state.lang;
+  window.__YS_ACTIVE_LANG = state.lang;
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -223,13 +297,17 @@
   }
 
   function t(key) {
-    return getNested(TRANSLATIONS[state.lang], key) ?? key;
+    const pack = hasOwnTranslation(state.lang) ? TRANSLATIONS[state.lang] : TRANSLATIONS.en;
+    return getNested(pack, key) ?? key;
   }
 
-  function applyLanguage(lang) {
-    if (!TRANSLATIONS[lang]) return;
+  function applyLanguage(lang, opts) {
+    if (!hasOwnTranslation(lang)) return;
     state.lang = lang;
-    safeSetStorage(STORAGE_LANG_KEY, lang);
+    window.__YS_ACTIVE_LANG = lang;
+    if (opts && opts.persist) {
+      safeSetStorage(STORAGE_LANG_KEY, lang);
+    }
     const htmlLang = lang === 'tm' ? 'tk' : lang === 'ru' ? 'ru' : 'en';
     document.documentElement.lang = htmlLang;
     document.title = t('meta.title');
@@ -239,6 +317,7 @@
       const translated = t(key);
       if (translated) {
         el.textContent = translated;
+        if (el._ysScrubWords) el._ysScrubWords = null;
       }
     });
 
@@ -249,6 +328,19 @@
         el.setAttribute('aria-label', translated);
       }
     });
+
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      const translated = t(key);
+      if (translated) {
+        el.setAttribute('title', translated);
+      }
+    });
+
+    const menuToggleBtn = document.getElementById('menuToggle');
+    if (menuToggleBtn && menuToggleBtn.getAttribute('aria-expanded') === 'true') {
+      menuToggleBtn.setAttribute('aria-label', t('a11y.closeMenu'));
+    }
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       const key = el.getAttribute('data-i18n-placeholder');
@@ -283,6 +375,7 @@
     syncHeroStageUI();
     updateFullscreenButtonLabel();
     updateCalculatorOutputs();
+    syncCustomSortDropdownUI();
     renderCatalog();
     syncFavoritesUI();
     if (state.activeProductId) {
@@ -316,12 +409,14 @@
       if (!mobileNav || !menuToggle) return;
       mobileNav.classList.remove('is-open');
       menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', t('a11y.openMenu'));
     }
 
     if (menuToggle && mobileNav) {
       menuToggle.addEventListener('click', () => {
         const isOpen = mobileNav.classList.toggle('is-open');
         menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', t(isOpen ? 'a11y.closeMenu' : 'a11y.openMenu'));
       });
 
       mobileNav.querySelectorAll('a').forEach((link) => {
@@ -337,8 +432,68 @@
     }
 
     document.querySelectorAll('.lang-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, { persist: true }));
     });
+
+    document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.getAttribute('data-theme-pick'), { persist: true, animate: true });
+      });
+    });
+  }
+
+  function getViewportBgGlow(lightMode, themeName) {
+    const preset = LIGHT_PRESETS[lightMode] || LIGHT_PRESETS.dual;
+    if (themeName === 'emerald') {
+      if (lightMode === 'cool') {
+        return 'radial-gradient(circle at 50% 48%, rgba(120, 195, 225, 0.08) 0%, rgba(10, 30, 23, 0.98) 46%, #061510 100%)';
+      }
+      if (lightMode === 'warm') {
+        return 'radial-gradient(circle at 50% 48%, rgba(235, 180, 72, 0.09) 0%, rgba(12, 32, 24, 0.98) 46%, #061510 100%)';
+      }
+      return 'radial-gradient(circle at 50% 48%, rgba(224, 194, 118, 0.08) 0%, rgba(11, 31, 24, 0.98) 46%, #061510 100%)';
+    }
+    return preset.bgGlow;
+  }
+
+  function applyTheme(theme, opts) {
+    const normalized = typeof theme === 'string' ? theme.toLowerCase() : 'obsidian';
+    const nextTheme = VALID_THEMES.includes(normalized) ? normalized : 'obsidian';
+    const shouldAnimate = Boolean(opts && opts.animate) && !prefersReducedMotion();
+
+    if (shouldAnimate) {
+      document.documentElement.classList.add('is-theme-switching');
+      if (themeSwitchTimer) window.clearTimeout(themeSwitchTimer);
+      themeSwitchTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove('is-theme-switching');
+        themeSwitchTimer = null;
+      }, 360);
+    }
+
+    state.theme = nextTheme;
+    document.documentElement.setAttribute('data-theme', nextTheme);
+
+    if (opts && opts.persist) {
+      safeSetStorage(STORAGE_THEME_KEY, nextTheme);
+    }
+
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta && THEME_META_COLORS[nextTheme]) {
+      themeMeta.setAttribute('content', THEME_META_COLORS[nextTheme]);
+    }
+
+    document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+      const isMatch = btn.getAttribute('data-theme-pick') === nextTheme;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    const viewport = document.getElementById('threeViewport');
+    if (viewport) {
+      viewport.style.background = getViewportBgGlow(state.lightTemp, nextTheme);
+    }
+
+    window.dispatchEvent(new CustomEvent('yagty:themechange', { detail: { theme: nextTheme } }));
   }
 
   function initScrollReveal() {
@@ -399,6 +554,354 @@
   }
 
   /* ========================================================================
+     2B. KINETIC SCROLL TYPOGRAPHY ENGINE
+         - Masked word-by-word curtain reveals (Luminaire Authentik style)
+         - Scroll-scrubbed reading illumination for editorial descriptions
+         - Scroll-reactive editorial typography ribbon (localized TM/RU/EN)
+         - Automatic re-sync on language or live settings updates
+     ======================================================================== */
+  const KINETIC_BAND_ITEMS = {
+    tm: [
+      { text: 'K9 Optik Kristal', italic: false },
+      { text: '360° Interaktiw 3D Sergi', italic: true },
+      { text: 'Şampan Altyny Karkas', italic: false },
+      { text: 'Aşgabat · Ýagty Şäher', italic: true },
+      { text: 'Belent Dubleks Kaskadlar', italic: false },
+      { text: 'Ýerinde Ölçeg & Gurnama', italic: true },
+    ],
+    ru: [
+      { text: 'Оптический Хрусталь K9', italic: false },
+      { text: 'Интерактивный 3D-Шоурум 360°', italic: true },
+      { text: 'Каркасы Шампань-Золото', italic: false },
+      { text: 'Ашхабад · Ýagty Şäher', italic: true },
+      { text: 'Высокие Дуплекс-Каскады', italic: false },
+      { text: 'Замер и Монтаж Мастером', italic: true },
+    ],
+    en: [
+      { text: 'K9 Optical Crystal', italic: false },
+      { text: '360° Interactive 3D Showroom', italic: true },
+      { text: 'Champagne Gold Frames', italic: false },
+      { text: 'Ashgabat · Ýagty Şäher', italic: true },
+      { text: 'High-Ceiling Duplex Cascades', italic: false },
+      { text: 'On-Site Measurement & Installation', italic: true },
+    ],
+  };
+
+  function initKineticTypography() {
+    const reduced = prefersReducedMotion();
+    const targets = Array.from(document.querySelectorAll('[data-text-reveal]'));
+    const bandEl = document.getElementById('ysKineticBand');
+    const trackEl = document.getElementById('ysKineticTrack');
+
+    let bandLoopWidth = 0;
+    let bandOffset = 0;
+    let bandVelocity = 0;
+    let bandVisible = true;
+    let bandRaf = null;
+    let lastScrollY = window.scrollY || 0;
+
+    function buildKineticBand(lang) {
+      if (!trackEl) return;
+      const items = KINETIC_BAND_ITEMS[lang] || KINETIC_BAND_ITEMS.tm;
+      const makeChunk = () =>
+        items
+          .map(
+            (item) =>
+              `<span class="ys-kinetic-item${item.italic ? ' ys-kinetic-item--italic' : ''}">${escapeHtml(item.text)}</span><span class="ys-kinetic-sep" aria-hidden="true"></span>`
+          )
+          .join('');
+      // Duplicate twice for seamless infinite loop
+      trackEl.innerHTML = makeChunk() + makeChunk();
+      requestAnimationFrame(() => {
+        if (!trackEl) return;
+        bandLoopWidth = trackEl.scrollWidth / 2;
+        if (bandLoopWidth > 0) {
+          bandOffset = ((bandOffset % bandLoopWidth) + bandLoopWidth) % bandLoopWidth;
+        }
+      });
+    }
+
+    buildKineticBand(state.lang);
+
+    if (reduced) {
+      targets.forEach((el) => el.classList.add('is-text-visible'));
+      window.addEventListener('yagty:langchange', (e) => {
+        buildKineticBand((e.detail && e.detail.lang) || state.lang);
+      });
+      return;
+    }
+
+    document.documentElement.classList.add('js-kinetic-text');
+
+    function splitElement(el) {
+      const mode = el.getAttribute('data-text-reveal');
+      const delay = parseInt(el.getAttribute('data-text-delay') || '0', 10);
+      if (delay > 0) {
+        el.style.setProperty('--ys-delay', `${delay}ms`);
+      }
+
+      if (mode !== 'curtain' && mode !== 'scrub') {
+        return;
+      }
+
+      // Extract raw clean text (ignore previously generated spans if any)
+      const currentText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!currentText) return;
+      if (el.dataset.kineticBuilt === currentText && el.querySelector('.ys-tword, .ys-scrub-word')) {
+        if (
+          mode === 'scrub' &&
+          (!Array.isArray(el._ysScrubWords) || !el._ysScrubWords.length || !el._ysScrubWords[0].isConnected)
+        ) {
+          el._ysScrubWords = Array.from(el.querySelectorAll('.ys-scrub-word'));
+        }
+        return;
+      }
+
+      el.dataset.kineticBuilt = currentText;
+      el.setAttribute('aria-label', currentText);
+
+      const words = currentText.split(' ');
+      if (mode === 'curtain') {
+        el.innerHTML = words
+          .map((word, idx) => {
+            const wi = Math.min(idx, 10);
+            return `<span class="ys-tmask" aria-hidden="true"><span class="ys-tword" style="--wi:${wi}">${escapeHtml(word)}</span></span>`;
+          })
+          .join(' ');
+      } else if (mode === 'scrub') {
+        el.innerHTML = words
+          .map((word) => `<span class="ys-scrub-word" aria-hidden="true">${escapeHtml(word)}</span>`)
+          .join(' ');
+        el._ysScrubWords = Array.from(el.querySelectorAll('.ys-scrub-word'));
+      }
+    }
+
+    const revealTargets = [];
+    const scrubTargets = [];
+    const immediateTargets = [];
+
+    targets.forEach((el) => {
+      splitElement(el);
+      const mode = el.getAttribute('data-text-reveal');
+      if (mode === 'scrub') {
+        scrubTargets.push(el);
+      } else if (el.getAttribute('data-text-immediate') === 'true') {
+        immediateTargets.push(el);
+      } else {
+        revealTargets.push(el);
+      }
+    });
+
+    // Smooth opening hero curtain reveal on initial load
+    const triggerImmediate = () => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          immediateTargets.forEach((el) => el.classList.add('is-text-visible'));
+        });
+      });
+    };
+    if (document.fonts && document.fonts.ready) {
+      Promise.race([
+        document.fonts.ready,
+        new Promise((resolve) => setTimeout(resolve, 260)),
+      ]).then(triggerImmediate);
+    } else {
+      triggerImmediate();
+    }
+
+    // Below-the-fold scroll-triggered curtain & eyebrow reveals
+    let revealObserver = null;
+    if ('IntersectionObserver' in window) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          const vh = window.innerHeight || 900;
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-text-visible');
+            } else if (entry.boundingClientRect.top > vh + 50) {
+              // Re-arm quietly when scrolled back above so next downward scroll replays smoothly
+              entry.target.classList.remove('is-text-visible');
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -7% 0px' }
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+    } else {
+      revealTargets.forEach((el) => el.classList.add('is-text-visible'));
+    }
+
+    // Scroll-scrubbed reading illumination for editorial descriptions
+    function updateScrubTargets() {
+      const vh = window.innerHeight || 900;
+      const startY = vh * 0.92;
+      const endY = vh * 0.46;
+      const span = Math.max(120, startY - endY);
+
+      scrubTargets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > vh + 120) return;
+
+        const cached = el._ysScrubWords;
+        const words =
+          Array.isArray(cached) && cached.length > 0 && cached[0].isConnected
+            ? cached
+            : (el._ysScrubWords = Array.from(el.querySelectorAll('.ys-scrub-word')));
+        if (!words.length) return;
+
+        if (rect.bottom < 0) {
+          for (let i = 0; i < words.length; i += 1) {
+            words[i].classList.add('is-lit');
+          }
+          return;
+        }
+
+        const rawProgress = (startY - rect.top) / span;
+        const progress = Math.max(0, Math.min(1, rawProgress));
+        const litCount = Math.round(progress * words.length);
+
+        for (let i = 0; i < words.length; i += 1) {
+          words[i].classList.toggle('is-lit', i < litCount);
+        }
+      });
+    }
+
+    // Also keep fallback reveal sync on scroll for fast jumps / anchor links
+    let scrollRaf = null;
+    function onScrollFrame() {
+      scrollRaf = null;
+      const nowY = window.scrollY || 0;
+      const delta = nowY - lastScrollY;
+      lastScrollY = nowY;
+
+      if (Math.abs(delta) > 0.2) {
+        bandVelocity += Math.max(-24, Math.min(24, delta * 0.18));
+      }
+
+      const vh = window.innerHeight || 900;
+      revealTargets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.93) {
+          el.classList.add('is-text-visible');
+        }
+      });
+
+      updateScrubTargets();
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(onScrollFrame);
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'resize',
+      () => {
+        if (trackEl) {
+          bandLoopWidth = trackEl.scrollWidth / 2;
+        }
+        updateScrubTargets();
+      },
+      { passive: true }
+    );
+
+    // Pause ribbon RAF when off-screen or tab hidden
+    if (bandEl && 'IntersectionObserver' in window) {
+      const bandObs = new IntersectionObserver(
+        (entries) => {
+          bandVisible = entries.some((e) => e.isIntersecting);
+          if (bandVisible && !document.hidden && !bandRaf) {
+            bandRaf = requestAnimationFrame(tickKineticBand);
+          }
+        },
+        { rootMargin: '120px 0px 120px 0px' }
+      );
+      bandObs.observe(bandEl);
+    }
+
+    function tickKineticBand() {
+      if (!trackEl || !bandVisible || document.hidden) {
+        bandRaf = null;
+        return;
+      }
+      if (bandLoopWidth > 0) {
+        bandOffset += 0.34 + bandVelocity;
+        bandVelocity *= 0.91;
+        if (Math.abs(bandVelocity) < 0.01) bandVelocity = 0;
+        bandOffset = ((bandOffset % bandLoopWidth) + bandLoopWidth) % bandLoopWidth;
+        trackEl.style.transform = `translate3d(${-bandOffset.toFixed(2)}px, 0, 0)`;
+      }
+      bandRaf = requestAnimationFrame(tickKineticBand);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && bandVisible && !bandRaf) {
+        bandRaf = requestAnimationFrame(tickKineticBand);
+      }
+    });
+
+    if (trackEl && !bandRaf) {
+      bandRaf = requestAnimationFrame(tickKineticBand);
+    }
+
+    updateScrubTargets();
+
+    // Re-split cleanly after any language or live-settings text replacement
+    let resyncTimer = null;
+    let pendingResyncLang = state.lang;
+    function resyncAllKineticText(lang) {
+      pendingResyncLang = lang || state.lang;
+      if (resyncTimer) clearTimeout(resyncTimer);
+      // Defer one macrotask and coalesce rapid langchange / customi18n / settingschange events
+      resyncTimer = setTimeout(() => {
+        resyncTimer = null;
+        buildKineticBand(pendingResyncLang || state.lang);
+        targets.forEach((el) => {
+          const wasVisible = el.classList.contains('is-text-visible');
+          el.dataset.kineticBuilt = '';
+          splitElement(el);
+          if (wasVisible || el.getAttribute('data-text-immediate') === 'true') {
+            el.classList.add('is-text-visible');
+          }
+        });
+        updateScrubTargets();
+      }, 0);
+    }
+
+    window.addEventListener('yagty:langchange', (e) => {
+      scrubTargets.forEach((el) => {
+        if (el._ysScrubWords && (!el._ysScrubWords.length || !el._ysScrubWords[0].isConnected)) {
+          el._ysScrubWords = null;
+        }
+      });
+      resyncAllKineticText((e.detail && e.detail.lang) || state.lang);
+    });
+
+    window.addEventListener('yagty:customi18n', (e) => {
+      scrubTargets.forEach((el) => {
+        if (el._ysScrubWords && (!el._ysScrubWords.length || !el._ysScrubWords[0].isConnected)) {
+          el._ysScrubWords = null;
+        }
+      });
+      resyncAllKineticText((e.detail && e.detail.lang) || state.lang);
+    });
+
+    window.addEventListener('yagty:settingschange', () => {
+      scrubTargets.forEach((el) => {
+        if (el._ysScrubWords && (!el._ysScrubWords.length || !el._ysScrubWords[0].isConnected)) {
+          el._ysScrubWords = null;
+        }
+      });
+      resyncAllKineticText(state.lang);
+    });
+  }
+
+  /* ========================================================================
      3. PRODUCT CATALOG, ROOM CALCULATOR, FAVORITES & MODAL
      ======================================================================== */
   function openModelInShowroom(modelOrPath, customLabel) {
@@ -407,7 +910,7 @@
     const isBuiltIn = /^(?:[1-47-9]|1[01])$/.test(target);
 
     if (!showroomInitialized) {
-      ensureShowroomInitialized(isBuiltIn ? target : '1');
+      ensureShowroomInitialized(isBuiltIn ? target : '1', { immediate: true });
     }
 
     if (isBuiltIn) {
@@ -570,7 +1073,10 @@
 
     const matchingCount = catalogProducts.filter(productMatchesCalculator).length;
     if (countEl) countEl.textContent = String(matchingCount);
-    if (resetBtn) resetBtn.hidden = !state.calcFilterActive;
+    if (resetBtn) {
+      resetBtn.hidden = false;
+      resetBtn.classList.toggle('is-filter-active', state.calcFilterActive);
+    }
 
     if (banner && summaryEl) {
       banner.hidden = !state.calcFilterActive;
@@ -650,9 +1156,7 @@
     }
 
     const clearCalcFilter = () => {
-      state.calcFilterActive = false;
-      updateCalculatorOutputs();
-      renderCatalog();
+      resetAllCatalogFilters();
     };
 
     if (resetBtn) resetBtn.addEventListener('click', clearCalcFilter);
@@ -825,14 +1329,14 @@
               <div class="fav-item__meta">${escapeHtml(item.sku)} · ${escapeHtml(localizeDimension(item.dimensions))}</div>
               <div class="fav-item__bottom">
                 <div class="fav-item__price">${escapeHtml(linePrice)}</div>
-                <div class="fav-qty" role="group" aria-label="Quantity">
-                  <button type="button" class="fav-qty__btn" data-fav-dec="${escapeHtml(item.id)}" aria-label="Decrease">−</button>
+                <div class="fav-qty" role="group" aria-label="${escapeHtml(t('a11y.qtyLabel'))}">
+                  <button type="button" class="fav-qty__btn" data-fav-dec="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('a11y.qtyDec'))}">−</button>
                   <span class="fav-qty__val">${qty}</span>
-                  <button type="button" class="fav-qty__btn" data-fav-inc="${escapeHtml(item.id)}" aria-label="Increase">+</button>
+                  <button type="button" class="fav-qty__btn" data-fav-inc="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('a11y.qtyInc'))}">+</button>
                 </div>
               </div>
             </div>
-            <button type="button" class="fav-item__remove" data-remove-fav="${escapeHtml(item.id)}" aria-label="Remove">
+            <button type="button" class="fav-item__remove" data-remove-fav="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('a11y.removeItem'))}">
               ${xIcon}
             </button>
           </div>
@@ -868,7 +1372,6 @@
     const navBtn = document.getElementById('favoritesToggleBtn');
     const floatOpen = document.getElementById('favoritesFloatingOpen');
     const clearBtn = document.getElementById('favoritesClearBtn');
-    const favCallbackBtn = document.getElementById('favoritesCallbackBtn');
     const listEl = document.getElementById('favoritesList');
     const modalFavBtn = document.getElementById('modalFavBtn');
 
@@ -882,28 +1385,6 @@
         saveStoredFavorites([]);
         saveStoredFavQty({});
         syncFavoritesUI();
-      });
-    }
-
-    if (favCallbackBtn) {
-      favCallbackBtn.addEventListener('click', () => {
-        const items = state.favorites
-          .map((id) => catalogProducts.find((p) => p.id === id))
-          .filter(Boolean)
-          .map((p) => ({
-            id: p.id,
-            sku: p.sku,
-            name: p.name[state.lang] || p.name.tm,
-            price: p.price,
-            qty: getFavQty(p.id),
-          }));
-        closeFavoritesModal();
-        openInquiryModal({
-          kind: 'shortlist',
-          items,
-          totalText: formatTmtPrice(getFavoritesTotal()),
-          roomInfo: state.calcInteracted ? buildRoomInfoText() : '',
-        });
       });
     }
 
@@ -970,10 +1451,6 @@
 
     if (state.inStockOnly) {
       list = list.filter((p) => p.in_stock !== false);
-    }
-
-    if (state.roomFilter && state.roomFilter !== 'all') {
-      list = list.filter((p) => Array.isArray(p.rooms) && p.rooms.includes(state.roomFilter));
     }
 
     if (state.calcFilterActive) {
@@ -1067,6 +1544,8 @@
       resultCountEl.textContent = `${filtered.length} / ${catalogProducts.length}`;
     }
 
+    syncCatalogTrashButtonState();
+
     if (!filtered.length) {
       grid.innerHTML = `
         <div class="catalog-empty">
@@ -1078,27 +1557,7 @@
       `;
       const emptyBtn = document.getElementById('emptyResetFilterBtn');
       if (emptyBtn) {
-        emptyBtn.addEventListener('click', () => {
-          state.calcFilterActive = false;
-          state.category = 'all';
-          state.searchQuery = '';
-          state.roomFilter = 'all';
-          state.inStockOnly = false;
-          const sInput = document.getElementById('catalogSearchInput');
-          const sClear = document.getElementById('catalogSearchClear');
-          const rSel = document.getElementById('catalogRoomSelect');
-          const stChk = document.getElementById('catalogStockOnly');
-          if (sInput) sInput.value = '';
-          if (sClear) sClear.hidden = true;
-          if (rSel) rSel.value = 'all';
-          if (stChk) stChk.checked = false;
-          document.querySelectorAll('#catalogFilters .filter-pill').forEach((btn) => {
-            const isAll = btn.dataset.category === 'all';
-            btn.classList.toggle('is-active', isAll);
-            btn.setAttribute('aria-selected', String(isAll));
-          });
-          renderCatalog();
-        });
+        emptyBtn.addEventListener('click', resetAllCatalogFilters);
       }
       return;
     }
@@ -1146,14 +1605,14 @@
           : '';
 
         const lightBarHtml = usesStudioLight
-          ? `<div class="card-light-bar" role="group" aria-label="Light tone">
-               <button type="button" class="card-light-btn${activeTemp === 'warm' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="warm" title="3000K" aria-pressed="${activeTemp === 'warm'}">
+          ? `<div class="card-light-bar" role="group" aria-label="${escapeHtml(t('a11y.lightToneAria'))}">
+               <button type="button" class="card-light-btn${activeTemp === 'warm' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="warm" title="${escapeHtml(t('hero.lightWarmShort'))}" aria-pressed="${activeTemp === 'warm'}">
                  <span class="temp-dot temp-dot--warm"></span>
                </button>
-               <button type="button" class="card-light-btn${activeTemp === 'dual' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="dual" title="Dual" aria-pressed="${activeTemp === 'dual'}">
+               <button type="button" class="card-light-btn${activeTemp === 'dual' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="dual" title="${escapeHtml(t('hero.lightDualShort'))}" aria-pressed="${activeTemp === 'dual'}">
                  <span class="temp-dot temp-dot--dual"></span>
                </button>
-               <button type="button" class="card-light-btn${activeTemp === 'cool' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="cool" title="6000K" aria-pressed="${activeTemp === 'cool'}">
+               <button type="button" class="card-light-btn${activeTemp === 'cool' ? ' is-active' : ''}" data-card-light-btn="${escapeHtml(item.id)}" data-model-num="${escapeHtml(item.model3d)}" data-temp="cool" title="${escapeHtml(t('hero.lightCoolShort'))}" aria-pressed="${activeTemp === 'cool'}">
                  <span class="temp-dot temp-dot--cool"></span>
                </button>
              </div>`
@@ -1241,6 +1700,145 @@
       .join('');
   }
 
+  const SORT_LABEL_KEYS = {
+    featured: 'catalog.sortFeatured',
+    'price-asc': 'catalog.sortPriceAsc',
+    'price-desc': 'catalog.sortPriceDesc',
+    'area-desc': 'catalog.sortAreaDesc',
+  };
+
+  function syncCustomSortDropdownUI() {
+    const dropdown = document.getElementById('catalogSortDropdown');
+    const labelEl = document.getElementById('catalogSortLabel');
+    if (!dropdown) return;
+    const current = SORT_LABEL_KEYS[state.sortBy] ? state.sortBy : 'featured';
+    dropdown.dataset.value = current;
+    if (labelEl) {
+      labelEl.textContent = t(SORT_LABEL_KEYS[current]);
+    }
+    dropdown.querySelectorAll('.ys-select__option').forEach((opt) => {
+      const isSel = opt.dataset.value === current;
+      opt.classList.toggle('is-selected', isSel);
+      opt.setAttribute('aria-selected', String(isSel));
+    });
+  }
+
+  function syncCatalogTrashButtonState() {
+    const trashBtn = document.getElementById('catalogClearAllBtn');
+    if (!trashBtn) return;
+    const hasFilters = Boolean(
+      state.calcFilterActive ||
+      state.category !== 'all' ||
+      state.searchQuery.trim() !== '' ||
+      state.sortBy !== 'featured' ||
+      state.inStockOnly
+    );
+    trashBtn.classList.toggle('has-active-filters', hasFilters);
+    const label = t('catalog.clearAllFilters');
+    trashBtn.title = label;
+    trashBtn.setAttribute('aria-label', label);
+  }
+
+  function resetAllCatalogFilters() {
+    state.calcFilterActive = false;
+    state.category = 'all';
+    state.searchQuery = '';
+    state.sortBy = 'featured';
+    state.inStockOnly = false;
+
+    const sInput = document.getElementById('catalogSearchInput');
+    const sClear = document.getElementById('catalogSearchClear');
+    const stChk = document.getElementById('catalogStockOnly');
+    if (sInput) sInput.value = '';
+    if (sClear) sClear.hidden = true;
+    if (stChk) stChk.checked = false;
+
+    document.querySelectorAll('#catalogFilters .filter-pill').forEach((btn) => {
+      const isAll = btn.dataset.category === 'all';
+      btn.classList.toggle('is-active', isAll);
+      btn.setAttribute('aria-selected', String(isAll));
+    });
+
+    syncCustomSortDropdownUI();
+    updateCalculatorOutputs();
+    renderCatalog();
+  }
+
+  function initCustomSortDropdown() {
+    const dropdown = document.getElementById('catalogSortDropdown');
+    const trigger = document.getElementById('catalogSortTrigger');
+    const menu = document.getElementById('catalogSortMenu');
+    if (!dropdown || !trigger || !menu) return;
+
+    const options = Array.from(menu.querySelectorAll('.ys-select__option'));
+
+    function setOpen(open) {
+      dropdown.classList.toggle('is-open', open);
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const selected = options.find((o) => o.dataset.value === state.sortBy) || options[0];
+        if (selected) requestAnimationFrame(() => selected.focus());
+      }
+    }
+
+    function chooseOption(opt) {
+      if (!opt) return;
+      state.sortBy = opt.dataset.value || 'featured';
+      syncCustomSortDropdownUI();
+      setOpen(false);
+      trigger.focus();
+      renderCatalog();
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(menu.hidden);
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setOpen(true);
+      }
+    });
+
+    menu.addEventListener('click', (e) => {
+      const opt = e.target.closest('.ys-select__option');
+      if (opt) chooseOption(opt);
+    });
+
+    menu.addEventListener('keydown', (e) => {
+      const idx = options.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+        trigger.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = options[(idx + 1) % options.length];
+        if (next) next.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = options[(idx - 1 + options.length) % options.length];
+        if (prev) prev.focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (idx >= 0) chooseOption(options[idx]);
+      } else if (e.key === 'Tab') {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !dropdown.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    syncCustomSortDropdownUI();
+  }
+
   function initCatalog() {
     const filterWrap = document.getElementById('catalogFilters');
     const grid = document.getElementById('catalogGrid');
@@ -1259,11 +1857,16 @@
       renderCatalog();
     });
 
+    const clearAllBtn = document.getElementById('catalogClearAllBtn');
     const searchInput = document.getElementById('catalogSearchInput');
     const searchClear = document.getElementById('catalogSearchClear');
-    const roomSelect = document.getElementById('catalogRoomSelect');
-    const sortSelect = document.getElementById('catalogSortSelect');
     const stockCheck = document.getElementById('catalogStockOnly');
+
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener('click', resetAllCatalogFilters);
+    }
+
+    initCustomSortDropdown();
 
     if (searchInput) {
       searchInput.addEventListener('input', () => {
@@ -1278,18 +1881,6 @@
         state.searchQuery = '';
         searchClear.hidden = true;
         searchInput.focus();
-        renderCatalog();
-      });
-    }
-    if (roomSelect) {
-      roomSelect.addEventListener('change', () => {
-        state.roomFilter = roomSelect.value || 'all';
-        renderCatalog();
-      });
-    }
-    if (sortSelect) {
-      sortSelect.addEventListener('change', () => {
-        state.sortBy = sortSelect.value || 'featured';
         renderCatalog();
       });
     }
@@ -1586,27 +2177,6 @@
         thumbsEl.querySelectorAll('.modal-thumb').forEach((tb) => {
           tb.classList.toggle('is-active', tb === btn);
         });
-      });
-    }
-
-    const modalCallbackBtn = document.getElementById('modalCallbackBtn');
-    if (modalCallbackBtn) {
-      modalCallbackBtn.addEventListener('click', () => {
-        const product = catalogProducts.find((p) => p.id === state.activeProductId);
-        closeModal();
-        if (product) {
-          openInquiryModal({
-            kind: 'product',
-            product: {
-              sku: product.sku,
-              name: product.name[state.lang] || product.name.tm,
-              price: product.price,
-            },
-            roomInfo: state.calcInteracted ? buildRoomInfoText() : '',
-          });
-        } else {
-          openInquiryModal({ kind: 'callback' });
-        }
       });
     }
 
@@ -1934,6 +2504,30 @@
   let loadRequestToken = 0;
   let cameraTween = null;
   let viewerVisible = true;
+  let isPageScrolling = false;
+  let pageScrollResumeTimer = null;
+  let lastGlobalScrollTime = 0;
+  let pendingShowroomBootTimer = null;
+  let pendingShowroomModelId = null;
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      lastGlobalScrollTime = performance.now();
+    },
+    { passive: true }
+  );
+
+  function runWhenScrollIdle(fn, minIdleMs) {
+    const threshold = minIdleMs || 120;
+    const elapsed = performance.now() - lastGlobalScrollTime;
+    if (elapsed >= threshold) {
+      fn();
+      return;
+    }
+    const waitMs = Math.max(20, threshold - elapsed + 10);
+    setTimeout(() => runWhenScrollIdle(fn, threshold), waitMs);
+  }
   let rafId = null;
   let clock = null;
   let qualityTier = 0;
@@ -1993,7 +2587,7 @@
         badge.textContent = t('showroom.model' + state.activeModelId);
       } else if (state.viewerSourceMode === 'local') {
         const prod = catalogProducts.find((p) => String(p.model3d) === String(state.activeModelId));
-        badge.textContent = prod ? prod.name[state.lang] : t(`showroom.model${state.activeModelId}`);
+        badge.textContent = prod ? (prod.name[state.lang] || prod.name.tm || '') : t(`showroom.model${state.activeModelId}`);
       } else {
         badge.textContent = t('showroom.badgeDemo');
       }
@@ -2137,11 +2731,11 @@
     });
   }
 
-  /* ---------- True Optical K9 Crystal & Frosted Satin Feather Shaders ---------- */
+  /* ---------- Fast Optical K9 Crystal & Frosted Satin Feather Shaders (Zero Double-Pass Transmission Overhead) ---------- */
   function patchCrystalMaterial(mat, isSmoked) {
     const opt = ensureOpticalUniforms();
     const smokedFlag = isSmoked ? 1.0 : 0.0;
-    mat.customProgramCacheKey = () => (isSmoked ? 'yagty_k9_smoked_v2' : 'yagty_k9_crystal_v2');
+    mat.customProgramCacheKey = () => (isSmoked ? 'yagty_k9_smoked_v4_fast' : 'yagty_k9_crystal_v4_fast');
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uCorePos = opt.uCorePos;
       shader.uniforms.uCoreCount = opt.uCoreCount;
@@ -2150,9 +2744,21 @@
       shader.uniforms.uDispersion = opt.uDispersion;
       shader.uniforms.uSmoked = { value: smokedFlag };
 
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vYagtyWorldPos;`
+      );
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vYagtyWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`
+      );
+
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <transmission_pars_fragment>',
-        `#include <transmission_pars_fragment>
+        '#include <common>',
+        `#include <common>
+        varying vec3 vYagtyWorldPos;
         uniform vec3 uCorePos[4];
         uniform int uCoreCount;
         uniform vec3 uCoreColor;
@@ -2162,70 +2768,71 @@
       );
 
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <transmission_fragment>',
-        `#include <transmission_fragment>
-        #ifdef USE_TRANSMISSION
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
         {
-          vec3 refrDir = refract( -v, n, 1.0 / 1.72 );
-          vec3 backRefl = normalize( reflect( refrDir, -n ) );
-          float ndv = saturate( abs( dot( n, v ) ) );
-          float fres = pow( 1.0 - ndv, 2.5 );
+          vec3 vDir = normalize( cameraPosition - vYagtyWorldPos );
+          vec3 nDir = inverseTransformDirection( geometry.normal, viewMatrix );
+          vec3 refrDir = refract( -vDir, nDir, 1.0 / 1.72 );
+          vec3 backRefl = normalize( reflect( refrDir, -nDir ) );
+          float ndv = saturate( abs( dot( nDir, vDir ) ) );
+          float fres = pow( 1.0 - ndv, 2.4 );
 
           #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
-            vec3 dispAxis = normalize( cross( v, n ) + vec3( 0.0002, 0.001, 0.0 ) );
-            float dispAmt = uDispersion * ( 0.022 + 0.040 * fres );
-            vec3 tirCol = vec3(
-              textureCubeUV( envMap, normalize( backRefl + dispAxis * dispAmt ), 0.012 ).r,
-              textureCubeUV( envMap, backRefl, 0.012 ).g,
-              textureCubeUV( envMap, normalize( backRefl - dispAxis * dispAmt ), 0.012 ).b
-            ) * envMapIntensity;
-
-            vec3 reflDir = reflect( -v, n );
-            vec3 prismSpec = vec3(
-              textureCubeUV( envMap, normalize( reflDir + dispAxis * dispAmt * 0.80 ), 0.006 ).r,
-              textureCubeUV( envMap, reflDir, 0.006 ).g,
-              textureCubeUV( envMap, normalize( reflDir - dispAxis * dispAmt * 0.80 ), 0.006 ).b
-            ) * envMapIntensity;
-
-            tirCol = pow( max( tirCol, vec3( 0.0 ) ), vec3( 1.25 ) );
+            vec3 tirSample = textureCubeUV( envMap, backRefl, 0.014 ).rgb * envMapIntensity;
+            vec3 reflSample = textureCubeUV( envMap, reflect( -vDir, nDir ), 0.008 ).rgb * envMapIntensity;
+            float fire = uDispersion * ( 0.14 + 0.34 * fres );
+            vec3 prismTint = vec3( 1.0 + fire * 0.22, 1.0, 1.0 + fire * 0.18 );
+            vec3 tirCol = pow( max( tirSample, vec3( 0.0 ) ), vec3( 1.18 ) ) * prismTint;
             float smokeScale = mix( 1.0, 0.72, uSmoked );
-            totalSpecular += tirCol * ( 0.14 + 0.34 * fres ) * smokeScale
-                           + prismSpec * ( 0.06 + 0.22 * fres ) * smokeScale;
+            reflectedLight.indirectSpecular += tirCol * ( 0.22 + 0.42 * fres ) * smokeScale
+                                             + reflSample * ( 0.10 + 0.26 * fres ) * smokeScale;
           #endif
 
           vec3 internalGlow = vec3( 0.0 );
           float normCores = 1.0 / max( float( uCoreCount ) * 0.55, 1.0 );
           for ( int i = 0; i < 4; i++ ) {
             if ( i >= uCoreCount ) break;
-            vec3 toCore = uCorePos[ i ] - pos;
+            vec3 toCore = uCorePos[ i ] - vYagtyWorldPos;
             float dist = length( toCore );
             vec3 lDir = toCore / max( dist, 0.001 );
-            float backlit = pow( max( dot( v, -lDir ), 0.0 ), 5.5 );
-            float refrCatch = pow( max( dot( normalize( refrDir ), lDir ), 0.0 ), 6.0 );
-            float bevelCatch = fres * pow( max( dot( n, lDir ) * 0.5 + 0.5, 0.0 ), 2.0 ) * 0.26;
-            float atten = 1.0 / ( 0.28 + dist * dist * 4.2 );
+            float backlit = pow( max( dot( vDir, -lDir ), 0.0 ), 4.5 );
+            float refrCatch = pow( max( dot( normalize( refrDir ), lDir ), 0.0 ), 5.0 );
+            float bevelCatch = fres * pow( max( dot( nDir, lDir ) * 0.5 + 0.5, 0.0 ), 2.0 ) * 0.28;
+            float atten = 1.0 / ( 0.28 + dist * dist * 4.0 );
             internalGlow += uCoreColor * uCorePower * normCores
               * ( backlit * 1.45 + refrCatch * 0.95 + bevelCatch ) * atten;
           }
-          totalEmissiveRadiance += internalGlow * mix( 1.0, 0.42, uSmoked );
-        }
-        #endif`
+          totalEmissiveRadiance += internalGlow * mix( 1.0, 0.44, uSmoked );
+        }`
       );
     };
   }
 
   function patchFeatherMaterial(mat) {
     const opt = ensureOpticalUniforms();
-    mat.customProgramCacheKey = () => 'yagty_etched_feather_v2';
+    mat.customProgramCacheKey = () => 'yagty_etched_feather_v4_fast';
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uCorePos = opt.uCorePos;
       shader.uniforms.uCoreCount = opt.uCoreCount;
       shader.uniforms.uFeatherColor = opt.uFeatherColor;
       shader.uniforms.uFeatherPower = opt.uFeatherPower;
 
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vYagtyWorldPos;`
+      );
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vYagtyWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`
+      );
+
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <transmission_pars_fragment>',
-        `#include <transmission_pars_fragment>
+        '#include <common>',
+        `#include <common>
+        varying vec3 vYagtyWorldPos;
         uniform vec3 uCorePos[4];
         uniform int uCoreCount;
         uniform vec3 uFeatherColor;
@@ -2233,26 +2840,26 @@
       );
 
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <transmission_fragment>',
-        `#include <transmission_fragment>
-        #ifdef USE_TRANSMISSION
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
         {
-          float ndv = saturate( abs( dot( n, v ) ) );
+          vec3 vDir = normalize( cameraPosition - vYagtyWorldPos );
+          vec3 nDir = inverseTransformDirection( geometry.normal, viewMatrix );
+          float ndv = saturate( abs( dot( nDir, vDir ) ) );
           float edgeRelief = 0.45 + 0.55 * ndv;
           vec3 sss = vec3( 0.0 );
           float normF = 1.0 / max( float( uCoreCount ) * 0.6, 1.0 );
           for ( int i = 0; i < 4; i++ ) {
             if ( i >= uCoreCount ) break;
-            vec3 toCore = uCorePos[ i ] - pos;
+            vec3 toCore = uCorePos[ i ] - vYagtyWorldPos;
             float dist = length( toCore );
             vec3 lDir = toCore / max( dist, 0.001 );
-            float back = 0.25 + 0.75 * pow( max( dot( v, -lDir ), 0.0 ), 1.8 );
+            float back = 0.25 + 0.75 * pow( max( dot( vDir, -lDir ), 0.0 ), 1.8 );
             float atten = 1.0 / ( 0.45 + dist * dist * 1.9 );
             sss += uFeatherColor * uFeatherPower * normF * back * edgeRelief * atten;
           }
           totalEmissiveRadiance += sss;
-        }
-        #endif`
+        }`
       );
     };
   }
@@ -2411,20 +3018,20 @@
           if (!tuned) {
             const isSmoked = role === 'smokedCrystal';
             const isIceBlock = role === 'iceBlock';
-            if ('transmission' in mat) mat.transmission = isSmoked ? 0.93 : (isIceBlock ? 0.94 : 0.985);
-            if ('thickness' in mat) mat.thickness = isSmoked ? 0.24 : (isIceBlock ? 0.36 : 0.34);
-            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : (isIceBlock ? 1.66 : 1.72);
-            if ('attenuationColor' in mat) {
-              mat.attenuationColor = new THREE.Color(isSmoked ? 0xcad6e4 : 0xffffff);
-              mat.attenuationDistance = isSmoked ? 3.2 : 8.0;
-            }
-            mat.roughness = isSmoked ? 0.012 : (isIceBlock ? 0.13 : 0.008);
-            mat.metalness = isSmoked ? 0.04 : 0.0;
-            mat.envMapIntensity = isIceBlock ? 1.18 : 1.08;
-            if ('specularIntensity' in mat) mat.specularIntensity = 1.25;
+            // Disable Three.js r147 full-scene transmissionRenderTarget double pass for smooth 60fps;
+            // crisp refractive look is driven by fast envMap + optical shader + Fresnel clearcoat
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = isSmoked ? 0.84 : (isIceBlock ? 0.86 : 0.78);
+            mat.color = new THREE.Color(isSmoked ? 0x9aa6b8 : 0xf4f7fc);
+            mat.roughness = isSmoked ? 0.025 : (isIceBlock ? 0.14 : 0.018);
+            mat.metalness = isSmoked ? 0.12 : 0.06;
+            mat.envMapIntensity = isIceBlock ? 1.48 : 1.55;
+            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : 1.72;
+            if ('specularIntensity' in mat) mat.specularIntensity = 1.35;
             if ('clearcoat' in mat) {
-              mat.clearcoat = isIceBlock ? 0.86 : 0.88;
-              mat.clearcoatRoughness = isIceBlock ? 0.03 : 0.008;
+              mat.clearcoat = 1.0;
+              mat.clearcoatRoughness = isIceBlock ? 0.04 : 0.015;
             }
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
@@ -2433,21 +3040,16 @@
           groups.crystal.push(mat);
         } else if (role === 'crackedIce') {
           if (!tuned) {
-            // Hammered / cracked-ice sculpted crystal glass (Models 8 & 9) — preserves normalMap + radiant glass transmission
-            if ('transmission' in mat) mat.transmission = 0.78;
-            if ('thickness' in mat) mat.thickness = 0.28;
-            if ('ior' in mat) mat.ior = 1.58;
-            if ('attenuationColor' in mat) {
-              mat.attenuationColor = new THREE.Color(0xf8fbff);
-              mat.attenuationDistance = 5.0;
-            }
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.86;
             mat.roughness = 0.20;
-            mat.metalness = 0.0;
+            mat.metalness = 0.04;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.72;
+              mat.clearcoat = 0.78;
               mat.clearcoatRoughness = 0.05;
             }
-            mat.envMapIntensity = 1.12;
+            mat.envMapIntensity = 1.32;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
@@ -2455,17 +3057,16 @@
           groups.feather.push(mat);
         } else if (role === 'feather') {
           if (!tuned) {
-            // Acid-etched Venetian satin frosted glass (Models 2 & 4) — preserves normalMap & soft subsurface glow
-            if ('transmission' in mat) mat.transmission = 0.56;
-            if ('thickness' in mat) mat.thickness = 0.16;
-            if ('ior' in mat) mat.ior = 1.52;
-            mat.roughness = 0.32;
-            mat.metalness = 0.0;
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.88;
+            mat.roughness = 0.30;
+            mat.metalness = 0.02;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.22;
-              mat.clearcoatRoughness = 0.20;
+              mat.clearcoat = 0.28;
+              mat.clearcoatRoughness = 0.18;
             }
-            mat.envMapIntensity = 0.88;
+            mat.envMapIntensity = 1.08;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
@@ -2473,21 +3074,16 @@
           groups.feather.push(mat);
         } else if (role === 'amberGlass') {
           if (!tuned) {
-            // Dark espresso-amber translucent Murano lotus glass (Model 4)
-            if ('transmission' in mat) mat.transmission = 0.44;
-            if ('thickness' in mat) mat.thickness = 0.20;
-            if ('ior' in mat) mat.ior = 1.54;
-            if ('attenuationColor' in mat) {
-              mat.attenuationColor = new THREE.Color(0x3a1604);
-              mat.attenuationDistance = 0.8;
-            }
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.88;
             mat.roughness = 0.18;
-            mat.metalness = 0.02;
+            mat.metalness = 0.06;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.75;
+              mat.clearcoat = 0.80;
               mat.clearcoatRoughness = 0.06;
             }
-            mat.envMapIntensity = 1.10;
+            mat.envMapIntensity = 1.25;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
@@ -2495,16 +3091,16 @@
           groups.feather.push(mat);
         } else if (role === 'amberBead') {
           if (!tuned) {
-            // Luminous honey-ivory Murano glass pebbles embedded on Model 4 dark accent petals
-            if ('transmission' in mat) mat.transmission = 0.65;
-            if ('ior' in mat) mat.ior = 1.60;
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.90;
             mat.roughness = 0.14;
-            mat.metalness = 0.06;
+            mat.metalness = 0.08;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.78;
+              mat.clearcoat = 0.82;
               mat.clearcoatRoughness = 0.05;
             }
-            mat.envMapIntensity = 1.15;
+            mat.envMapIntensity = 1.25;
           }
         } else if (role === 'bulbGlass') {
           if (!tuned) {
@@ -2779,7 +3375,7 @@
     const core = computeCoreLightPositions(root, box);
     if (options.sparkles !== false) {
       const mobileScale = isMobileDevice || isLowMemDevice;
-      const sparkleCount = mobileScale ? (core.tall ? 480 : 280) : (core.tall ? 950 : 560);
+      const sparkleCount = mobileScale ? (core.tall ? 260 : 160) : (core.tall ? 520 : 320);
       addCrystalSparkles(root, sparkleCount);
     }
     return { root, box, center, core, matGroups: groups };
@@ -2888,42 +3484,8 @@
   }
 
   function schedulePostMountWarmup() {
-    if (idlePrefetchScheduled) return;
+    // Environments & extra GLB models now load strictly on user hover/click to avoid scroll stalls
     idlePrefetchScheduled = true;
-
-    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const saveData = Boolean(conn && conn.saveData);
-    const allowPrefetch = !saveData && deviceMemGb > 2;
-
-    // Sequential idle pipeline so PMREM pre-warm & GLB prefetch never overlap or interrupt initial scroll
-    window.setTimeout(() => {
-      scheduleIdleWork(() => {
-        if (contextLost || webglFailed) return;
-        getStudioEnvironment('cool');
-
-        window.setTimeout(() => {
-          scheduleIdleWork(() => {
-            if (contextLost || webglFailed) return;
-            getStudioEnvironment('warm');
-
-            if (!allowPrefetch) return;
-            window.setTimeout(() => {
-              scheduleIdleWork(() => {
-                if (contextLost || webglFailed) return;
-                prefetchModel('2');
-
-                window.setTimeout(() => {
-                  scheduleIdleWork(() => {
-                    if (contextLost || webglFailed) return;
-                    prefetchModel('3');
-                  }, 1800);
-                }, 1600);
-              }, 1600);
-            }, 1400);
-          }, 1200);
-        }, 900);
-      }, 1200);
-    }, 600);
   }
 
   function mountModel(info, sourceMode, customName, opts) {
@@ -2967,12 +3529,20 @@
 
     if (!hasCompiledInitial && renderer && scene && camera) {
       hasCompiledInitial = true;
-      try {
-        renderer.compile(scene, camera);
-      } catch {
-        // Ignore compile errors on exotic drivers
+      const runCompile = () => {
+        if (!renderer || !scene || !camera || contextLost) return;
+        try {
+          renderer.compile(scene, camera);
+        } catch {
+          // Ignore compile errors on exotic drivers
+        }
+        schedulePostMountWarmup();
+      };
+      if (performance.now() - lastGlobalScrollTime < 120) {
+        runWhenScrollIdle(runCompile, 120);
+      } else {
+        runCompile();
       }
-      schedulePostMountWarmup();
     }
   }
 
@@ -3147,9 +3717,21 @@
       return;
     }
 
-    const info = prepareModel(gltf.scene);
-    cachedModels[id] = info;
-    mountModel(info, 'local', null, opts);
+    const finalizeMount = () => {
+      if (token !== loadRequestToken) {
+        disposeObject3D(gltf.scene);
+        return;
+      }
+      const info = prepareModel(gltf.scene);
+      cachedModels[id] = info;
+      mountModel(info, 'local', null, opts);
+    };
+
+    if (performance.now() - lastGlobalScrollTime < 120) {
+      runWhenScrollIdle(finalizeMount, 120);
+    } else {
+      finalizeMount();
+    }
   }
 
   function selectShowroomModel(modelId) {
@@ -3256,7 +3838,7 @@
 
     const viewport = document.getElementById('threeViewport');
     if (viewport) {
-      viewport.style.background = lightTarget.bgGlow;
+      viewport.style.background = getViewportBgGlow(state.lightTemp, state.theme);
     }
 
     document.querySelectorAll('.seg-btn[data-light]').forEach((btn) => {
@@ -3367,38 +3949,40 @@
   }
 
   function stepDownQualityIfNeeded(dt) {
-    if (!postFx || qualityTier >= 2 || cameraTween || !hasCompiledInitial) return;
+    if (!renderer || qualityTier >= 2 || cameraTween || !hasCompiledInitial) return;
     fpsAccumTime += dt;
     fpsAccumFrames += 1;
-    if (fpsAccumFrames < 45) return;
+    if (fpsAccumFrames < 24) return;
 
     const avgFps = fpsAccumFrames / Math.max(fpsAccumTime, 0.001);
     fpsAccumTime = 0;
     fpsAccumFrames = 0;
 
-    if (avgFps >= 32) return;
+    if (avgFps >= 40) return;
 
     const viewport = document.getElementById('threeViewport');
     if (qualityTier === 0) {
       qualityTier = 1;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
-      if (viewport && viewport.clientWidth && viewport.clientHeight) {
-        renderer.setSize(viewport.clientWidth, viewport.clientHeight);
-        postFx.setQuality({ samples: isMobileDevice ? 0 : 2, levels: 5 });
-        postFx.setSize(viewport.clientWidth, viewport.clientHeight);
-      } else {
-        postFx.setQuality({ samples: isMobileDevice ? 0 : 2, levels: 5 });
+      if (postFx) {
+        postFx.setQuality({ samples: 0, levels: 3 });
+        if (viewport && viewport.clientWidth && viewport.clientHeight) {
+          renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+          postFx.setSize(viewport.clientWidth, viewport.clientHeight);
+        }
       }
       sparkleIntensityScale = 0.85;
       lightsConverged = false;
-    } else if (qualityTier === 1) {
+    } else if (qualityTier === 1 && avgFps < 28) {
       qualityTier = 2;
-      postFx.setQuality({
-        samples: 0,
-        levels: 4,
-        bloomRadius: 0.90,
-        bloomStrength: 0.075,
-      });
+      if (postFx) {
+        postFx.dispose();
+        postFx = null;
+      }
+      if (window.THREE) {
+        renderer.toneMapping = window.THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+      }
       sparkleIntensityScale = 0.72;
       lightsConverged = false;
     }
@@ -3410,6 +3994,7 @@
       !webglFailed &&
       !contextLost &&
       viewerVisible &&
+      !isPageScrolling &&
       !document.hidden
     );
   }
@@ -3470,7 +4055,7 @@
       return;
     }
 
-    const maxDpr = isMobileDevice || isLowMemDevice ? 1.25 : 1.5;
+    const maxDpr = isMobileDevice || isLowMemDevice ? 1.0 : 1.25;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
@@ -3480,15 +4065,15 @@
 
     if (window.YagtyPostFX && renderer.capabilities.isWebGL2) {
       try {
-        const initSamples = isMobileDevice ? (isLowMemDevice ? 0 : 2) : (isLowMemDevice ? 2 : 4);
-        const initLevels = isMobileDevice ? 5 : 6;
+        const initSamples = isMobileDevice || isLowMemDevice ? 0 : 2;
+        const initLevels = isMobileDevice ? 3 : 4;
         postFx = new window.YagtyPostFX(renderer, { levels: initLevels, samples: initSamples });
         postFx.setSize(width, height);
-        postFx.params.bloomStrength = 0.068;
-        postFx.params.bloomThreshold = 2.3;
+        postFx.params.bloomStrength = 0.072;
+        postFx.params.bloomThreshold = 2.2;
         postFx.params.bloomKnee = 0.5;
-        postFx.params.bloomRadius = 0.82;
-        postFx.params.exposure = 1.02;
+        postFx.params.bloomRadius = 0.86;
+        postFx.params.exposure = 1.04;
         renderer.toneMapping = THREE.NoToneMapping;
       } catch (err) {
         console.warn('[3D Showroom] PostFX disabled:', err);
@@ -3581,36 +4166,27 @@
       }
       const restoredEnv = getStudioEnvironment(state.lightTemp);
       if (restoredEnv && scene) scene.environment = restoredEnv;
+      if (renderer) {
+        const maxDpr = (isMobileDevice || isLowMemDevice || qualityTier >= 1) ? 1.0 : 1.25;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+      }
       if (postFx) {
         postFx.dispose();
         postFx = null;
       }
-      if (window.YagtyPostFX && renderer && renderer.capabilities.isWebGL2) {
+      if (window.YagtyPostFX && renderer && renderer.capabilities.isWebGL2 && qualityTier < 2) {
         try {
           const w = viewport.clientWidth || 800;
           const h = viewport.clientHeight || 520;
-          const restoreSamples =
-            qualityTier >= 2
-              ? 0
-              : qualityTier === 1
-                ? isMobileDevice
-                  ? 0
-                  : 2
-                : isMobileDevice
-                  ? isLowMemDevice
-                    ? 0
-                    : 2
-                  : isLowMemDevice
-                    ? 2
-                    : 4;
-          const restoreLevels = qualityTier >= 2 ? 4 : qualityTier === 1 ? 5 : isMobileDevice ? 5 : 6;
+          const restoreSamples = (qualityTier >= 1 || isMobileDevice || isLowMemDevice) ? 0 : 2;
+          const restoreLevels = (qualityTier >= 1 || isMobileDevice) ? 3 : 4;
           postFx = new window.YagtyPostFX(renderer, { levels: restoreLevels, samples: restoreSamples });
           postFx.setSize(w, h);
-          postFx.params.bloomStrength = qualityTier >= 2 ? 0.075 : 0.068;
-          postFx.params.bloomThreshold = 2.3;
+          postFx.params.bloomStrength = qualityTier >= 1 ? 0.068 : 0.072;
+          postFx.params.bloomThreshold = 2.2;
           postFx.params.bloomKnee = 0.5;
-          postFx.params.bloomRadius = qualityTier >= 2 ? 0.90 : 0.82;
-          postFx.params.exposure = 1.02;
+          postFx.params.bloomRadius = 0.86;
+          postFx.params.exposure = 1.04;
           renderer.toneMapping = THREE.NoToneMapping;
         } catch (err) {
           console.warn('[3D Showroom] PostFX restore failed:', err);
@@ -3749,6 +4325,20 @@
     }
 
     document.addEventListener('visibilitychange', syncRenderLoop);
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!viewerVisible) return;
+        isPageScrolling = true;
+        syncRenderLoop();
+        if (pageScrollResumeTimer) clearTimeout(pageScrollResumeTimer);
+        pageScrollResumeTimer = setTimeout(() => {
+          isPageScrolling = false;
+          syncRenderLoop();
+        }, 140);
+      },
+      { passive: true }
+    );
     window.addEventListener('pagehide', disposeAllResources);
 
     clock = new THREE.Clock();
@@ -3827,10 +4417,30 @@
     syncRenderLoop();
   }
 
-  function ensureShowroomInitialized(initialModelId) {
-    if (!showroomInitialized) {
+  function ensureShowroomInitialized(initialModelId, opts) {
+    if (showroomInitialized) return;
+    if (opts && opts.immediate) {
+      if (pendingShowroomBootTimer) {
+        clearTimeout(pendingShowroomBootTimer);
+        pendingShowroomBootTimer = null;
+      }
       initThreeShowroom(initialModelId);
+      return;
     }
+    pendingShowroomModelId = initialModelId || state.activeModelId;
+    if (performance.now() - lastGlobalScrollTime < 120) {
+      if (pendingShowroomBootTimer) clearTimeout(pendingShowroomBootTimer);
+      pendingShowroomBootTimer = setTimeout(() => {
+        pendingShowroomBootTimer = null;
+        runWhenScrollIdle(() => {
+          if (!showroomInitialized) {
+            initThreeShowroom(pendingShowroomModelId);
+          }
+        }, 120);
+      }, 120);
+      return;
+    }
+    initThreeShowroom(pendingShowroomModelId);
   }
 
   function initShowroomTriggers() {
@@ -3882,7 +4492,7 @@
       tab.addEventListener('click', () => {
         const id = tab.dataset.model;
         if (!showroomInitialized) {
-          ensureShowroomInitialized(id);
+          ensureShowroomInitialized(id, { immediate: true });
         } else {
           selectShowroomModel(id);
         }
@@ -3899,7 +4509,7 @@
       btn.addEventListener('click', () => {
         state.lightTemp = btn.dataset.light;
         if (!showroomInitialized) {
-          ensureShowroomInitialized(state.activeModelId);
+          ensureShowroomInitialized(state.activeModelId, { immediate: true });
         } else {
           applyLightTemperature(btn.dataset.light);
         }
@@ -3911,7 +4521,7 @@
       glbInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        ensureShowroomInitialized(state.activeModelId);
+        ensureShowroomInitialized(state.activeModelId, { immediate: true });
         loadCustomGlbFile(file);
         glbInput.value = '';
       });
@@ -3921,32 +4531,50 @@
     if (noticeRetryBtn) {
       noticeRetryBtn.addEventListener('click', () => {
         setViewerNotice(null);
-        ensureShowroomInitialized(state.activeModelId);
+        ensureShowroomInitialized(state.activeModelId, { immediate: true });
         loadChandelierModel(state.activeModelId);
       });
     }
 
     document.querySelectorAll('a[href="#showroom-3d"]').forEach((link) => {
       link.addEventListener('click', () => {
-        ensureShowroomInitialized(state.activeModelId);
+        ensureShowroomInitialized(state.activeModelId, { immediate: true });
       });
     });
 
     if (window.location.hash === '#showroom-3d') {
-      ensureShowroomInitialized(state.activeModelId);
+      ensureShowroomInitialized(state.activeModelId, { immediate: true });
       return;
     }
 
-    // Lazy boot when #showroom-3d approaches viewport (zero main-thread freeze at hero load)
+    // Lazy boot when #showroom-3d enters viewport and scrolling settles (zero scroll hitch)
     if ('IntersectionObserver' in window) {
+      let bootDelayTimer = null;
+      let showroomIntersecting = false;
+      const scheduleBootWhenIdle = () => {
+        if (bootDelayTimer) clearTimeout(bootDelayTimer);
+        bootDelayTimer = setTimeout(() => {
+          bootDelayTimer = null;
+          if (!showroomIntersecting || showroomInitialized) return;
+          if (performance.now() - lastGlobalScrollTime < 120) {
+            scheduleBootWhenIdle();
+            return;
+          }
+          bootObserver.disconnect();
+          ensureShowroomInitialized(state.activeModelId);
+        }, 120);
+      };
       const bootObserver = new IntersectionObserver(
         (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            bootObserver.disconnect();
-            ensureShowroomInitialized(state.activeModelId);
+          showroomIntersecting = entries.some((entry) => entry.isIntersecting);
+          if (showroomIntersecting) {
+            scheduleBootWhenIdle();
+          } else if (bootDelayTimer) {
+            clearTimeout(bootDelayTimer);
+            bootDelayTimer = null;
           }
         },
-        { rootMargin: '120px 0px', threshold: 0.01 }
+        { rootMargin: '40px 0px', threshold: 0.01 }
       );
       bootObserver.observe(showroomSection);
     } else {
@@ -4091,7 +4719,7 @@
     if (!btn || !stage) return;
 
     function toggleFullscreen() {
-      ensureShowroomInitialized(state.activeModelId);
+      ensureShowroomInitialized(state.activeModelId, { immediate: true });
       const isNativeFs = document.fullscreenElement === stage;
       const isCssFs = stage.classList.contains('is-fullscreen');
 
@@ -4141,6 +4769,49 @@
   /* ========================================================================
      6. LIVE CATALOG HYDRATION & PUBLIC APP BRIDGE (window.YAGTY_APP)
      ======================================================================== */
+  function getCatalogSignature(list) {
+    if (!Array.isArray(list)) return '';
+    return list
+      .map((p, idx) => {
+        const name = p.name || {};
+        const mat = p.material || {};
+        const desc = p.desc || {};
+        const ceil = p.ceiling_type || {};
+        const ctrl = p.control || {};
+        const warr = p.warranty || {};
+        const gal = Array.isArray(p.gallery) ? p.gallery.join(',') : '';
+        const rooms = Array.isArray(p.rooms) ? p.rooms.join(',') : '';
+        return [
+          p.id || '',
+          p.sku || '',
+          p.category || '',
+          p.in_stock !== false ? '1' : '0',
+          p.contain ? '1' : '0',
+          p.featured ? '1' : '0',
+          p.studio ? '1' : '0',
+          p.sort_order != null ? String(p.sort_order) : String(idx * 10),
+          p.price || '',
+          p.model3d || '',
+          p.glbPath || '',
+          p.image || '',
+          gal,
+          rooms,
+          p.power || '',
+          p.dimensions || '',
+          p.area || '',
+          p.weight || '',
+          p.drop_range || '',
+          name.tm || '', name.ru || '', name.en || '',
+          mat.tm || '', mat.ru || '', mat.en || '',
+          desc.tm || '', desc.ru || '', desc.en || '',
+          ceil.tm || '', ceil.ru || '', ceil.en || '',
+          ctrl.tm || '', ctrl.ru || '', ctrl.en || '',
+          warr.tm || '', warr.ru || '', warr.en || '',
+        ].join('\x1f');
+      })
+      .join('\x1e');
+  }
+
   async function refreshCatalogFromServer() {
     if (window.location.protocol === 'file:') return;
     try {
@@ -4148,7 +4819,11 @@
       if (!res.ok) return;
       const payload = await res.json();
       if (payload && Array.isArray(payload.products)) {
-        catalogProducts = payload.products.map(normalizeProduct);
+        const nextProducts = payload.products.map(normalizeProduct);
+        if (getCatalogSignature(nextProducts) === getCatalogSignature(catalogProducts)) {
+          return;
+        }
+        catalogProducts = nextProducts;
         renderCatalog();
         syncFavoritesUI();
         syncHeroStageUI();
@@ -4268,12 +4943,14 @@
     if (addrVal) {
       document.querySelectorAll('[data-ys-i18n="address"]').forEach((el) => {
         el.textContent = addrVal;
+        if (el._ysScrubWords) el._ysScrubWords = null;
       });
     }
     const hoursVal = settings.hours && (settings.hours[lang] || settings.hours.tm);
     if (hoursVal) {
       document.querySelectorAll('[data-ys-i18n="hours"]').forEach((el) => {
         el.textContent = hoursVal;
+        if (el._ysScrubWords) el._ysScrubWords = null;
       });
     }
 
@@ -4290,9 +4967,13 @@
       const custom = settings[key] && (settings[key][lang] || settings[key].tm);
       if (custom) {
         el.textContent = custom;
+        if (el._ysScrubWords) el._ysScrubWords = null;
       } else {
         const i18nKey = el.getAttribute('data-i18n');
-        if (i18nKey) el.textContent = t(i18nKey);
+        if (i18nKey) {
+          el.textContent = t(i18nKey);
+          if (el._ysScrubWords) el._ysScrubWords = null;
+        }
       }
     });
 
@@ -4366,102 +5047,16 @@
     applySiteSettings,
     renderCatalog,
     getLang: () => state.lang,
+    setLang: (lang, opts) => applyLanguage(lang, opts || { persist: true }),
+    getTheme: () => state.theme,
+    setTheme: (theme, opts) => applyTheme(theme, opts || { persist: true, animate: true }),
     t,
     showToast,
   };
 
   /* ========================================================================
-     6B. CUSTOMER INQUIRY (CALLBACK / MEASUREMENT / CUSTOM ORDER) & POLICY MODAL
+     6B. POLICY MODAL & CONTACT HANDLERS
      ======================================================================== */
-  let selectedInquiryKind = 'callback';
-  let selectedInquiryChannel = 'phone';
-
-  function setInquiryKind(kind) {
-    const allowed = ['callback', 'measurement', 'custom_order'];
-    selectedInquiryKind = allowed.includes(kind) ? kind : 'callback';
-    document.querySelectorAll('[data-inquiry-kind]').forEach((btn) => {
-      const match = btn.getAttribute('data-inquiry-kind') === selectedInquiryKind;
-      btn.classList.toggle('is-active', match);
-      btn.setAttribute('aria-pressed', String(match));
-    });
-  }
-
-  function setInquiryChannel(ch) {
-    const allowed = ['phone', 'whatsapp', 'telegram', 'imo'];
-    selectedInquiryChannel = allowed.includes(ch) ? ch : 'phone';
-    document.querySelectorAll('[data-inquiry-channel]').forEach((btn) => {
-      const match = btn.getAttribute('data-inquiry-channel') === selectedInquiryChannel;
-      btn.classList.toggle('is-active', match);
-      btn.setAttribute('aria-pressed', String(match));
-    });
-  }
-
-  function openInquiryModal(opts = {}) {
-    const modal = document.getElementById('inquiryModal');
-    const form = document.getElementById('inquiryForm');
-    const success = document.getElementById('inquirySuccess');
-    const errBox = document.getElementById('inquiryError');
-    const ctxBox = document.getElementById('inquiryContextBox');
-    const roomInput = document.getElementById('inqRoom');
-    if (!modal || !form) return;
-
-    state.inquiryContext = opts || {};
-    form.hidden = false;
-    if (success) success.hidden = true;
-    if (errBox) {
-      errBox.hidden = true;
-      errBox.textContent = '';
-    }
-
-    const kindMap = {
-      callback: 'callback',
-      measurement: 'measurement',
-      custom_order: 'custom_order',
-      product: 'callback',
-      shortlist: 'callback',
-    };
-    setInquiryKind(kindMap[opts.kind] || 'callback');
-    setInquiryChannel('phone');
-
-    if (roomInput) {
-      if (opts.roomInfo) {
-        roomInput.value = opts.roomInfo;
-      } else if (state.calcInteracted || opts.kind === 'custom_order' || opts.kind === 'measurement') {
-        roomInput.value = buildRoomInfoText();
-      } else {
-        roomInput.value = '';
-      }
-    }
-
-    if (ctxBox) {
-      if (opts.product) {
-        ctxBox.hidden = false;
-        ctxBox.innerHTML = `<strong>${escapeHtml(t('inquiry.selectedContext'))}</strong> ${escapeHtml(opts.product.name)} (${escapeHtml(opts.product.sku)} · ${escapeHtml(opts.product.price)})`;
-      } else if (Array.isArray(opts.items) && opts.items.length) {
-        ctxBox.hidden = false;
-        const summary = opts.items
-          .map((it) => `${it.name}${it.qty > 1 ? ` ×${it.qty}` : ''}`)
-          .join(', ');
-        ctxBox.innerHTML = `<strong>${escapeHtml(t('inquiry.selectedContext'))}</strong> ${escapeHtml(summary)}${opts.totalText ? ` · ${escapeHtml(opts.totalText)}` : ''}`;
-      } else {
-        ctxBox.hidden = true;
-        ctxBox.textContent = '';
-      }
-    }
-
-    modal.hidden = false;
-    document.body.classList.add('modal-open');
-    const nameInput = document.getElementById('inqName');
-    if (nameInput) requestAnimationFrame(() => nameInput.focus());
-  }
-
-  function closeInquiryModal() {
-    const modal = document.getElementById('inquiryModal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    document.body.classList.remove('modal-open');
-  }
-
   function openPolicyModal(section) {
     const modal = document.getElementById('policyModal');
     if (!modal) return;
@@ -4481,19 +5076,22 @@
     document.body.classList.remove('modal-open');
   }
 
-  function initInquiryAndPolicyModals() {
-    document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-open-inquiry]');
-      if (trigger) {
-        e.preventDefault();
-        const kind = trigger.getAttribute('data-open-inquiry') || 'callback';
-        openInquiryModal({
-          kind,
-          roomInfo: state.calcInteracted || kind === 'custom_order' || kind === 'measurement' ? buildRoomInfoText() : '',
-        });
-        return;
-      }
+  function initPolicyAndContactHandlers() {
+    const bottomContactBtn = document.getElementById('catalogBottomContactBtn');
+    if (bottomContactBtn) {
+      bottomContactBtn.addEventListener('click', (e) => {
+        const contactEl = document.getElementById('contact');
+        if (contactEl) {
+          e.preventDefault();
+          contactEl.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+      });
+    }
 
+    document.addEventListener('click', (e) => {
       const policyTrigger = e.target.closest('[data-open-policy]');
       if (policyTrigger) {
         e.preventDefault();
@@ -4511,140 +5109,15 @@
       }
     });
 
-    document.querySelectorAll('[data-inquiry-kind]').forEach((btn) => {
-      btn.addEventListener('click', () => setInquiryKind(btn.getAttribute('data-inquiry-kind')));
-    });
-    document.querySelectorAll('[data-inquiry-channel]').forEach((btn) => {
-      btn.addEventListener('click', () => setInquiryChannel(btn.getAttribute('data-inquiry-channel')));
-    });
-
-    document.querySelectorAll('[data-close-modal="inquiryModal"]').forEach((el) => {
-      el.addEventListener('click', closeInquiryModal);
-    });
     document.querySelectorAll('[data-close-modal="policyModal"]').forEach((el) => {
       el.addEventListener('click', closePolicyModal);
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeInquiryModal();
         closePolicyModal();
       }
     });
-
-    const form = document.getElementById('inquiryForm');
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const errBox = document.getElementById('inquiryError');
-        const submitBtn = document.getElementById('inquirySubmitBtn');
-        const success = document.getElementById('inquirySuccess');
-        const refEl = document.getElementById('inquiryRefCode');
-        const waEl = document.getElementById('inquirySuccessWa');
-
-        const showErr = (msg) => {
-          if (errBox) {
-            errBox.textContent = msg;
-            errBox.hidden = false;
-          }
-        };
-        if (errBox) errBox.hidden = true;
-
-        const name = (document.getElementById('inqName')?.value || '').trim();
-        const phone = (document.getElementById('inqPhone')?.value || '').trim();
-        const prefTime = document.getElementById('inqTime')?.value || '';
-        const roomInfo = (document.getElementById('inqRoom')?.value || '').trim();
-        const message = (document.getElementById('inqMessage')?.value || '').trim();
-        const website = (document.getElementById('inquiryHoneypot')?.value || '').trim();
-
-        if (name.length < 2) {
-          showErr(t('inquiry.errInvalidName'));
-          document.getElementById('inqName')?.focus();
-          return;
-        }
-        const digits = phone.replace(/\D/g, '');
-        if (!/^[+\d\s()\-]{6,32}$/.test(phone) || digits.length < 7 || digits.length > 15) {
-          showErr(t('inquiry.errInvalidPhone'));
-          document.getElementById('inqPhone')?.focus();
-          return;
-        }
-
-        const ctx = state.inquiryContext || {};
-        const finalKind =
-          ctx.kind === 'product' || ctx.kind === 'shortlist'
-            ? ctx.kind
-            : selectedInquiryKind;
-
-        const payload = {
-          kind: finalKind,
-          customer_name: name,
-          phone,
-          contact_channel: selectedInquiryChannel,
-          preferred_time: prefTime === 'any' ? '' : prefTime,
-          product_sku: ctx.product ? ctx.product.sku : '',
-          product_name: ctx.product ? ctx.product.name : '',
-          room_info: roomInfo,
-          items: Array.isArray(ctx.items) ? ctx.items : [],
-          message,
-          lang: state.lang,
-          website,
-        };
-
-        const submitSpan = submitBtn && submitBtn.querySelector('span');
-        if (submitBtn) submitBtn.disabled = true;
-        if (submitSpan) submitSpan.textContent = t('inquiry.submitting');
-
-        try {
-          const res = await fetch('/api/inquiries', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-YS-Request': '1',
-            },
-            body: JSON.stringify(payload),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            const errCode = data && data.detail && data.detail.error;
-            if (res.status === 429 || errCode === 'too_many_requests') {
-              showErr(t('inquiry.errRateLimit'));
-            } else if (errCode === 'invalid_phone') {
-              showErr(t('inquiry.errInvalidPhone'));
-            } else if (errCode === 'invalid_name') {
-              showErr(t('inquiry.errInvalidName'));
-            } else {
-              showErr(t('inquiry.errNetwork'));
-            }
-            return;
-          }
-
-          if (refEl) refEl.textContent = data.reference || 'YS-OK';
-          if (waEl) {
-            const waLines = [
-              `Salam! Arza belgisi: ${data.reference || ''}`,
-              `Ady: ${name} · Tel: ${phone}`,
-            ];
-            if (payload.product_name) waLines.push(`Model: ${payload.product_name} (${payload.product_sku})`);
-            if (payload.items.length) {
-              payload.items.forEach((it, idx) => waLines.push(`${idx + 1}. ${it.name} (${it.sku}) ×${it.qty}`));
-            }
-            if (roomInfo) waLines.push(`Otag: ${roomInfo}`);
-            if (message) waLines.push(message);
-            waEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waLines.join('\n'))}`;
-          }
-
-          form.reset();
-          form.hidden = true;
-          if (success) success.hidden = false;
-          showToast(t('inquiry.successTitle'), 'success');
-        } catch {
-          showErr(t('inquiry.errNetwork'));
-        } finally {
-          if (submitBtn) submitBtn.disabled = false;
-          if (submitSpan) submitSpan.textContent = t('inquiry.submitBtn');
-        }
-      });
-    }
   }
 
   function initMapCard() {
@@ -4661,12 +5134,14 @@
     initCatalog();
     initFavorites();
     initModal();
-    initInquiryAndPolicyModals();
+    initPolicyAndContactHandlers();
     initMapCard();
     initVideoShowcase();
     initFullscreen3D();
-    applyLanguage(state.lang);
+    applyTheme(state.theme, { persist: false, animate: false });
+    applyLanguage(state.lang, { persist: false });
     initScrollReveal();
+    initKineticTypography();
 
     // Render static HTML icons once (catalog uses cached SVG strings)
     if (window.lucide) {
@@ -4711,6 +5186,10 @@
         cursor: text !important;
       }
 
+      body.has-lux-cursor input[type="range"] {
+        cursor: pointer !important;
+      }
+
       .lux-cursor {
         position: fixed;
         inset: 0;
@@ -4733,18 +5212,18 @@
       }
 
       .lux-cursor__dot {
-        width: 7px;
-        height: 7px;
-        margin: -3.5px 0 0 -3.5px;
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 -3px;
         border-radius: 50%;
         background: #EFE0C2;
-        box-shadow: 0 0 12px rgba(239, 224, 194, 0.9), 0 0 24px rgba(217, 190, 137, 0.55);
+        box-shadow: 0 0 9px rgba(239, 224, 194, 0.88), 0 0 18px rgba(217, 190, 137, 0.5);
         transition: opacity 0.2s ease;
       }
 
       .lux-cursor__circle {
-        width: 32px;
-        height: 32px;
+        width: 25px;
+        height: 25px;
         border-radius: 50%;
         border: 1px solid rgba(217, 190, 137, 0.65);
         background: rgba(217, 190, 137, 0.06);
@@ -4752,8 +5231,6 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
         transition:
           width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
           height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
@@ -4764,10 +5241,10 @@
       }
 
       .lux-cursor__label {
-        font-family: "Manrope", sans-serif;
-        font-size: 10px;
+        font-family: var(--font-sans);
+        font-size: 9px;
         font-weight: 600;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: #EFE0C2;
         opacity: 0;
@@ -4778,23 +5255,21 @@
       }
 
       .lux-cursor.is-hover .lux-cursor__circle {
-        width: 46px;
-        height: 46px;
+        width: 36px;
+        height: 36px;
         border-color: rgba(239, 224, 194, 0.92);
         background: rgba(217, 190, 137, 0.14);
-        box-shadow: 0 0 22px rgba(217, 190, 137, 0.22);
+        box-shadow: 0 0 18px rgba(217, 190, 137, 0.22);
       }
 
       .lux-cursor.is-label .lux-cursor__circle {
-        width: 74px;
-        height: 74px;
+        width: 60px;
+        height: 60px;
         border-color: rgba(217, 190, 137, 0.88);
-        background: rgba(12, 11, 10, 0.76);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(12, 11, 10, 0.86);
         box-shadow:
-          0 10px 30px rgba(0, 0, 0, 0.48),
-          inset 0 0 14px rgba(217, 190, 137, 0.18);
+          0 8px 24px rgba(0, 0, 0, 0.47),
+          inset 0 0 12px rgba(217, 190, 137, 0.18);
       }
 
       .lux-cursor.is-label .lux-cursor__label {
@@ -4844,13 +5319,14 @@
     let initialized = false;
     let active = false;
     let isHidden = false;
+    let activeRangeDrag = false;
     let rafId = null;
 
     const RING_EASE = 0.14;
     const DOT_EASE = 0.5;
 
     const INPUT_SELECTOR =
-      'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select';
+      'input:not([type="checkbox"]):not([type="radio"]), textarea, select';
 
     const PHOTO_SELECTOR = [
       ".sculpture-stage__visual",
@@ -4869,7 +5345,6 @@
       "button",
       '[role="button"]',
       '[role="tab"]',
-      'input[type="range"]',
       ".stock-switch-field",
       "label.btn-stage-tool",
       "label.upload-trigger"
@@ -4899,6 +5374,7 @@
     }
 
     function updateTargetState(target) {
+      if (activeRangeDrag) return setState("hidden");
       if (!target || !(target instanceof Element)) return setState("idle");
       if (target.closest(INPUT_SELECTOR)) return setState("hidden");
 
@@ -4956,9 +5432,24 @@
     );
 
     window.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "touch") root.classList.add("is-pressed");
+      if (e.pointerType === "touch") return;
+      const targetEl = e.target instanceof Element ? e.target : null;
+      if (targetEl && targetEl.closest('input[type="range"]')) {
+        activeRangeDrag = true;
+        setState("hidden");
+        root.classList.remove("is-pressed");
+        return;
+      }
+      root.classList.add("is-pressed");
     });
-    window.addEventListener("pointerup", () => root.classList.remove("is-pressed"));
+    window.addEventListener("pointerup", () => {
+      activeRangeDrag = false;
+      root.classList.remove("is-pressed");
+    });
+    window.addEventListener("pointercancel", () => {
+      activeRangeDrag = false;
+      root.classList.remove("is-pressed");
+    });
     document.addEventListener("mouseleave", () => {
       active = false;
       root.classList.remove("is-visible", "is-pressed");
@@ -4966,6 +5457,7 @@
     });
     window.addEventListener("blur", () => {
       active = false;
+      activeRangeDrag = false;
       root.classList.remove("is-visible", "is-pressed");
       stopCursorLoop();
     });
@@ -4988,8 +5480,21 @@
       dotX += (mouseX - dotX) * DOT_EASE;
       dotY += (mouseY - dotY) * DOT_EASE;
 
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      dot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+      ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0)`;
+      dot.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0)`;
+
+      // Stop RAF loop completely once settled to keep idle CPU/GPU at 0%
+      if (
+        Math.abs(mouseX - ringX) < 0.18 &&
+        Math.abs(mouseY - ringY) < 0.18 &&
+        Math.abs(mouseX - dotX) < 0.18 &&
+        Math.abs(mouseY - dotY) < 0.18
+      ) {
+        ring.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        rafId = null;
+        return;
+      }
 
       rafId = requestAnimationFrame(animate);
     }

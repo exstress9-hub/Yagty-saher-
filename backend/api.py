@@ -210,34 +210,6 @@ PUBLIC_SETTING_KEYS = (
     "banner_badge", "banner_title", "banner_accent", "banner_desc",
 )
 
-_INQUIRY_KINDS = ("callback", "measurement", "custom_order", "product", "shortlist")
-_INQUIRY_CHANNELS = ("phone", "whatsapp", "telegram", "imo")
-_INQUIRY_STATUSES = ("new", "contacted", "done")
-_inquiry_hits: dict[str, deque[float]] = defaultdict(deque)
-
-
-class InquiryItemIn(BaseModel):
-    id: str = Field(default="", max_length=64)
-    sku: str = Field(default="", max_length=40)
-    name: str = Field(default="", max_length=140)
-    price: str = Field(default="", max_length=40)
-    qty: int = Field(default=1, ge=1, le=99)
-
-
-class InquiryIn(BaseModel):
-    kind: str = Field(default="callback", max_length=32)
-    customer_name: str = Field(min_length=2, max_length=80)
-    phone: str = Field(min_length=6, max_length=32)
-    contact_channel: str = Field(default="phone", max_length=20)
-    preferred_time: str = Field(default="", max_length=80)
-    product_sku: str = Field(default="", max_length=40)
-    product_name: str = Field(default="", max_length=140)
-    room_info: str = Field(default="", max_length=220)
-    items: list[InquiryItemIn] = Field(default_factory=list, max_length=30)
-    message: str = Field(default="", max_length=1200)
-    lang: str = Field(default="tm", max_length=8)
-    website: str = Field(default="", max_length=120)  # honeypot
-
 
 @public_router.get("/catalog")
 def public_catalog(response: Response) -> dict[str, Any]:
@@ -252,83 +224,6 @@ def public_settings(response: Response) -> dict[str, Any]:
     with db.get_db() as conn:
         data = db.get_settings(conn)
     return {"settings": {k: data.get(k) for k in PUBLIC_SETTING_KEYS}}
-
-
-@public_router.post("/inquiries")
-def create_inquiry(body: InquiryIn, request: Request) -> dict[str, Any]:
-    check_csrf(request)
-    # Sessiz bot filtresi
-    if body.website.strip():
-        return {"ok": True, "reference": "YS-REQ-0000"}
-
-    ip = client_ip(request)
-    now = time.time()
-    hits = _inquiry_hits[ip]
-    while hits and now - hits[0] > 600:
-        hits.popleft()
-    if len(hits) >= 6:
-        raise fail(429, "too_many_requests", retry_after=int(600 - (now - hits[0])) + 1)
-
-    name = body.customer_name.strip()
-    phone = body.phone.strip()
-    if len(name) < 2:
-        raise fail(400, "invalid_name")
-    digits = re.sub(r"\D", "", phone)
-    if not re.fullmatch(r"[+\d\s()\-]{6,32}", phone) or not 7 <= len(digits) <= 15:
-        raise fail(400, "invalid_phone")
-
-    kind = body.kind if body.kind in _INQUIRY_KINDS else "callback"
-    channel = body.contact_channel if body.contact_channel in _INQUIRY_CHANNELS else "phone"
-    lang = body.lang if body.lang in ("tm", "ru", "en") else "tm"
-    items_dump = [it.model_dump() for it in body.items[:30]]
-    ref_code = f"YS-{int(now) % 100000:05d}-{secrets.randbelow(90) + 10}"
-
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            cur = conn.execute(
-                "INSERT INTO inquiries("
-                " ref_code, kind, customer_name, phone, contact_channel, preferred_time,"
-                " product_sku, product_name, room_info, items_json, message, lang, status, ip, created_at"
-                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)",
-                (
-                    ref_code,
-                    kind,
-                    name,
-                    phone,
-                    channel,
-                    body.preferred_time.strip()[:80],
-                    body.product_sku.strip()[:40],
-                    body.product_name.strip()[:140],
-                    body.room_info.strip()[:220],
-                    json.dumps(items_dump, ensure_ascii=False),
-                    body.message.strip()[:1200],
-                    lang,
-                    ip,
-                    now,
-                ),
-            )
-            inquiry_id = cur.lastrowid
-
-    hits.append(now)
-    # SMTP varsa arka planda yöneticiye e-posta bildirimi gönder (müşteri yanıtını bekletmeden)
-    if config.SMTP_USER and config.SMTP_PASS and config.ADMIN_CODE_EMAIL:
-        import threading
-
-        notice = {
-            "ref_code": ref_code,
-            "kind": kind,
-            "customer_name": name,
-            "phone": phone,
-            "contact_channel": channel,
-            "preferred_time": body.preferred_time.strip()[:80],
-            "product_sku": body.product_sku.strip()[:40],
-            "product_name": body.product_name.strip()[:140],
-            "room_info": body.room_info.strip()[:220],
-            "message": body.message.strip()[:1200],
-        }
-        threading.Thread(target=mailer.send_inquiry_notification, args=(notice,), daemon=True).start()
-
-    return {"ok": True, "id": inquiry_id, "reference": ref_code}
 
 
 # ===========================================================================
@@ -1078,12 +973,8 @@ def _session_payload(request: Request, response: Response, user: dict[str, Any])
         set_cookie(response, config.DEVICE_COOKIE, dev_tok, config.DEVICE_COOKIE_SECONDS)
     now = time.time()
     pending_count = 0
-    new_inquiries_count = 0
     with db.get_db() as conn:
         admin_count = conn.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]
-        new_inquiries_count = conn.execute(
-            "SELECT COUNT(*) FROM inquiries WHERE status = 'new'"
-        ).fetchone()[0]
         if user["role"] == "director":
             pending_count = conn.execute(
                 "SELECT COUNT(*) FROM device_requests WHERE status = 'pending' AND expires_at > ?",
@@ -1094,7 +985,6 @@ def _session_payload(request: Request, response: Response, user: dict[str, Any])
         "user": public_user(user),
         "trusted_device": trusted,
         "pending_requests_count": pending_count,
-        "new_inquiries_count": new_inquiries_count,
         "features": {
             "translate": translate.is_enabled(),
             "max_admins": config.MAX_ADMINS,
@@ -1732,90 +1622,6 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
             db.audit(conn, user, "settings_updated", details={"changed": changed}, ip=client_ip(request))
         _cleanup_unused_upload_paths(conn, old_uploads)
     return {"settings": new_values}
-
-
-# ===========================================================================
-# Müşteri Arzaları / Arama & Ölçüm Talepleri (Admin + Müdür)
-# ===========================================================================
-
-
-class InquiryStatusIn(BaseModel):
-    status: str = Field(max_length=20)
-
-
-@admin_router.get("/inquiries")
-def list_inquiries(limit: int = 80, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
-    limit = max(1, min(limit, 200))
-    with db.get_db() as conn:
-        rows = conn.execute(
-            "SELECT * FROM inquiries ORDER BY created_at DESC LIMIT ?",
-            (limit,),
-        ).fetchall()
-        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
-    items = []
-    for r in rows:
-        item = dict(r)
-        try:
-            item["items"] = json.loads(item.pop("items_json", "[]") or "[]")
-        except json.JSONDecodeError:
-            item["items"] = []
-        items.append(item)
-    return {"items": items, "new_count": new_count}
-
-
-@admin_router.patch("/inquiries/{inquiry_id}")
-def update_inquiry_status(
-    inquiry_id: int,
-    body: InquiryStatusIn,
-    request: Request,
-    user: dict[str, Any] = Depends(current_user),
-) -> dict[str, Any]:
-    if body.status not in _INQUIRY_STATUSES:
-        raise fail(400, "invalid_status")
-    now = time.time()
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            row = conn.execute("SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)).fetchone()
-            if not row:
-                raise fail(404, "inquiry_not_found")
-            conn.execute(
-                "UPDATE inquiries SET status = ?, updated_at = ?, updated_by = ? WHERE id = ?",
-                (body.status, now, user["username"], inquiry_id),
-            )
-            db.audit(
-                conn,
-                user,
-                "inquiry_updated",
-                target=row["ref_code"],
-                details={"status": body.status},
-                ip=client_ip(request),
-            )
-        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
-    return {"ok": True, "status": body.status, "new_count": new_count}
-
-
-@admin_router.delete("/inquiries/{inquiry_id}")
-def delete_inquiry(
-    inquiry_id: int,
-    request: Request,
-    user: dict[str, Any] = Depends(current_user),
-) -> dict[str, Any]:
-    with db.get_db() as conn:
-        with db.transaction(conn):
-            row = conn.execute("SELECT * FROM inquiries WHERE id = ?", (inquiry_id,)).fetchone()
-            if not row:
-                raise fail(404, "inquiry_not_found")
-            conn.execute("DELETE FROM inquiries WHERE id = ?", (inquiry_id,))
-            db.audit(
-                conn,
-                user,
-                "inquiry_deleted",
-                target=row["ref_code"],
-                details={"customer": row["customer_name"]},
-                ip=client_ip(request),
-            )
-        new_count = conn.execute("SELECT COUNT(*) FROM inquiries WHERE status = 'new'").fetchone()[0]
-    return {"ok": True, "new_count": new_count}
 
 
 # ===========================================================================
