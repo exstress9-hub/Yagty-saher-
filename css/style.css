@@ -98,7 +98,10 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg);
   color: var(--text);
+  overflow-x: hidden;
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 /* Turkmen & Cyrillic locales: ultra-light high-contrast Cormorant Display (300) guarantees 100% native ň/ý/ş/ä & Cyrillic glyph unity with zero mid-word fallback */
@@ -120,6 +123,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.65;
+  overflow-x: hidden;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -2583,6 +2587,16 @@ html.js-reveal .reveal.is-visible {
   }
 }
 
+@media (max-width: 1024px) {
+  .nav-links {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+}
+
 @media (max-width: 960px) {
   .nav-links {
     display: none;
@@ -2695,8 +2709,9 @@ html.js-reveal .reveal.is-visible {
   }
 
   .showroom-topbar .model-tab {
-    padding: 0.42rem 0.74rem;
-    font-size: 0.76rem;
+    min-height: 36px;
+    padding: 0.48rem 0.88rem;
+    font-size: 0.82rem;
   }
 
   .showroom-topbar__tools {
@@ -2721,8 +2736,8 @@ html.js-reveal .reveal.is-visible {
   .viewer-pill,
   .viewer-model-spec,
   .viewer-hint {
-    font-size: 0.68rem;
-    padding: 0.28rem 0.68rem;
+    font-size: 0.76rem;
+    padding: 0.34rem 0.76rem;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -2746,11 +2761,12 @@ html.js-reveal .reveal.is-visible {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
+    min-height: 46px;
     height: 100%;
-    padding: 0.46rem 0.28rem;
-    font-size: 0.64rem;
-    line-height: 1.18;
+    padding: 0.52rem 0.34rem;
+    font-size: 0.76rem;
+    line-height: 1.22;
     white-space: normal;
     text-align: center;
     min-width: 0;
@@ -2759,6 +2775,46 @@ html.js-reveal .reveal.is-visible {
   .dock-actions {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .dock-btn {
+    min-height: 40px;
+    padding: 0.5rem 0.92rem;
+    font-size: 0.82rem;
+  }
+
+  .dock-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .dock-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .video-ctrl-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hero-piece-btn {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0.42rem 0.78rem;
+    font-size: 0.84rem;
+  }
+
+  .hero-light-btn {
+    min-height: 36px;
+    padding: 0.42rem 0.74rem;
+    font-size: 0.82rem;
+  }
+
+  .hero-3d-jump {
+    min-height: 42px;
+    padding: 0.54rem 1.05rem;
+    font-size: 0.84rem;
   }
 
   .catalog-grid {
@@ -2792,22 +2848,30 @@ html.js-reveal .reveal.is-visible {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+  .navbar {
+    padding: 0.65rem 0;
+  }
+
+  .navbar.is-scrolled {
+    padding: 0.45rem 0;
+  }
+
   .navbar__shell {
-    min-height: 50px;
-    gap: 0.22rem;
-    padding: 0.28rem 0.3rem 0.28rem 0.48rem;
+    min-height: 58px;
+    gap: 0.5rem;
+    padding: 0.42rem 0.48rem 0.42rem 0.72rem;
   }
 
   .brand {
     min-width: 0;
     flex-shrink: 1;
-    gap: 0.32rem;
+    gap: 0.5rem;
   }
 
   .brand__emblem {
-    width: 22px;
-    height: 22px;
+    width: 30px;
+    height: 30px;
   }
 
   .brand__text {
@@ -2816,7 +2880,7 @@ html.js-reveal .reveal.is-visible {
   }
 
   .brand__name {
-    font-size: 0.9rem;
+    font-size: 1.24rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -2826,53 +2890,116 @@ html.js-reveal .reveal.is-visible {
   }
 
   .navbar__actions {
-    gap: 0.18rem;
+    gap: 0.36rem;
     flex-shrink: 0;
   }
 
-  .nav-fav-btn {
-    padding: 0.32rem 0.4rem;
-    gap: 0.2rem;
-  }
-
-  .theme-switcher {
-    padding: 2px;
-    gap: 1px;
-  }
-
-  .theme-btn {
-    width: 18px;
-    height: 18px;
-  }
-
-  .theme-swatch {
-    width: 10px;
-    height: 10px;
+  /* Theme swatches already have full labeled buttons in .mobile-nav__themes;
+     hiding the compact swatch cluster in the phone top bar keeps brand,
+     favorites, language buttons, and menu icon spacious and easy to tap. */
+  .navbar__actions .theme-switcher {
+    display: none;
   }
 
   .lang-switcher {
-    padding: 2px;
-    gap: 1px;
+    padding: 3px;
+    gap: 2px;
   }
 
   .lang-btn {
-    font-size: 0.62rem;
-    padding: 0.2rem 0.28rem;
+    font-size: 0.8rem;
+    min-height: 32px;
+    padding: 0.34rem 0.5rem;
   }
 
   .menu-toggle {
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
   }
 
+  .menu-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-nav {
+    margin-top: 0.6rem;
+    padding: 0.8rem;
+  }
+
+  .mobile-nav__link {
+    padding: 0.9rem 1.05rem;
+    font-size: 1.06rem;
+  }
+
+  .mobile-nav__themes {
+    margin-top: 0.55rem;
+    padding: 0.85rem 0.55rem 0.4rem;
+    gap: 0.6rem;
+  }
+
+  .mobile-nav__themes-label {
+    font-size: 0.78rem;
+  }
+
+  .mobile-theme-btn {
+    min-height: 44px;
+    padding: 0.62rem 0.5rem;
+    font-size: 0.84rem;
+    gap: 0.45rem;
+  }
+
+  .mobile-theme-btn .theme-swatch {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+@media (max-width: 430px) {
+  .container,
+  .container--wide {
+    width: calc(100% - 1rem);
+  }
+
+  .navbar__shell {
+    min-height: 56px;
+    gap: 0.38rem;
+    padding: 0.38rem 0.42rem 0.38rem 0.64rem;
+  }
+
+  .brand {
+    gap: 0.44rem;
+  }
+
+  .brand__emblem {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand__name {
+    font-size: 1.15rem;
+  }
+
+  .navbar__actions {
+    gap: 0.3rem;
+  }
+
+  .lang-btn {
+    font-size: 0.76rem;
+    min-height: 32px;
+    padding: 0.32rem 0.44rem;
+  }
+}
+
+@media (max-width: 480px) {
   .hero__layout {
     padding: 1.35rem 1.05rem;
     border-radius: 26px;
   }
 
   .sculpture-stage {
-    padding: 0.7rem;
+    padding: 0.75rem;
     border-radius: 26px;
   }
 
@@ -2892,23 +3019,23 @@ html.js-reveal .reveal.is-visible {
   }
 
   .story-stat {
-    padding: 0.78rem 0.52rem;
+    padding: 0.82rem 0.56rem;
     border-radius: 16px;
   }
 
   .story-stat__num {
-    font-size: 1.18rem;
+    font-size: 1.24rem;
   }
 
   .story-stat__label {
-    font-size: 0.67rem;
+    font-size: 0.76rem;
   }
 
   .filter-pill,
   .cat-pill {
     max-width: 100%;
-    font-size: 0.78rem;
-    padding: 0.48rem 0.88rem;
+    font-size: 0.82rem;
+    padding: 0.52rem 0.94rem;
   }
 
   .room-calc__head-actions {
@@ -2936,27 +3063,65 @@ html.js-reveal .reveal.is-visible {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 0.42rem 0.18rem;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0.48rem 0.24rem;
     border-radius: 14px;
-    font-size: 0.61rem;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     min-width: 0;
     max-width: 100%;
     overflow-wrap: break-word;
   }
 
   .seg-btn .temp-dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
   }
 
   .dock-btn {
-    padding: 0.44rem 0.72rem;
-    font-size: 0.73rem;
+    min-height: 40px;
+    padding: 0.48rem 0.82rem;
+    font-size: 0.78rem;
     min-width: 0;
     max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar__shell {
+    min-height: 54px;
+    gap: 0.32rem;
+    padding: 0.34rem 0.38rem 0.34rem 0.56rem;
+  }
+
+  .brand {
+    gap: 0.38rem;
+  }
+
+  .brand__emblem {
+    width: 26px;
+    height: 26px;
+  }
+
+  .brand__name {
+    font-size: 1.08rem;
+  }
+
+  .navbar__actions {
+    gap: 0.26rem;
+  }
+
+  .lang-btn {
+    font-size: 0.74rem;
+    min-height: 30px;
+    padding: 0.28rem 0.4rem;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
   }
 }
 
@@ -4581,9 +4746,50 @@ body:not(.is-admin) .admin-only {
 }
 
 /* Responsive Additions */
-@media (max-width: 1200px) {
+@media (max-width: 1280px) {
   .nav-fav-btn__label {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-fav-btn {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+
+  .nav-fav-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .nav-fav-btn__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.66rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-fav-btn {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+  }
+
+  .nav-fav-btn svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
@@ -4697,8 +4903,10 @@ body:not(.is-admin) .admin-only {
 }
 
 @media (hover: none), (pointer: coarse) {
-  #luxSmoothTrailCanvas {
-    display: none;
+  #luxSmoothTrailCanvas,
+  #luxCursor,
+  .lux-cursor {
+    display: none !important;
   }
 }
 
@@ -6003,7 +6211,9 @@ html.js-kinetic-text [data-text-reveal='scrub'] .ys-scrub-word.is-lit {
 /* Subtle Scroll-Reactive Editorial Typography Ribbon */
 .ys-kinetic-band {
   position: relative;
+  max-width: 100%;
   overflow: hidden;
+  contain: layout paint;
   padding: 1.05rem 0;
   margin: 0.35rem 0 0.25rem;
   border-top: 1px solid rgba(217, 190, 137, 0.14);
