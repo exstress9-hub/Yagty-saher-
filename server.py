@@ -14,23 +14,249 @@ SQLite tabanlı katalog, site ayarları ve 1 Müdür + 3 Admin yönetim API'si.
 
 from __future__ import annotations
 
+import gzip
+import html as html_lib
 import ipaddress
+import logging
 import mimetypes
+import re
 import socket
 import threading
 import webbrowser
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from backend import config, db, translate
+from backend import config, db, mailer, translate
 from backend.api import admin_router, public_router
 
+log = logging.getLogger("ys.server")
+
 _db_initialized = False
+_index_cache: tuple[tuple[int, int], str] | None = None
+
+_SAFE_HOST_RE = re.compile(r"^[A-Za-z0-9.\-\[\]:]{1,253}$")
+_COMPRESSIBLE_EXACT = frozenset({
+    "application/javascript",
+    "application/json",
+    "application/xml",
+    "image/svg+xml",
+    "model/gltf-binary",
+})
+_GZIP_MIN_BYTES = 500
+_GZIP_MAX_BYTES = 20 * 1024 * 1024
+
+_CSP_HTML = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:; "
+    "img-src 'self' data: blob:; "
+    "media-src 'self' blob:; "
+    "connect-src 'self' data: blob:; "
+    "frame-ancestors 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'"
+)
+
+_FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'>"
+    "<rect width='36' height='36' rx='12' fill='#0c0b0a'/>"
+    "<circle cx='18' cy='18' r='14.5' stroke='#D9BE89' stroke-opacity='0.45' stroke-width='1' fill='none'/>"
+    "<path d='M18 7V11.5M12 14.5C12 12.8 14.5 11.5 18 11.5C21.5 11.5 24 12.8 24 14.5' "
+    "stroke='#EFE0C2' stroke-width='1.2' stroke-linecap='round' fill='none'/>"
+    "<path d='M11.5 14.5H24.5L22.2 20H13.8L11.5 14.5Z' stroke='#D9BE89' stroke-width='1.15' stroke-linejoin='round' fill='none'/>"
+    "<path d='M14.8 20L18 27.5L21.2 20' stroke='#EFE0C2' stroke-width='1.15' stroke-linejoin='round' fill='none'/>"
+    "</svg>"
+)
+
+
+class SelectiveGZipMiddleware:
+    """Sıkıştırılabilir yanıtları (HTML/CSS/JS/JSON/SVG/GLB) gzip ile sıkıştırır;
+    video/mp4, JPEG/PNG/WebP ve 206 Partial Content aralık akışlarına dokunmaz."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    @staticmethod
+    def _is_compressible(content_type: str) -> bool:
+        mime = content_type.split(";", 1)[0].strip().lower()
+        return mime.startswith("text/") or mime in _COMPRESSIBLE_EXACT
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope.get("method") == "HEAD":
+            await self.app(scope, receive, send)
+            return
+
+        accept_enc = ""
+        for k, v in scope.get("headers") or ():
+            if k.lower() == b"accept-encoding":
+                accept_enc = v.decode("latin-1", "ignore").lower()
+                break
+        if "gzip" not in accept_enc:
+            await self.app(scope, receive, send)
+            return
+
+        start_message: Message | None = None
+        should_compress = False
+        body_chunks: list[bytes] = []
+        body_size = 0
+        passed_through = False
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal start_message, should_compress, body_size, passed_through
+
+            if message["type"] == "http.response.start":
+                status = message.get("status", 200)
+                raw_headers = list(message.get("headers") or ())
+                hdrs = {k.lower(): v.decode("latin-1", "ignore") for k, v in raw_headers}
+                ctype = hdrs.get(b"content-type", "")
+                already_enc = b"content-encoding" in hdrs
+                has_range = b"content-range" in hdrs
+                clen_raw = hdrs.get(b"content-length", "")
+                clen = int(clen_raw) if clen_raw.isdigit() else None
+
+                if (
+                    status == 200
+                    and not already_enc
+                    and not has_range
+                    and self._is_compressible(ctype)
+                    and (clen is None or (_GZIP_MIN_BYTES <= clen <= _GZIP_MAX_BYTES))
+                ):
+                    should_compress = True
+                    start_message = message
+                    return
+
+                passed_through = True
+                await send(message)
+                return
+
+            if message["type"] == "http.response.body":
+                if not should_compress or passed_through:
+                    await send(message)
+                    return
+
+                chunk = message.get("body", b"")
+                more = bool(message.get("more_body", False))
+                body_chunks.append(chunk)
+                body_size += len(chunk)
+
+                if body_size > _GZIP_MAX_BYTES:
+                    passed_through = True
+                    should_compress = False
+                    if start_message is not None:
+                        await send(start_message)
+                        start_message = None
+                    await send({"type": "http.response.body", "body": b"".join(body_chunks), "more_body": more})
+                    body_chunks.clear()
+                    return
+
+                if more:
+                    return
+
+                raw_body = b"".join(body_chunks)
+                body_chunks.clear()
+                assert start_message is not None
+                orig_headers = list(start_message.get("headers") or ())
+
+                if len(raw_body) < _GZIP_MIN_BYTES:
+                    await send(start_message)
+                    await send({"type": "http.response.body", "body": raw_body, "more_body": False})
+                    return
+
+                compressed = gzip.compress(raw_body, compresslevel=6)
+                if len(compressed) >= len(raw_body):
+                    await send(start_message)
+                    await send({"type": "http.response.body", "body": raw_body, "more_body": False})
+                    return
+
+                new_headers: list[tuple[bytes, bytes]] = []
+                vary_values: list[str] = []
+                for k, v in orig_headers:
+                    kl = k.lower()
+                    if kl == b"content-length":
+                        continue
+                    if kl == b"vary":
+                        vary_values.append(v.decode("latin-1", "ignore"))
+                        continue
+                    new_headers.append((k, v))
+
+                if not any("accept-encoding" in v.lower() for v in vary_values):
+                    vary_values.append("Accept-Encoding")
+                new_headers.append((b"vary", ", ".join(vary_values).encode("latin-1")))
+                new_headers.append((b"content-encoding", b"gzip"))
+                new_headers.append((b"content-length", str(len(compressed)).encode("ascii")))
+
+                await send({"type": "http.response.start", "status": start_message["status"], "headers": new_headers})
+                await send({"type": "http.response.body", "body": compressed, "more_body": False})
+                return
+
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
+def _is_https_request(request: Request) -> bool:
+    xfp = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if xfp in ("https", "http"):
+        return xfp == "https"
+    return request.url.scheme == "https"
+
+
+def _public_base_url(request: Request) -> str:
+    if config.SITE_URL.startswith(("http://", "https://")):
+        return config.SITE_URL
+    proto = "https" if _is_https_request(request) else "http"
+    host = request.headers.get("x-forwarded-host", "").split(",")[0].strip() or request.headers.get("host", "").strip()
+    if host and _SAFE_HOST_RE.fullmatch(host):
+        return f"{proto}://{host}"
+    return f"{proto}://127.0.0.1:{config.PORT}"
+
+
+def _render_index_html(request: Request) -> str:
+    global _index_cache
+    index_path = config.BASE_DIR / "index.html"
+    if not index_path.is_file():
+        raise HTTPException(status_code=404, detail="index.html not found")
+    st = index_path.stat()
+    sig = (st.st_mtime_ns, st.st_size)
+    if _index_cache is None or _index_cache[0] != sig:
+        _index_cache = (sig, index_path.read_text(encoding="utf-8"))
+    html_text = _index_cache[1]
+    base = _public_base_url(request)
+    safe_base = html_lib.escape(base, quote=True)
+    safe_home = f"{safe_base}/"
+    safe_og_img = f"{safe_base}/assets/images/studio-avize1-dual.jpg"
+    html_text = html_text.replace('<link rel="canonical" href="/" />', f'<link rel="canonical" href="{safe_home}" />', 1)
+    html_text = html_text.replace('<meta property="og:url" content="/" />', f'<meta property="og:url" content="{safe_home}" />', 1)
+    html_text = html_text.replace(
+        '<meta property="og:image" content="assets/images/studio-avize1-dual.jpg" />',
+        f'<meta property="og:image" content="{safe_og_img}" />',
+        1,
+    )
+    html_text = html_text.replace(
+        '<meta name="twitter:image" content="assets/images/studio-avize1-dual.jpg" />',
+        f'<meta name="twitter:image" content="{safe_og_img}" />',
+        1,
+    )
+    html_text = html_text.replace(
+        '"url": "/",',
+        f'"url": "{safe_home}",',
+        1,
+    )
+    html_text = html_text.replace(
+        '"image": "assets/images/studio-avize1-dual.jpg",',
+        f'"image": "{safe_og_img}",',
+        1,
+    )
+    return html_text
 
 
 def _ensure_upload_dirs() -> None:
@@ -88,19 +314,47 @@ app = FastAPI(
 
 @app.middleware("http")
 async def security_and_cache_headers(request: Request, call_next):
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("Unhandled server error on %s %s", request.method, request.url.path)
+        if request.url.path.startswith("/api/"):
+            response = JSONResponse(status_code=500, content={"detail": {"error": "server_error"}})
+        else:
+            response = PlainTextResponse("Internal Server Error", status_code=500)
+
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if _is_https_request(request):
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+
+    ctype = (response.headers.get("content-type") or "").lower()
+    if ctype.startswith("text/html"):
+        response.headers.setdefault("Content-Security-Policy", _CSP_HTML)
+
     path = request.url.path
     if path in ("/", "/index.html") or path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     elif path.startswith(("/css/", "/js/")):
         # ETag doğrulamalı yeniden kontrol: mobil tarayıcılarda eski CSS/JS önbellekte kalmaz
         response.headers["Cache-Control"] = "no-cache"
-    elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/")):
+    elif path.startswith("/uploads/"):
+        # Yüklenen dosyalar rastgele UUID adına sahiptir -> güvenle uzun önbelleklenebilir
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/")) or path in (
+        "/favicon.ico",
+        "/favicon.svg",
+        "/robots.txt",
+        "/sitemap.xml",
+    ):
         response.headers["Cache-Control"] = "public, max-age=86400"
     return response
+
+
+# Dış katman: HTML/CSS/JS/JSON/GLB yanıtlarını sıkıştırır, video Range/JPEG'e dokunmaz
+app.add_middleware(SelectiveGZipMiddleware)
 
 
 _NOT_FOUND_HTML = """<!DOCTYPE html>
@@ -108,6 +362,7 @@ _NOT_FOUND_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>404 — Ýagty Şäher</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
@@ -182,13 +437,59 @@ if _optimized_dir is not None:
     app.mount("/optimized", StaticFiles(directory=str(_optimized_dir)), name="optimized")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+@app.get("/favicon.svg", include_in_schema=False)
+def serve_favicon() -> Response:
+    return Response(content=_FAVICON_SVG, media_type="image/svg+xml")
+
+
+@app.head("/favicon.ico", include_in_schema=False)
+@app.head("/favicon.svg", include_in_schema=False)
+def serve_favicon_head() -> Response:
+    return Response(status_code=200, media_type="image/svg+xml")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def serve_robots(request: Request) -> PlainTextResponse:
+    base = _public_base_url(request)
+    body = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n"
+    return PlainTextResponse(content=body)
+
+
+@app.head("/robots.txt", include_in_schema=False)
+def serve_robots_head() -> Response:
+    return Response(status_code=200, media_type="text/plain; charset=utf-8")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def serve_sitemap(request: Request) -> Response:
+    base = html_lib.escape(_public_base_url(request), quote=True)
+    index_path = config.BASE_DIR / "index.html"
+    mtime = index_path.stat().st_mtime if index_path.is_file() else datetime.now(timezone.utc).timestamp()
+    lastmod = datetime.fromtimestamp(mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{base}/</loc>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml; charset=utf-8")
+
+
+@app.head("/sitemap.xml", include_in_schema=False)
+def serve_sitemap_head() -> Response:
+    return Response(status_code=200, media_type="application/xml; charset=utf-8")
+
+
 @app.get("/", include_in_schema=False)
 @app.get("/index.html", include_in_schema=False)
-def serve_index() -> FileResponse:
-    index_path = config.BASE_DIR / "index.html"
-    if not index_path.exists():
-        raise HTTPException(status_code=404, detail="index.html not found")
-    return FileResponse(str(index_path), media_type="text/html; charset=utf-8")
+def serve_index(request: Request) -> HTMLResponse:
+    return HTMLResponse(content=_render_index_html(request))
 
 
 @app.head("/", include_in_schema=False)
@@ -225,7 +526,10 @@ if __name__ == "__main__":
     else:
         print(f"Salgy      : http://{config.HOST}:{config.PORT}")
     print(f"Harytlar   : {product_count} önüm (SQLite)")
-    print(f"E-poçta 2FA: {'AÇYK -> ' + config.ADMIN_CODE_EMAIL if (config.SMTP_USER and config.SMTP_PASS and config.ADMIN_CODE_EMAIL) else 'TEST MODY (kod konsola ýazylar)'}")
+    mail_provider = mailer.active_provider()
+    print(
+        f"E-poçta 2FA: {'AÇYK [' + mail_provider.upper() + '] -> ' + config.ADMIN_CODE_EMAIL if (mailer.is_configured() and config.ADMIN_CODE_EMAIL) else 'TEST MODY (kod konsola ýazylar)'}"
+    )
     print(f"Terjime AI : {'AÇYK (' + config.GEMINI_MODEL + ')' if translate.is_enabled() else 'ÝAPYK (GEMINI_API_KEY ýok)'}")
     if not has_director:
         print("-" * 60)

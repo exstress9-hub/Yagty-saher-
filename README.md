@@ -44,7 +44,7 @@ flowchart TD
   end
 
   subgraph group_external["External Integrations"]
-    node_smtp{{"SMTP Service (Gmail 2FA)"}}
+    node_smtp{{"Email API / SMTP (Resend, Brevo, Gmail)"}}
     node_gemini{{"Google Gemini API"}}
   end
 
@@ -146,7 +146,7 @@ Open `http://127.0.0.1:8000` (health check at `/api/health`).
 │   ├── api.py                 # Public (/api/*) and Admin (/api/admin/*) routers
 │   ├── config.py              # Environment / .env loader, limits, STORAGE_DIR paths
 │   ├── db.py                  # SQLite schema, migrations, seeding, audit helper
-│   ├── mailer.py              # Gmail/SMTP 2FA & device approval mailer
+│   ├── mailer.py              # Resend/Brevo HTTPS API & SMTP 2FA / device approval mailer
 │   ├── security.py            # scrypt hashing, session/device tokens, brute-force throttle
 │   ├── translate.py           # Optional Google Gemini TM -> RU/EN translator
 │   └── seed_products.json     # Default catalog seeded on first boot

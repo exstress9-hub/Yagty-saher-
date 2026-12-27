@@ -226,7 +226,7 @@
         request_rejected: 'Giriş arzaňyz Müdür tarapyndan ret edildi.',
         resend_wait: 'Täzeden ugratmak üçin garaşyň:',
         resend_limit: 'Kod ugratmak çägine ýetildi, täzeden başlaň.',
-        mail_failed: 'E-poçta ugradylyp bilinmedi (.env SMTP sazlamalaryny barlaň).',
+        mail_failed: 'E-poçta ugradylyp bilinmedi (RESEND_API_KEY / SMTP sazlamalaryny barlaň).',
         not_authenticated: 'Oturym ýapyldy, täzeden giriň.',
         director_only: 'Bu hereket diňe Müdür üçin.',
         director_device_locked: 'Müdür hasaby diňe gulplanan Müdür enjamyndan açylyp bilner!',
@@ -513,7 +513,7 @@
         request_rejected: 'Заявка отклонена Директором.',
         resend_wait: 'Подождите перед повторной отправкой:',
         resend_limit: 'Превышен лимит отправки кода, начните заново.',
-        mail_failed: 'Не удалось отправить письмо (проверьте SMTP в .env).',
+        mail_failed: 'Не удалось отправить письмо (проверьте RESEND_API_KEY / SMTP).',
         not_authenticated: 'Сессия завершена, войдите снова.',
         director_only: 'Доступно только Директору.',
         director_device_locked: 'Вход Директора разрешён только с закреплённого устройства!',
@@ -800,7 +800,7 @@
         request_rejected: 'Your device request was rejected by the Director.',
         resend_wait: 'Please wait before resending:',
         resend_limit: 'Resend limit reached, please start over.',
-        mail_failed: 'Could not send email (check SMTP settings in .env).',
+        mail_failed: 'Could not send email (check RESEND_API_KEY / SMTP settings).',
         not_authenticated: 'Session ended, please sign in again.',
         director_only: 'Director access required.',
         director_device_locked: 'Director login is only allowed from the locked Director device!',
@@ -1115,57 +1115,60 @@
     }
   }
 
+  async function pollLiveOnce() {
+    if (!state.user || document.hidden) return;
+    if (isDirector()) {
+      try {
+        const sum = await api('/api/admin/slots/summary');
+        const nextCount = Number(sum?.pending_count || 0);
+        const prevCount = state.pendingRequestsCount;
+        state.pendingRequestsCount = nextCount;
+        if (nextCount > prevCount) {
+          toast(L().pendingToast, 'info');
+        }
+        renderDock();
+        if (
+          state.openModal === 'dashboard' &&
+          state.activeTab === 'slots' &&
+          !state.assignSlotNumber &&
+          !state.editSlotData &&
+          !state.confirmData
+        ) {
+          const res = await api('/api/admin/slots');
+          state.slotsData = res;
+          state.pendingRequestsCount = (res.pending_requests || []).length;
+          rerenderAll();
+        } else if (state.openModal === 'dashboard' && nextCount !== prevCount) {
+          const pill = document.getElementById('ysAdmSlotsTabPill');
+          if (pill) {
+            pill.textContent = String(nextCount);
+            pill.hidden = nextCount <= 0;
+          }
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    } else {
+      // Admin cihazı: canlı çevrimiçi durumu bildirir ve Dondurma / İşten Çıkarma anında oturumu keser
+      try {
+        const data = await api('/api/admin/session');
+        if (!data || !data.authenticated) {
+          handleSessionLost(data?.reason || null);
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    }
+  }
+
   function startLivePolling() {
     stopLivePolling();
     if (!state.user) return;
-    if (isDirector()) {
-      state.livePollId = window.setInterval(async () => {
-        if (!state.user || !isDirector()) return stopLivePolling();
-        try {
-          const sum = await api('/api/admin/slots/summary');
-          const nextCount = Number(sum?.pending_count || 0);
-          const prevCount = state.pendingRequestsCount;
-          state.pendingRequestsCount = nextCount;
-          if (nextCount > prevCount) {
-            toast(L().pendingToast, 'info');
-          }
-          renderDock();
-          if (
-            state.openModal === 'dashboard' &&
-            state.activeTab === 'slots' &&
-            !state.assignSlotNumber &&
-            !state.editSlotData &&
-            !state.confirmData
-          ) {
-            const res = await api('/api/admin/slots');
-            state.slotsData = res;
-            state.pendingRequestsCount = (res.pending_requests || []).length;
-            rerenderAll();
-          } else if (state.openModal === 'dashboard' && nextCount !== prevCount) {
-            const pill = document.getElementById('ysAdmSlotsTabPill');
-            if (pill) {
-              pill.textContent = String(nextCount);
-              pill.hidden = nextCount <= 0;
-            }
-          }
-        } catch {
-          // ignore transient poll errors
-        }
-      }, 5000);
-    } else {
-      // Admin cihazı: canlı çevrimiçi durumu bildirir ve Dondurma / İşten Çıkarma anında oturumu keser
-      state.livePollId = window.setInterval(async () => {
-        if (!state.user || isDirector()) return stopLivePolling();
-        try {
-          const data = await api('/api/admin/session');
-          if (!data || !data.authenticated) {
-            handleSessionLost(data?.reason || null);
-          }
-        } catch {
-          // ignore transient network errors
-        }
-      }, 8000);
-    }
+    const intervalMs = isDirector() ? 5000 : 8000;
+    state.livePollId = window.setInterval(() => {
+      if (!state.user) return stopLivePolling();
+      pollLiveOnce();
+    }, intervalMs);
   }
 
   async function checkSession() {
@@ -1331,7 +1334,13 @@
       parts.push(renderConfirmHtml());
     }
     root.innerHTML = parts.join('');
-    document.body.classList.toggle('modal-open', parts.length > 0);
+    const publicModalOpen = Boolean(
+      (document.getElementById('productModal') && !document.getElementById('productModal').hidden) ||
+      (document.getElementById('favoritesModal') && !document.getElementById('favoritesModal').hidden) ||
+      (document.getElementById('policyModal') && !document.getElementById('policyModal').hidden) ||
+      document.getElementById('showroomStage')?.classList.contains('is-fullscreen')
+    );
+    document.body.classList.toggle('modal-open', parts.length > 0 || publicModalOpen);
     if (state.lockUntil > Date.now() || state.resendUntil > Date.now()) {
       startCountdownTick();
     }
@@ -1368,6 +1377,9 @@
     const isNewDevice = state.loginMode === 'new_device';
     const lockActive = state.lockUntil > Date.now();
     const lockText = lockActive ? `${t.err.locked} ${formatSeconds((state.lockUntil - Date.now()) / 1000)}` : '';
+    const resendLeft = state.resendUntil > Date.now() ? Math.ceil((state.resendUntil - Date.now()) / 1000) : 0;
+    const resendAttr = resendLeft > 0 ? ' disabled' : '';
+    const resendLabel = resendLeft > 0 ? `${t.resendBtn} (${resendLeft}s)` : t.resendBtn;
     const title = isApproval ? t.approvalTitle : (isCode ? t.codeTitle : t.loginTitle);
 
     let bodyContent = '';
@@ -1396,7 +1408,7 @@
         </form>
         <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:space-between">
           <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-back-login>${esc(t.backBtn)}</button>
-          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend-req>${esc(t.resendBtn)}</button>
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend-req${resendAttr}>${esc(resendLabel)}</button>
         </div>`;
     } else if (isCode) {
       bodyContent = `
@@ -1409,7 +1421,7 @@
         </form>
         <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:space-between">
           <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-back-login>${esc(t.backBtn)}</button>
-          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend>${esc(t.resendBtn)}</button>
+          <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysAdmResendBtn" data-adm-resend${resendAttr}>${esc(resendLabel)}</button>
         </div>`;
     } else {
       bodyContent = `
@@ -2789,9 +2801,12 @@
     try {
       const res = await api('/api/admin/settings', { method: 'PUT', json: payload });
       state.settings = res.settings;
-      window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: res.settings }));
       const app = getApp();
-      if (app && typeof app.applySiteSettings === 'function') app.applySiteSettings(res.settings);
+      if (app && typeof app.applySiteSettings === 'function') {
+        app.applySiteSettings(res.settings);
+      } else {
+        window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: res.settings }));
+      }
       toast(L().savedOk, 'success');
     } catch (err) {
       toast(errMsg(err), 'error');
@@ -2818,13 +2833,27 @@
     };
     const kind = kindMap[target];
     if (!kind) return;
+    const limits = state.features.limits || { image_mb: 8, model_mb: 50, video_mb: 150 };
+    const limitMb = kind === 'video' ? limits.video_mb : kind === 'model' ? limits.model_mb : limits.image_mb;
+    if (limitMb && file.size > limitMb * 1024 * 1024) {
+      toast(errMsg({ error: 'file_too_large', max_mb: limitMb }), 'error');
+      return;
+    }
+    const labelEl = input.closest('label');
+    if (labelEl) {
+      labelEl.style.pointerEvents = 'none';
+      labelEl.style.opacity = '0.6';
+    }
     try {
       const res = await uploadFile(kind, file);
       const url = res.url;
       if (target === 'prod-image') {
-        document.getElementById('ysEdImg').value = url;
-        document.getElementById('ysEdImgPath').textContent = url;
-        document.getElementById('ysEdImgPrev').src = url;
+        const valEl = document.getElementById('ysEdImg');
+        const pathEl = document.getElementById('ysEdImgPath');
+        const prevEl = document.getElementById('ysEdImgPrev');
+        if (valEl) valEl.value = url;
+        if (pathEl) pathEl.textContent = url;
+        if (prevEl) prevEl.src = url;
       } else if (target === 'prod-gallery') {
         const list = document.getElementById('ysEdGalleryList');
         if (list) {
@@ -2837,28 +2866,44 @@
           list.appendChild(item);
         }
       } else if (target === 'prod-model') {
-        document.getElementById('ysEdGlbPath').value = url;
-        document.getElementById('ysEdGlbLabel').textContent = url;
+        const pathValEl = document.getElementById('ysEdGlbPath');
+        const labelPathEl = document.getElementById('ysEdGlbLabel');
+        if (pathValEl) pathValEl.value = url;
+        if (labelPathEl) labelPathEl.textContent = url;
         const sel = document.getElementById('ysEdModel3d');
         if (sel) sel.value = '';
         const clr = document.getElementById('ysEdGlbClear');
         if (clr) clr.hidden = false;
       } else if (target === 'video') {
-        document.getElementById('ysSetVideo').value = url;
-        document.getElementById('ysSetVideoPath').textContent = url;
-        document.getElementById('ysSetVideoPrev').src = url;
+        const valEl = document.getElementById('ysSetVideo');
+        const pathEl = document.getElementById('ysSetVideoPath');
+        const prevEl = document.getElementById('ysSetVideoPrev');
+        if (valEl) valEl.value = url;
+        if (pathEl) pathEl.textContent = url;
+        if (prevEl) prevEl.src = url;
       } else if (target === 'poster') {
-        document.getElementById('ysSetPoster').value = url;
-        document.getElementById('ysSetPosterPath').textContent = url;
-        document.getElementById('ysSetPosterPrev').src = url;
+        const valEl = document.getElementById('ysSetPoster');
+        const pathEl = document.getElementById('ysSetPosterPath');
+        const prevEl = document.getElementById('ysSetPosterPrev');
+        if (valEl) valEl.value = url;
+        if (pathEl) pathEl.textContent = url;
+        if (prevEl) prevEl.src = url;
       } else if (target === 'atelier') {
-        document.getElementById('ysSetAtelier').value = url;
-        document.getElementById('ysSetAtelierPath').textContent = url;
-        document.getElementById('ysSetAtelierPrev').src = url;
+        const valEl = document.getElementById('ysSetAtelier');
+        const pathEl = document.getElementById('ysSetAtelierPath');
+        const prevEl = document.getElementById('ysSetAtelierPrev');
+        if (valEl) valEl.value = url;
+        if (pathEl) pathEl.textContent = url;
+        if (prevEl) prevEl.src = url;
       }
       toast(L().uploadedOk, 'success');
     } catch (err) {
       toast(errMsg(err), 'error');
+    } finally {
+      if (labelEl && labelEl.isConnected) {
+        labelEl.style.pointerEvents = '';
+        labelEl.style.opacity = '';
+      }
     }
   }
 
@@ -3302,6 +3347,13 @@
       if (lang && I18N[lang] && state.lang !== lang) {
         state.lang = lang;
         rerenderAll();
+      }
+    });
+
+    // Sekmeye geri dönünce anında canlı durum kontrolü
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && state.user) {
+        pollLiveOnce();
       }
     });
   }

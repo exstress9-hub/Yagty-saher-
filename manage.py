@@ -310,20 +310,30 @@ def cmd_status(_args: argparse.Namespace) -> int:
     print(f"Bağlı admin cihaz: {admin_devs}/{config.MAX_ADMINS} (bekleyen başvuru: {pending_reqs})")
     print(f"Ürün sayısı      : {products}")
     print(f"İşlem kaydı      : {audits}")
+    provider = mailer.active_provider()
+    if provider == "resend":
+        mail_status = f"Hazır (Resend HTTPS API · {config.RESEND_FROM})"
+    elif provider == "brevo":
+        mail_status = f"Hazır (Brevo HTTPS API · {config.BREVO_FROM_EMAIL or config.ADMIN_CODE_EMAIL})"
+    elif provider == "smtp":
+        mail_status = f"Hazır (SMTP · {config.SMTP_USER})"
+    else:
+        mail_status = f"Ayarlı değil (DEV_PRINT_CODES={config.DEV_PRINT_CODES})"
     print(f"Kod e-postası    : {config.ADMIN_CODE_EMAIL}")
-    print(f"SMTP yapılandırma: {'Hazır (' + config.SMTP_USER + ')' if (config.SMTP_USER and config.SMTP_PASS) else 'Ayarlı değil (DEV_PRINT_CODES=' + str(config.DEV_PRINT_CODES) + ')'}")
+    print(f"E-posta sağlayıcı: {mail_status}")
     print(f"Gemini çeviri    : {'Hazır (' + config.GEMINI_MODEL + ')' if translate.is_enabled() else 'Kapalı (GEMINI_API_KEY yok)'}")
     print(f"COOKIE_SECURE    : {config.COOKIE_SECURE}")
     return 0
 
 
 def cmd_test_mail(_args: argparse.Namespace) -> int:
-    print(f"Test e-postası gönderiliyor -> {config.ADMIN_CODE_EMAIL} ...")
+    provider = mailer.active_provider()
+    print(f"Test e-postası gönderiliyor [{provider.upper()}] -> {config.ADMIN_CODE_EMAIL} ...")
     try:
         mailer.send_mail(
             config.ADMIN_CODE_EMAIL,
-            "Ýagty Şäher — SMTP Test",
-            "Bu test e-postasıdır. Gmail SMTP bağlantısı sorunsuz çalışıyor.",
+            "Ýagty Şäher — E-posta Test",
+            f"Bu test e-postasıdır. E-posta bağlantısı ({provider.upper()}) sorunsuz çalışıyor.",
         )
     except mailer.MailError as exc:
         print(f"HATA: {exc}")

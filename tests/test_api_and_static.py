@@ -62,9 +62,13 @@ class TestSyntaxAndCompilation(unittest.TestCase):
     def test_python_files_compile(self) -> None:
         py_files = [
             REPO_ROOT / "server.py",
+            REPO_ROOT / "manage.py",
             REPO_ROOT / "backend" / "api.py",
-            REPO_ROOT / "backend" / "mailer.py",
+            REPO_ROOT / "backend" / "config.py",
             REPO_ROOT / "backend" / "db.py",
+            REPO_ROOT / "backend" / "mailer.py",
+            REPO_ROOT / "backend" / "security.py",
+            REPO_ROOT / "backend" / "translate.py",
         ]
         for path in py_files:
             with self.subTest(file=str(path)):
@@ -250,6 +254,210 @@ class TestBackendAPIAndInquiryRetirement(unittest.TestCase):
         admin_js = (REPO_ROOT / "js" / "admin-panel.js").read_text(encoding="utf-8")
         self.assertNotIn("tabInquiries", admin_js)
         self.assertNotIn("new_inquiries_count", admin_js)
+
+
+class TestProductionReadinessSecurityAndSEO(unittest.TestCase):
+    """Pre-launch security, SEO, compression, range-streaming, and auth/CSRF checks."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._client_cm = TestClient(server.app)
+        cls.client = cls._client_cm.__enter__()
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._client_cm.__exit__(None, None, None)
+
+    def test_sensitive_files_not_exposed(self) -> None:
+        secret_paths = [
+            "/.env",
+            "/.env.example",
+            "/data/app.db",
+            "/data/secret.key",
+            "/server.py",
+            "/manage.py",
+            "/backend/config.py",
+            "/backend/api.py",
+            "/uploads/../data/secret.key",
+            "/assets/../../.env",
+        ]
+        for path in secret_paths:
+            with self.subTest(path=path):
+                res = self.client.get(path)
+                self.assertEqual(res.status_code, 404, f"{path} must return 404, got {res.status_code}")
+
+    def test_seo_routes_and_absolute_og_urls(self) -> None:
+        hdrs = {"host": "yagtysaher.tm", "x-forwarded-proto": "https"}
+
+        home = self.client.get("/", headers=hdrs)
+        self.assertEqual(home.status_code, 200)
+        body = home.text
+        self.assertIn('<link rel="canonical" href="https://yagtysaher.tm/" />', body)
+        self.assertIn('<meta property="og:url" content="https://yagtysaher.tm/" />', body)
+        self.assertIn('<meta property="og:image" content="https://yagtysaher.tm/assets/images/studio-avize1-dual.jpg" />', body)
+        self.assertIn('<meta name="twitter:image" content="https://yagtysaher.tm/assets/images/studio-avize1-dual.jpg" />', body)
+
+        # Structured data must parse as valid JSON with official Schema.org type
+        ld_match = re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', body)
+        self.assertIsNotNone(ld_match, "Missing JSON-LD structured data")
+        ld = json.loads(ld_match.group(1))
+        self.assertEqual(ld["@type"], "HomeGoodsStore")
+        self.assertEqual(ld["url"], "https://yagtysaher.tm/")
+        self.assertEqual(ld["image"], "https://yagtysaher.tm/assets/images/studio-avize1-dual.jpg")
+        self.assertIn("geo", ld)
+
+        # Security headers including CSP and HTTPS-only HSTS
+        self.assertEqual(home.headers.get("x-content-type-options"), "nosniff")
+        self.assertEqual(home.headers.get("x-frame-options"), "SAMEORIGIN")
+        self.assertEqual(home.headers.get("referrer-policy"), "strict-origin-when-cross-origin")
+        self.assertIn("camera=()", home.headers.get("permissions-policy", ""))
+        self.assertIn("default-src 'self'", home.headers.get("content-security-policy", ""))
+        self.assertIn("max-age=31536000", home.headers.get("strict-transport-security", ""))
+
+        # Plain HTTP must NOT emit HSTS
+        home_http = self.client.get("/", headers={"host": "127.0.0.1:8000"})
+        self.assertNotIn("strict-transport-security", home_http.headers)
+
+        # robots.txt, sitemap.xml, favicon.ico & HEAD support
+        robots = self.client.get("/robots.txt", headers=hdrs)
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn("Disallow: /api/", robots.text)
+        self.assertIn("Sitemap: https://yagtysaher.tm/sitemap.xml", robots.text)
+        self.assertEqual(self.client.head("/robots.txt", headers=hdrs).status_code, 200)
+
+        sitemap = self.client.get("/sitemap.xml", headers=hdrs)
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertIn("<loc>https://yagtysaher.tm/</loc>", sitemap.text)
+        self.assertEqual(self.client.head("/sitemap.xml", headers=hdrs).status_code, 200)
+
+        fav = self.client.get("/favicon.ico")
+        self.assertEqual(fav.status_code, 200)
+        self.assertIn("svg", fav.headers.get("content-type", ""))
+        self.assertEqual(self.client.head("/favicon.ico").status_code, 200)
+
+        # 404 page includes noindex
+        not_found = self.client.get("/nonexistent-page-xyz", headers={"accept": "text/html"})
+        self.assertEqual(not_found.status_code, 404)
+        self.assertIn('name="robots" content="noindex"', not_found.text)
+
+    def test_selective_gzip_and_video_range_streaming(self) -> None:
+        # Compressible assets (HTML, CSS, JS, GLB, JSON) should be gzipped
+        for path in ("/", "/css/style.css", "/js/main.js", "/OPTIMIZED/avize1.glb", "/api/catalog"):
+            with self.subTest(path=path):
+                res = self.client.get(path, headers={"Accept-Encoding": "gzip"})
+                self.assertEqual(res.status_code, 200)
+                self.assertEqual(res.headers.get("content-encoding"), "gzip", f"Expected gzip on {path}")
+                self.assertIn("accept-encoding", res.headers.get("vary", "").lower())
+
+        # Already-compressed media & 206 video Range requests must NOT be gzipped
+        jpg = self.client.get("/assets/images/studio-avize1-dual.jpg", headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(jpg.status_code, 200)
+        self.assertNotEqual(jpg.headers.get("content-encoding"), "gzip")
+
+        mp4_range = self.client.get(
+            "/assets/videos/showroom.mp4",
+            headers={"Range": "bytes=0-1023", "Accept-Encoding": "gzip"},
+        )
+        self.assertEqual(mp4_range.status_code, 206)
+        self.assertNotEqual(mp4_range.headers.get("content-encoding"), "gzip")
+        self.assertEqual(len(mp4_range.content), 1024)
+
+    def test_admin_auth_and_csrf_guards(self) -> None:
+        # Unauthenticated admin reads must return 401
+        for path in ("/api/admin/products", "/api/admin/settings", "/api/admin/slots", "/api/admin/audit"):
+            with self.subTest(unauth=path):
+                res = self.client.get(path)
+                self.assertEqual(res.status_code, 401)
+
+        # Missing CSRF header must return 403
+        no_csrf = self.client.post("/api/admin/login", json={"username": "x", "password": "y"})
+        self.assertEqual(no_csrf.status_code, 403)
+
+        # Cross-origin POST must return 403 even with CSRF header
+        cross_origin = self.client.post(
+            "/api/admin/login",
+            json={"username": "x", "password": "y"},
+            headers={"X-YS-Request": "1", "Origin": "https://evil.example", "Host": "yagtysaher.tm"},
+        )
+        self.assertEqual(cross_origin.status_code, 403)
+
+
+class TestMailerProviders(unittest.TestCase):
+    """Verify Resend/Brevo HTTPS API priority, headers, error wrapping, and fallback behavior."""
+
+    def test_resend_priority_and_request_shape(self) -> None:
+        from unittest import mock
+        from backend import config as cfg, mailer
+
+        captured: dict[str, object] = {}
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self) -> bytes:
+                return b'{"id":"email_123"}'
+
+        def _fake_urlopen(req, context=None, timeout=None):
+            captured["url"] = req.full_url
+            captured["headers"] = {k.lower(): v for k, v in req.header_items()}
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            captured["timeout"] = timeout
+            return _FakeResp()
+
+        with (
+            mock.patch.object(cfg, "MAIL_PROVIDER", "auto"),
+            mock.patch.object(cfg, "RESEND_API_KEY", "re_test_key"),
+            mock.patch.object(cfg, "RESEND_FROM", "Yagty Saher <onboarding@resend.dev>"),
+            mock.patch.object(cfg, "BREVO_API_KEY", ""),
+            mock.patch.object(cfg, "SMTP_USER", "user@gmail.com"),
+            mock.patch.object(cfg, "SMTP_PASS", "app-pass"),
+            mock.patch.object(cfg, "ADMIN_CODE_EMAIL", "owner@gmail.com"),
+            mock.patch.object(cfg, "DEV_PRINT_CODES", False),
+            mock.patch("urllib.request.urlopen", side_effect=_fake_urlopen),
+        ):
+            self.assertEqual(mailer.active_provider(), "resend")
+            self.assertTrue(mailer.is_configured())
+            mailer.send_login_code("123456", "Mudir", "director", "127.0.0.1", "Chrome", 10)
+
+        self.assertEqual(captured["url"], "https://api.resend.com/emails")
+        headers = captured["headers"]
+        self.assertIsInstance(headers, dict)
+        self.assertEqual(headers["authorization"], "Bearer re_test_key")
+        self.assertEqual(headers["content-type"], "application/json")
+        self.assertTrue(headers.get("user-agent", "").startswith("YagtySaher"))
+        body = captured["body"]
+        self.assertIsInstance(body, dict)
+        self.assertEqual(body["to"], ["owner@gmail.com"])
+        self.assertEqual(body["from"], "Yagty Saher <onboarding@resend.dev>")
+        self.assertIn("123456", body["subject"])
+        self.assertIn("123456", body["html"])
+
+    def test_resend_http_error_raises_mail_error(self) -> None:
+        import io
+        import urllib.error
+        from unittest import mock
+        from backend import config as cfg, mailer
+
+        err = urllib.error.HTTPError(
+            "https://api.resend.com/emails",
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(b'{"message":"forbidden"}'),
+        )
+        with (
+            mock.patch.object(cfg, "MAIL_PROVIDER", "auto"),
+            mock.patch.object(cfg, "RESEND_API_KEY", "re_bad"),
+            mock.patch.object(cfg, "RESEND_FROM", "Yagty Saher <onboarding@resend.dev>"),
+            mock.patch("urllib.request.urlopen", side_effect=err),
+        ):
+            with self.assertRaises(mailer.MailError) as ctx:
+                mailer.send_mail("owner@gmail.com", "Test", "Body")
+            self.assertIn("403", str(ctx.exception))
 
 
 if __name__ == "__main__":

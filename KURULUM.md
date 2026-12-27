@@ -177,7 +177,7 @@ sudo certbot --nginx -d alanadiniz.com -d www.alanadiniz.com
 
 - **Start Command:** `uvicorn server:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*`
 - **Health Check Path:** `/api/health`
-- **Ortam değişkenleri:** `COOKIE_SECURE=1`, `OPEN_BROWSER=0`, `FORWARDED_ALLOW_IPS=*`, `STORAGE_DIR=/var/data` (Render) veya `/data` (Railway), `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_CODE_EMAIL`, `SECRET_KEY`, `GEMINI_API_KEY`, ayrıca ilk kurulumda terminal olmadan Müdür oluşturmak için `DIRECTOR_USERNAME`, `DIRECTOR_PASSWORD`, `DIRECTOR_DISPLAY_NAME`.
+- **Ortam değişkenleri:** `COOKIE_SECURE=1`, `OPEN_BROWSER=0`, `FORWARDED_ALLOW_IPS=*`, `STORAGE_DIR=/var/data` (Render) veya `/data` (Railway), `RESEND_API_KEY` (Render ücretsiz katman SMTP portları 25/465/587'yi engellediği için HTTPS 443 üzerinden mail göndermek için **zorunlu**; alternatif olarak `BREVO_API_KEY`), `RESEND_FROM=Yagty Saher <onboarding@resend.dev>` (veya doğrulanmış alan adınız), `ADMIN_CODE_EMAIL`, `SECRET_KEY`, `GEMINI_API_KEY`, ayrıca ilk kurulumda terminal olmadan Müdür oluşturmak için `DIRECTOR_USERNAME`, `DIRECTOR_PASSWORD`, `DIRECTOR_DISPLAY_NAME`. Ücretli planda klasik SMTP kullanmak isterseniz `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS` de desteklenir.
 - **Önemli (Kalıcı Disk / Volume):** Render ve Railway tek servise tek bir kalıcı disk bağlar. Diski `/var/data` (Render) veya `/data` (Railway) yoluna bağlayıp `STORAGE_DIR` değişkenini aynı yola ayarladığınızda hem SQLite veritabanı (`data/app.db`) hem de yüklenen dosyalar (`uploads/`) yeniden dağıtımlarda korunur. SQLite kullandığı için tek worker (`--workers 1`, varsayılan) kullanın.
 
 ---

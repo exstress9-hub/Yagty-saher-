@@ -390,11 +390,15 @@ def _finalize_device_request(
     Transaction dışına çıkıldığında commit edilsin diye (result, error) çifti döner.
     """
     ip = client_ip(request)
+    existing_dev_owner = security.find_device_owner(conn, request.cookies.get(config.DEVICE_COOKIE))
     if req["kind"] == "bind_existing":
         user_row = conn.execute("SELECT * FROM users WHERE id = ?", (req["user_id"],)).fetchone()
         if not user_row or user_row["role"] != "admin":
             conn.execute("UPDATE device_requests SET status = 'expired' WHERE id = ?", (req["id"],))
             return None, fail(400, "request_expired")
+        if existing_dev_owner and existing_dev_owner["id"] != user_row["id"]:
+            conn.execute("UPDATE device_requests SET status = 'expired' WHERE id = ?", (req["id"],))
+            return None, fail(403, "device_already_bound")
         if not user_row["is_active"]:
             return None, fail(403, "account_frozen")
         if security.get_user_bound_device(conn, user_row["id"]):
@@ -414,6 +418,9 @@ def _finalize_device_request(
         )
 
     # kind == 'new_device'
+    if existing_dev_owner:
+        conn.execute("UPDATE device_requests SET status = 'expired' WHERE id = ?", (req["id"],))
+        return None, fail(403, "device_already_bound")
     free = db.free_slots(conn)
     if not free:
         conn.execute("UPDATE device_requests SET status = 'expired' WHERE id = ?", (req["id"],))
@@ -518,7 +525,8 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
                         details={"device": security.describe_user_agent(ua)},
                         ip=ip,
                     )
-                    blocked_err = fail(403, "director_device_locked")
+                    lock_for = security.register_failure(conn, [f"ip:{ip}"])
+                    blocked_err = _locked(lock_for) if lock_for else fail(403, "director_device_locked")
                 else:
                     # İlk kez Müdür cihazı bağlanıyor (veya CLI reset-director-device sonrası)
                     challenge_id = secrets.token_urlsafe(24)
@@ -573,7 +581,8 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
                     details={"slot": row["slot_number"], "device": security.describe_user_agent(ua)},
                     ip=ip,
                 )
-                blocked_err = fail(403, "slot_device_locked")
+                lock_for = security.register_failure(conn, [f"ip:{ip}"])
+                blocked_err = _locked(lock_for) if lock_for else fail(403, "slot_device_locked")
             else:
                 # Bu admin bölmesine henüz cihaz bağlanmamış -> İlk cihaz onayı (Müdür paneli + Gmail kodu)
                 slot_num = row["slot_number"]
@@ -663,7 +672,13 @@ def request_slot(body: RequestSlotIn, request: Request) -> dict[str, Any]:
             "SELECT COUNT(*) FROM device_requests WHERE ip = ? AND created_at > ?",
             (ip, now_check - 600),
         ).fetchone()[0]
-        if recent_ip_reqs >= 8:
+        if recent_ip_reqs >= 5:
+            raise fail(429, "too_many_requests", retry_after=120)
+        global_pending = conn.execute(
+            "SELECT COUNT(*) FROM device_requests WHERE status = 'pending' AND expires_at > ?",
+            (now_check,),
+        ).fetchone()[0]
+        if global_pending >= 10:
             raise fail(429, "too_many_requests", retry_after=120)
 
     # scrypt özetini yazma kilidi açmadan önce hesapla
@@ -690,7 +705,13 @@ def request_slot(body: RequestSlotIn, request: Request) -> dict[str, Any]:
                 "SELECT COUNT(*) FROM device_requests WHERE ip = ? AND created_at > ?",
                 (ip, now - 600),
             ).fetchone()[0]
-            if recent_ip_reqs >= 8:
+            if recent_ip_reqs >= 5:
+                raise fail(429, "too_many_requests", retry_after=120)
+            global_pending = conn.execute(
+                "SELECT COUNT(*) FROM device_requests WHERE status = 'pending' AND expires_at > ?",
+                (now,),
+            ).fetchone()[0]
+            if global_pending >= 10:
                 raise fail(429, "too_many_requests", retry_after=120)
 
             # Aynı cihazın veya kullanıcı adının eski bekleyen başvurularını temizle
@@ -1367,11 +1388,11 @@ UPLOAD_KINDS: dict[str, dict[str, Any]] = {
 
 _MP4_BRANDS = {
     b"isom", b"iso2", b"iso3", b"iso4", b"iso5", b"iso6",
-    b"avc1", b"mp41", b"mp42", b"M4V ", b"qt  ", b"MSNV", b"dash",
+    b"avc1", b"hvc1", b"hev1", b"mp41", b"mp42", b"mp71", b"M4V ", b"qt  ", b"MSNV", b"dash",
 }
 
 _ALLOWED_UPLOAD_EXTS: dict[str, set[str]] = {
-    ".jpg":  {".jpg", ".jpeg"},
+    ".jpg":  {".jpg", ".jpeg", ".jfif"},
     ".png":  {".png"},
     ".webp": {".webp"},
     ".glb":  {".glb"},
@@ -1585,7 +1606,7 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
             raise fail(400, "invalid_telegram")
     imo = body.imo.strip()[:120]
     email = body.email.strip()
-    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if email and not re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", email):
         raise fail(400, "invalid_email")
 
     new_values = {

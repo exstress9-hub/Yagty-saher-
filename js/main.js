@@ -1353,19 +1353,59 @@
     if (waBtn) waBtn.href = buildFavoritesWhatsappUrl();
   }
 
+  let lastFocusedBeforeFavModal = null;
+
+  function syncBodyModalLock() {
+    const productModal = document.getElementById('productModal');
+    const favModal = document.getElementById('favoritesModal');
+    const policyModal = document.getElementById('policyModal');
+    const stage = document.getElementById('showroomStage');
+    const adminBackdrop = document.querySelector('#ysAdminRoot .ys-adm-backdrop');
+    const anyOpen = Boolean(
+      (productModal && !productModal.hidden) ||
+      (favModal && !favModal.hidden) ||
+      (policyModal && !policyModal.hidden) ||
+      (stage && stage.classList.contains('is-fullscreen')) ||
+      adminBackdrop
+    );
+    document.body.classList.toggle('modal-open', anyOpen);
+  }
+
+  function trapFocusInModal(modal, e) {
+    if (e.key !== 'Tab' || !modal || modal.hidden) return;
+    const focusable = getModalFocusable(modal);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function openFavoritesModal() {
+    lastFocusedBeforeFavModal = document.activeElement;
     renderFavoritesModalList();
     const modal = document.getElementById('favoritesModal');
     if (!modal) return;
     modal.hidden = false;
-    document.body.classList.add('modal-open');
+    syncBodyModalLock();
+    const closeBtn = modal.querySelector('.modal__close');
+    if (closeBtn) requestAnimationFrame(() => closeBtn.focus());
   }
 
   function closeFavoritesModal() {
     const modal = document.getElementById('favoritesModal');
     if (!modal || modal.hidden) return;
     modal.hidden = true;
-    document.body.classList.remove('modal-open');
+    syncBodyModalLock();
+    if (lastFocusedBeforeFavModal && typeof lastFocusedBeforeFavModal.focus === 'function') {
+      lastFocusedBeforeFavModal.focus();
+      lastFocusedBeforeFavModal = null;
+    }
   }
 
   function initFavorites() {
@@ -1424,9 +1464,12 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const favModal = document.getElementById('favoritesModal');
+      if (!favModal || favModal.hidden) return;
       if (e.key === 'Escape') {
-        const favModal = document.getElementById('favoritesModal');
-        if (favModal && !favModal.hidden) closeFavoritesModal();
+        closeFavoritesModal();
+      } else if (e.key === 'Tab') {
+        trapFocusInModal(favModal, e);
       }
     });
 
@@ -2096,7 +2139,7 @@
     const modal = document.getElementById('productModal');
     if (!modal) return;
     modal.hidden = false;
-    document.body.classList.add('modal-open');
+    syncBodyModalLock();
     const closeBtn = document.getElementById('modalClose');
     if (closeBtn) {
       requestAnimationFrame(() => closeBtn.focus());
@@ -2110,7 +2153,7 @@
     if (modal) modal.hidden = true;
     const imgEl = document.getElementById('modalImage');
     if (imgEl) imgEl.removeAttribute('src');
-    document.body.classList.remove('modal-open');
+    syncBodyModalLock();
     if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
       lastFocusedBeforeModal.focus();
       lastFocusedBeforeModal = null;
@@ -2142,7 +2185,8 @@
         const btn = e.target.closest('[data-modal-temp]');
         if (!btn || !state.activeProductId) return;
         const product = catalogProducts.find((p) => p.id === state.activeProductId);
-        if (!product || !product.model3d) return;
+        const isBuiltin3d = Boolean(product && /^(?:[1-47-9]|1[01])$/.test(product.model3d || ''));
+        if (!product || !isBuiltin3d) return;
         const temp = btn.getAttribute('data-modal-temp');
         state.modalTemp = temp;
         cardLightState[product.id] = temp;
@@ -2154,6 +2198,17 @@
           b.classList.toggle('is-active', match);
           b.setAttribute('aria-pressed', String(match));
         });
+        const cardEl = document.querySelector(`#catalogGrid .product-card[data-id="${CSS.escape(product.id)}"]`);
+        if (cardEl) {
+          cardEl.setAttribute('data-card-light', temp);
+          const cardImg = cardEl.querySelector('.product-card__img');
+          if (cardImg) cardImg.src = nextSrc;
+          cardEl.querySelectorAll('[data-card-light-btn]').forEach((b) => {
+            const match = b.getAttribute('data-temp') === temp;
+            b.classList.toggle('is-active', match);
+            b.setAttribute('aria-pressed', String(match));
+          });
+        }
         const firstThumb = document.querySelector('#modalGalleryThumbs .modal-thumb');
         if (firstThumb) {
           firstThumb.setAttribute('data-modal-photo', nextSrc);
@@ -4600,7 +4655,7 @@
     const heroEl = document.getElementById('hero');
 
     if (numEl) numEl.textContent = piece.index;
-    if (nameEl && prod) nameEl.textContent = prod.name[state.lang];
+    if (nameEl && prod) nameEl.textContent = (prod.name && (prod.name[state.lang] || prod.name.tm)) || '';
     if (specEl) specEl.textContent = t(piece.specKey);
     if (heroEl) heroEl.setAttribute('data-hero-light', state.heroTemp);
 
@@ -4729,7 +4784,7 @@
       }
       if (isCssFs) {
         stage.classList.remove('is-fullscreen');
-        document.body.classList.remove('modal-open');
+        syncBodyModalLock();
         updateFullscreenButtonLabel();
         window.dispatchEvent(new Event('resize'));
         return;
@@ -4738,13 +4793,13 @@
       if (stage.requestFullscreen) {
         stage.requestFullscreen().catch(() => {
           stage.classList.add('is-fullscreen');
-          document.body.classList.add('modal-open');
+          syncBodyModalLock();
           updateFullscreenButtonLabel();
           window.dispatchEvent(new Event('resize'));
         });
       } else {
         stage.classList.add('is-fullscreen');
-        document.body.classList.add('modal-open');
+        syncBodyModalLock();
         updateFullscreenButtonLabel();
         window.dispatchEvent(new Event('resize'));
       }
@@ -4758,7 +4813,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && stage.classList.contains('is-fullscreen')) {
         stage.classList.remove('is-fullscreen');
-        document.body.classList.remove('modal-open');
+        syncBodyModalLock();
         updateFullscreenButtonLabel();
         window.dispatchEvent(new Event('resize'));
       }
@@ -4997,6 +5052,7 @@
     if (state.activeProductId) {
       populateModal(state.activeProductId);
     }
+    window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: settings }));
   }
 
   async function refreshSettingsFromServer() {
@@ -5057,11 +5113,16 @@
   /* ========================================================================
      6B. POLICY MODAL & CONTACT HANDLERS
      ======================================================================== */
+  let lastFocusedBeforePolicyModal = null;
+
   function openPolicyModal(section) {
+    lastFocusedBeforePolicyModal = document.activeElement;
     const modal = document.getElementById('policyModal');
     if (!modal) return;
     modal.hidden = false;
-    document.body.classList.add('modal-open');
+    syncBodyModalLock();
+    const closeBtn = modal.querySelector('.modal__close');
+    if (closeBtn) requestAnimationFrame(() => closeBtn.focus());
     const targetId = section === 'privacy' ? 'policySectionPrivacy' : 'policySectionWarranty';
     const target = document.getElementById(targetId);
     if (target) {
@@ -5073,7 +5134,11 @@
     const modal = document.getElementById('policyModal');
     if (!modal || modal.hidden) return;
     modal.hidden = true;
-    document.body.classList.remove('modal-open');
+    syncBodyModalLock();
+    if (lastFocusedBeforePolicyModal && typeof lastFocusedBeforePolicyModal.focus === 'function') {
+      lastFocusedBeforePolicyModal.focus();
+      lastFocusedBeforePolicyModal = null;
+    }
   }
 
   function initPolicyAndContactHandlers() {
@@ -5114,8 +5179,12 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const policyModal = document.getElementById('policyModal');
+      if (!policyModal || policyModal.hidden) return;
       if (e.key === 'Escape') {
         closePolicyModal();
+      } else if (e.key === 'Tab') {
+        trapFocusInModal(policyModal, e);
       }
     });
   }

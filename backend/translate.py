@@ -66,7 +66,12 @@ def translate(text: str, source: str, targets: list[str], kind: str = "text") ->
     )
     try:
         client = _get_client()
-        interaction = client.interactions.create(model=config.GEMINI_MODEL, input=prompt, store=False)
+        interaction = client.interactions.create(
+            model=config.GEMINI_MODEL,
+            input=prompt,
+            store=False,
+            timeout=30.0,
+        )
         raw = (interaction.output_text or "").strip()
     except TranslateError:
         raise

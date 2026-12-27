@@ -64,11 +64,21 @@ def _int(name: str, default: int) -> int:
 # --- Sunucu ------------------------------------------------------------------
 _IS_CLOUD_HTTPS = bool(
     os.getenv("RENDER")
+    or os.getenv("RENDER_EXTERNAL_URL")
     or os.getenv("RAILWAY_ENVIRONMENT")
     or os.getenv("RAILWAY_PUBLIC_DOMAIN")
+    or os.getenv("FLY_APP_NAME")
+    or os.getenv("KOYEB_PUBLIC_DOMAIN")
+    or os.getenv("DYNO")
 )
 HOST = os.getenv("HOST", "0.0.0.0" if _IS_CLOUD_HTTPS else "127.0.0.1")
 PORT = _int("PORT", 8000)
+# Kanonik site adresi (OG önizleme, canonical ve sitemap.xml için; ör. https://yagtysaher.tm)
+SITE_URL = (
+    os.getenv("SITE_URL", "").strip()
+    or os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    or (f"https://{os.getenv('RAILWAY_PUBLIC_DOMAIN', '').strip()}" if os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip() else "")
+).rstrip("/")
 # Üretimde (HTTPS arkasında) 1 yapın; yerelde / LAN HTTP (192.168.x.x) için 0 bırakın.
 COOKIE_SECURE = _bool("COOKIE_SECURE", _IS_CLOUD_HTTPS)
 # LAN HTTP erişimi ve normal gezinme uyumu için SameSite=Lax (isteğe göre Strict).
@@ -80,7 +90,18 @@ OPEN_BROWSER = _bool("OPEN_BROWSER", not _IS_CLOUD_HTTPS)
 FORWARDED_ALLOW_IPS = os.getenv("FORWARDED_ALLOW_IPS", "*" if _IS_CLOUD_HTTPS else "127.0.0.1")
 
 # --- E-posta (doğrulama kodu) --------------------------------------------------
-SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+# Öncelik (MAIL_PROVIDER=auto):
+#   1) Resend HTTP API (RESEND_API_KEY) — port 443 HTTPS, Render/bulut ücretsiz katman uyumlu
+#   2) Brevo HTTP API (BREVO_API_KEY)   — port 443 HTTPS
+#   3) Klasik SMTP (SMTP_USER/SMTP_PASS) — yerel/VPS veya ücretli bulut planı
+MAIL_PROVIDER = os.getenv("MAIL_PROVIDER", "auto").strip().lower()
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+RESEND_FROM = os.getenv("RESEND_FROM", "").strip() or "Yagty Saher <onboarding@resend.dev>"
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+BREVO_FROM_EMAIL = os.getenv("BREVO_FROM_EMAIL", "").strip()
+BREVO_FROM_NAME = os.getenv("BREVO_FROM_NAME", "Yagty Saher").strip() or "Yagty Saher"
+
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
 SMTP_PORT = _int("SMTP_PORT", 465)
 SMTP_USER = os.getenv("SMTP_USER", "").strip()
 SMTP_PASS = os.getenv("SMTP_PASS", "").strip()
@@ -91,8 +112,13 @@ ADMIN_CODE_EMAIL = (
     or os.getenv("ADMIN_OWNER_EMAIL", "").strip()
     or SMTP_USER
 )
-# SMTP ayarlı değilse kod sunucu konsoluna yazılır (SADECE geliştirme için).
-DEV_PRINT_CODES = _bool("DEV_PRINT_CODES", not (SMTP_USER and SMTP_PASS))
+_HAS_MAIL_TRANSPORT = bool(
+    RESEND_API_KEY
+    or BREVO_API_KEY
+    or (SMTP_USER and SMTP_PASS)
+)
+# E-posta sağlayıcısı ayarlı değilse kod sunucu konsoluna yazılır (SADECE geliştirme için).
+DEV_PRINT_CODES = _bool("DEV_PRINT_CODES", not _HAS_MAIL_TRANSPORT)
 
 # --- Gemini (otomatik çeviri) ------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
