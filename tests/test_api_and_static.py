@@ -341,13 +341,23 @@ class TestProductionReadinessSecurityAndSEO(unittest.TestCase):
         self.assertIn('name="robots" content="noindex"', not_found.text)
 
     def test_selective_gzip_and_video_range_streaming(self) -> None:
-        # Compressible assets (HTML, CSS, JS, GLB, JSON) should be gzipped
-        for path in ("/", "/css/style.css", "/js/main.js", "/OPTIMIZED/avize1.glb", "/api/catalog"):
+        # Compressible assets (HTML, CSS, JS, GLB, WASM, JSON) should be gzipped
+        for path in (
+            "/",
+            "/css/style.css",
+            "/js/main.js",
+            "/js/vendor/DRACOLoader.js",
+            "/js/vendor/draco/draco_decoder.wasm",
+            "/OPTIMIZED/avize1.glb",
+            "/api/catalog",
+        ):
             with self.subTest(path=path):
                 res = self.client.get(path, headers={"Accept-Encoding": "gzip"})
                 self.assertEqual(res.status_code, 200)
                 self.assertEqual(res.headers.get("content-encoding"), "gzip", f"Expected gzip on {path}")
                 self.assertIn("accept-encoding", res.headers.get("vary", "").lower())
+                if path.endswith(".wasm"):
+                    self.assertIn("application/wasm", res.headers.get("content-type", ""))
 
         # Already-compressed media & 206 video Range requests must NOT be gzipped
         jpg = self.client.get("/assets/images/studio-avize1-dual.jpg", headers={"Accept-Encoding": "gzip"})
@@ -458,6 +468,50 @@ class TestMailerProviders(unittest.TestCase):
             with self.assertRaises(mailer.MailError) as ctx:
                 mailer.send_mail("owner@gmail.com", "Test", "Body")
             self.assertIn("403", str(ctx.exception))
+
+
+class TestNewBadge24HourExpiry(unittest.TestCase):
+    """Verify newly added products show the NEW badge and expire cleanly after 24 hours."""
+
+    def test_product_row_to_dict_24h_boundary(self) -> None:
+        from backend import db
+
+        created = 1_700_000_000.0
+        row = {
+            "id": "ys-testnew",
+            "sort_order": -10,
+            "in_stock": 1,
+            "data": json.dumps({"sku": "9999", "name": {"tm": "Test"}}),
+            "created_at": created,
+        }
+        fresh = db.product_row_to_dict(row, now=created + 60)
+        self.assertTrue(fresh["is_new"])
+        self.assertEqual(fresh["created_at"], created)
+        self.assertEqual(fresh["new_until"], created + 24 * 3600)
+
+        just_before = db.product_row_to_dict(row, now=created + 24 * 3600 - 1)
+        self.assertTrue(just_before["is_new"])
+
+        at_expiry = db.product_row_to_dict(row, now=created + 24 * 3600)
+        self.assertFalse(at_expiry["is_new"])
+
+        after_expiry = db.product_row_to_dict(row, now=created + 24 * 3600 + 3600)
+        self.assertFalse(after_expiry["is_new"])
+
+    def test_public_catalog_includes_new_badge_fields_and_server_time(self) -> None:
+        with TestClient(server.app) as client:
+            res = client.get("/api/catalog")
+            self.assertEqual(res.status_code, 200)
+            payload = res.json()
+            self.assertIn("server_time", payload)
+            self.assertIsInstance(payload["server_time"], (int, float))
+            products = payload["products"]
+            self.assertGreaterEqual(len(products), 1)
+            for p in products:
+                self.assertIn("is_new", p)
+                self.assertIn("new_until", p)
+                self.assertIn("created_at", p)
+                self.assertIsInstance(p["is_new"], bool)
 
 
 if __name__ == "__main__":

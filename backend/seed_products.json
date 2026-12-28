@@ -96,54 +96,6 @@
     }
   },
   {
-    "id": "ys-08",
-    "sku": "YS-DX-904",
-    "model3d": "3",
-    "featured": true,
-    "studio": true,
-    "category": "duplex",
-    "image": "assets/images/studio-avize3-dual.jpg",
-    "gallery": [],
-    "contain": true,
-    "power": "280W · 3000K–6000K LED",
-    "dimensions": "Ø 95 × 260 sm",
-    "price": "54 500 TMT",
-    "area": "50–100 m²",
-    "weight": "~44 kg",
-    "drop_range": "260–350 sm",
-    "rooms": ["duplex", "living"],
-    "ceiling_type": {
-      "tm": "Belent beton ýa-da güýçlendirilen polat berkidiş (ussa gurnamasy maslahat berilýär)",
-      "ru": "Высокий бетон или усиленное стальное крепление (рекомендуется монтаж мастером)",
-      "en": "High concrete or steel-reinforced ceiling (pro installation recommended)"
-    },
-    "control": {
-      "tm": "Pult + köp zonali diwar açary (3000K / 4000K / 6000K)",
-      "ru": "Пульт + многозонный выключатель (3000K / 4000K / 6000K)",
-      "en": "Remote + multi-zone wall switch (3000K / 4000K / 6000K)"
-    },
-    "warranty": {
-      "tm": "1 ýyl resmi LED kepilligi · belent potolok ussa goldawy",
-      "ru": "Официальная гарантия 1 год на LED · сервис для высоких потолков",
-      "en": "1-year official LED warranty · tall-ceiling technician support"
-    },
-    "name": {
-      "tm": "Ýyldyzly Şa Kaskady",
-      "ru": "Звёздный Королевский Каскад",
-      "en": "Starlit Royal Spire Cascade"
-    },
-    "material": {
-      "tm": "Ýokary dury K9 Kristal · Altyn ýyldyz bezegleri",
-      "ru": "Хрусталь K9 высшей чистоты · Золотые звёзды",
-      "en": "High-Clarity K9 Crystal · Gilded Star Motifs"
-    },
-    "desc": {
-      "tm": "2.6 metr boýly dik kaskad gurluşy we altyn ýyldyz detallary bilen iki gatly jaýlaryň merdiwan boşlugyny täsin sungat eserine öwürýär.",
-      "ru": "Вертикальный каскад высотой 2,6 метра с золотыми звёздными акцентами превращает второй свет и лестничный холл в дворец.",
-      "en": "Towering 2.6-meter vertical crystal cascade accented with gilded star motifs, engineered specifically for double-height foyers and stairwells."
-    }
-  },
-  {
     "id": "ys-09",
     "sku": "YS-AP-201",
     "model3d": "10",

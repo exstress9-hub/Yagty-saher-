@@ -69,7 +69,6 @@ const TRANSLATIONS = {
       featuredName: 'Altyn Täç Royal Kristal',
       pieceIndex1: 'Altyn Täç',
       pieceIndex2: 'Aýna Ýelek',
-      pieceIndex3: 'Ýyldyzly Kaskad',
       lightWarmShort: '3000K Ýyly',
       lightDualShort: 'Dual',
       lightCoolShort: '6000K Sowuk',
@@ -98,7 +97,6 @@ const TRANSLATIONS = {
       subtitle: 'Lýustrany islän tarapyňyza aýlaň, kristal detallaryna ýakynlaşyň we 3000K ýyly ýa-da 6000K sowuk yşygy synap görüň.',
       model1: 'Altyn Täç Kristal',
       model2: 'Aýna Ýelek Imperial',
-      model3: 'Ýyldyzly Şa Kaskady',
       model4: 'Lotus Dubleks',
       model7: 'Grand Versailles',
       model8: 'Aura Halo Halka',
@@ -109,6 +107,8 @@ const TRANSLATIONS = {
       fullscreen: 'Doly Ekran',
       exitFullscreen: 'Kiçelt',
       loading: '3D model ýüklenýär...',
+      tapToView3d: '3D-de Gör',
+      tapToView3dHint: '360° interaktiw modeli ýüklemek üçin basyň',
       retryBtn: 'Gaýtadan synanyş',
       fallbackTitle: '3D görkeziji elýeterli däl',
       fallbackDesc: 'Brauzeriňizde WebGL öçük ýa-da wagtlaýyn elýeterli däl. Ýokardaky kolleksiýada ähli modelleri görüp bilersiňiz.',
@@ -128,7 +128,6 @@ const TRANSLATIONS = {
       badgeCustom: 'Şahsy GLB',
       spec1: 'Ø 80 × 75 sm · K9 Kristal · 22K Altyn',
       spec2: 'Ø 85 × 80 sm · Mat Aýna Ýelek · K9 Kristal',
-      spec3: 'Ø 95 × 260 sm · Dubleks Kaskad · Altyn Ýyldyz',
       spec4: 'Ø 120 × 210 sm · Murano Lotus Aýna · K9 Kristal',
       spec7: 'Ø 100 × 90 sm · Owal Tüsse K9 · 6 Gatly Prizma',
       spec8: 'Ø 70 × 120 sm · Çatlak Buz Aýna · LED Halka',
@@ -364,7 +363,6 @@ const TRANSLATIONS = {
       featuredName: 'Корона Роял Хрусталь',
       pieceIndex1: 'Корона Роял',
       pieceIndex2: 'Хрустальное Перо',
-      pieceIndex3: 'Звёздный Каскад',
       lightWarmShort: '3000K Тёплый',
       lightDualShort: 'Dual',
       lightCoolShort: '6000K Холодный',
@@ -393,7 +391,6 @@ const TRANSLATIONS = {
       subtitle: 'Вращайте люстры на 360°, приближайте хрустальные грани и переключайте тёплый 3000K или холодный 6000K свет.',
       model1: 'Корона Роял',
       model2: 'Хрустальное Перо',
-      model3: 'Звёздный Каскад',
       model4: 'Лотос Дуплекс',
       model7: 'Гранд Версаль',
       model8: 'Кольцо Aura Halo',
@@ -404,6 +401,8 @@ const TRANSLATIONS = {
       fullscreen: 'На весь экран',
       exitFullscreen: 'Свернуть',
       loading: 'Загрузка 3D-модели...',
+      tapToView3d: 'Смотреть в 3D',
+      tapToView3dHint: 'Нажмите, чтобы загрузить 360° 3D-модель',
       retryBtn: 'Повторить',
       fallbackTitle: '3D-просмотр недоступен',
       fallbackDesc: 'WebGL отключён или не поддерживается в текущем браузере. Все модели доступны в каталоге выше.',
@@ -423,7 +422,6 @@ const TRANSLATIONS = {
       badgeCustom: 'Свой GLB',
       spec1: 'Ø 80 × 75 см · Хрусталь K9 · Золото 22K',
       spec2: 'Ø 85 × 80 см · Матовые перья · Хрусталь K9',
-      spec3: 'Ø 95 × 260 см · Дуплекс Каскад · Золотые звёзды',
       spec4: 'Ø 120 × 210 см · Муранское стекло Лотос · K9',
       spec7: 'Ø 100 × 90 см · Дымчатый овал K9 · 6 ярусов',
       spec8: 'Ø 70 × 120 см · Фактурное стекло · LED-кольцо',
@@ -659,7 +657,6 @@ const TRANSLATIONS = {
       featuredName: 'Royal Diamond Crown Crystal',
       pieceIndex1: 'Royal Crown',
       pieceIndex2: 'Frosted Feather',
-      pieceIndex3: 'Starlit Spire',
       lightWarmShort: '3000K Warm',
       lightDualShort: 'Dual',
       lightCoolShort: '6000K Cool',
@@ -688,7 +685,6 @@ const TRANSLATIONS = {
       subtitle: 'Orbit each chandelier freely, zoom into the crystal tiers, and compare warm 3000K, cool 6000K, and dual lighting.',
       model1: 'Royal Diamond',
       model2: 'Frosted Feather',
-      model3: 'Starlit Spire',
       model4: 'Duplex Lotus',
       model7: 'Grand Versailles',
       model8: 'Aura Halo Ring',
@@ -699,6 +695,8 @@ const TRANSLATIONS = {
       fullscreen: 'Fullscreen',
       exitFullscreen: 'Exit Fullscreen',
       loading: 'Loading 3D piece...',
+      tapToView3d: 'View in 3D',
+      tapToView3dHint: 'Tap to load interactive 360° 3D model',
       retryBtn: 'Retry',
       fallbackTitle: '3D viewer unavailable',
       fallbackDesc: 'WebGL is disabled or unavailable in this browser. Browse the full collection above.',
@@ -718,7 +716,6 @@ const TRANSLATIONS = {
       badgeCustom: 'Custom GLB',
       spec1: 'Ø 80 × 75 cm · K9 Crystal · 22K Gold',
       spec2: 'Ø 85 × 80 cm · Frosted Feathers · K9 Crystal',
-      spec3: 'Ø 95 × 260 cm · Duplex Spire · Gilded Stars',
       spec4: 'Ø 120 × 210 cm · Murano Lotus Glass · K9 Crystal',
       spec7: 'Ø 100 × 90 cm · Smoked Oval K9 · 6-Tier Prisms',
       spec8: 'Ø 70 × 120 cm · Cracked-Ice Glass · Halo LED',
@@ -998,57 +995,6 @@ const PRODUCTS = [
       "tm": "El bilen işlenen mat aýna ýelekler we ýalpyldawuk kristal gatlaklaryň utgaşmasy neoklassiki interýerler üçin ajaýyp merkez bolýar.",
       "ru": "Уникальное сочетание рельефных матовых перьев и каскада прозрачных кристаллов идеально дополняет неоклассический интерьер.",
       "en": "Sculpted frosted glass feathers surround a radiant cascade of K9 crystal prisms, delivering soft luxury light for neoclassical spaces."
-    }
-  },
-  {
-    "id": "ys-08",
-    "sku": "YS-DX-904",
-    "model3d": "3",
-    "featured": true,
-    "studio": true,
-    "category": "duplex",
-    "image": "assets/images/studio-avize3-dual.jpg",
-    "gallery": [],
-    "contain": true,
-    "power": "280W · 3000K–6000K LED",
-    "dimensions": "Ø 95 × 260 sm",
-    "price": "54 500 TMT",
-    "area": "50–100 m²",
-    "weight": "~44 kg",
-    "drop_range": "260–350 sm",
-    "rooms": [
-      "duplex",
-      "living"
-    ],
-    "ceiling_type": {
-      "tm": "Belent beton ýa-da güýçlendirilen polat berkidiş (ussa gurnamasy maslahat berilýär)",
-      "ru": "Высокий бетон или усиленное стальное крепление (рекомендуется монтаж мастером)",
-      "en": "High concrete or steel-reinforced ceiling (pro installation recommended)"
-    },
-    "control": {
-      "tm": "Pult + köp zonaly diwar açary (3000K / 4000K / 6000K)",
-      "ru": "Пульт + многозонный выключатель (3000K / 4000K / 6000K)",
-      "en": "Remote + multi-zone wall switch (3000K / 4000K / 6000K)"
-    },
-    "warranty": {
-      "tm": "1 ýyl resmi LED kepilligi · belent potolok ussa goldawy",
-      "ru": "Официальная гарантия 1 год на LED · сервис для высоких потолков",
-      "en": "1-year official LED warranty · tall-ceiling technician support"
-    },
-    "name": {
-      "tm": "Ýyldyzly Şa Kaskady",
-      "ru": "Звёздный Королевский Каскад",
-      "en": "Starlit Royal Spire Cascade"
-    },
-    "material": {
-      "tm": "Ýokary dury K9 Kristal · Altyn ýyldyz bezegleri",
-      "ru": "Хрусталь K9 высшей чистоты · Золотые звёзды",
-      "en": "High-Clarity K9 Crystal · Gilded Star Motifs"
-    },
-    "desc": {
-      "tm": "2.6 metr boýly dik kaskad gurluşy we altyn ýyldyz detallary bilen iki gatly jaýlaryň merdiwan boşlugyny täsin sungat eserine öwürýär.",
-      "ru": "Вертикальный каскад высотой 2,6 метра с золотыми звёздными акцентами превращает второй свет и лестничный холл в дворец.",
-      "en": "Towering 2.6-meter vertical crystal cascade accented with gilded star motifs, engineered specifically for double-height foyers and stairwells."
     }
   },
   {

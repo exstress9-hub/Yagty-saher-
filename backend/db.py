@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -346,10 +347,27 @@ def init_db() -> None:
                 except (OSError, json.JSONDecodeError):
                     seed_by_id = {}
             _BACKFILL_KEYS = ("weight", "drop_range", "rooms", "ceiling_type", "control", "warranty", "gallery")
+            # models_3d_new/ klasöründeki optimize GLB dosyalarını SKU son ekine göre indeksle
+            models_new_by_sku: dict[str, str] = {}
+            models_new_dir = config.BASE_DIR / "models_3d_new"
+            if models_new_dir.is_dir():
+                for glb_file in models_new_dir.glob("*.glb"):
+                    m_sku = re.search(r"_(\d+)\.glb$", glb_file.name, re.IGNORECASE)
+                    if m_sku:
+                        models_new_by_sku[m_sku.group(1)] = f"models_3d_new/{glb_file.name}"
+
             for row in conn.execute("SELECT id, data FROM products"):
                 try:
                     pdata = json.loads(row["data"])
                 except json.JSONDecodeError:
+                    continue
+                # Kaldırılan "Ýyldyzly Şa Kaskady" (avize3 / ys-08) üretim DB'sinde kaldıysa temizle
+                if (
+                    str(row["id"]) == "ys-08"
+                    or str(pdata.get("model3d") or "") == "3"
+                    or (isinstance(pdata.get("glbPath"), str) and "avize3.glb" in pdata["glbPath"].lower())
+                ):
+                    conn.execute("DELETE FROM products WHERE id = ?", (row["id"],))
                     continue
                 dirty = False
                 glb = pdata.get("glbPath")
@@ -357,6 +375,12 @@ def init_db() -> None:
                     normalized = "OPTIMIZED/" + glb.lstrip("/")[len("optimized/"):]
                     if normalized != glb:
                         pdata["glbPath"] = normalized
+                        dirty = True
+                # Üretim DB'sinde (ör. Render) henüz glbPath atanmamış stok ürünlerini models_3d_new/*.glb ile eşleştir
+                if not pdata.get("model3d") and not pdata.get("glbPath"):
+                    sku_digits = re.sub(r"\D+", "", str(pdata.get("sku") or ""))
+                    if sku_digits and sku_digits in models_new_by_sku:
+                        pdata["glbPath"] = models_new_by_sku[sku_digits]
                         dirty = True
                 seed_match = seed_by_id.get(str(row["id"]))
                 if seed_match:
@@ -443,17 +467,27 @@ def get_settings(conn: sqlite3.Connection) -> dict[str, Any]:
     return out
 
 
-def product_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+NEW_BADGE_TTL_SECONDS = 24 * 3600
+
+
+def product_row_to_dict(row: sqlite3.Row, *, now: float | None = None) -> dict[str, Any]:
     data = json.loads(row["data"])
     data["id"] = row["id"]
     data["in_stock"] = bool(row["in_stock"])
     data["sort_order"] = row["sort_order"]
+    created_at = float(row["created_at"] or 0.0)
+    now_ts = time.time() if now is None else float(now)
+    new_until = created_at + NEW_BADGE_TTL_SECONDS if created_at > 0 else 0.0
+    data["created_at"] = created_at
+    data["new_until"] = new_until
+    data["is_new"] = bool(created_at > 0 and now_ts < new_until)
     return data
 
 
 def list_products(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    now_ts = time.time()
     rows = conn.execute("SELECT * FROM products ORDER BY sort_order ASC, created_at ASC").fetchall()
-    return [product_row_to_dict(r) for r in rows]
+    return [product_row_to_dict(r, now=now_ts) for r in rows]
 
 
 def audit(

@@ -215,7 +215,7 @@ PUBLIC_SETTING_KEYS = (
 def public_catalog(response: Response) -> dict[str, Any]:
     response.headers["Cache-Control"] = "no-store"
     with db.get_db() as conn:
-        return {"products": db.list_products(conn)}
+        return {"products": db.list_products(conn), "server_time": time.time()}
 
 
 @public_router.get("/settings")
@@ -1099,11 +1099,11 @@ def change_password(body: PasswordIn, request: Request, user: dict[str, Any] = D
 # Ürünler
 # ===========================================================================
 
-VALID_BUILTIN_MODELS = ("1", "2", "3", "4", "7", "8", "9", "10", "11")
+VALID_BUILTIN_MODELS = ("1", "2", "4", "7", "8", "9", "10", "11")
 _SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 IMAGE_PATH_RE = re.compile(r"^(?:assets/images|/uploads/images)/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpg|jpeg|png|webp))$")
 GLB_PATH_RE = re.compile(
-    r"^(?:OPTIMIZED/(avize(?:1|2|3|4|7|8|9|10|11)\.glb)|/uploads/models/([A-Za-z0-9][A-Za-z0-9._-]*\.glb))$"
+    r"^(?:OPTIMIZED/(avize(?:1|2|4|7|8|9|10|11)\.glb)|models_3d_new/([A-Za-z0-9][A-Za-z0-9._-]*\.glb)|/uploads/models/([A-Za-z0-9][A-Za-z0-9._-]*\.glb))$"
 )
 VIDEO_PATH_RE = re.compile(r"^(?:assets/videos|/uploads/videos)/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:mp4|webm))$")
 

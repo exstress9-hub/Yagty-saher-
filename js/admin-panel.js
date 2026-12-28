@@ -88,7 +88,6 @@
       modelNone: '3D model ýok',
       modelBuilt1: 'Taýyn 3D #1 (Royal Kristal)',
       modelBuilt2: 'Taýyn 3D #2 (Aýna Ýelek)',
-      modelBuilt3: 'Taýyn 3D #3 (Ýyldyzly Kaskad)',
       modelBuilt4: 'Taýyn 3D #4 (Lotus Dubleks)',
       modelBuilt7: 'Taýyn 3D #7 (Grand Versailles)',
       modelBuilt8: 'Taýyn 3D #8 (Aura Halo Halka)',
@@ -375,7 +374,6 @@
       modelNone: 'Без 3D-модели',
       modelBuilt1: 'Встроенная 3D #1 (Корона Роял)',
       modelBuilt2: 'Встроенная 3D #2 (Хрустальное Перо)',
-      modelBuilt3: 'Встроенная 3D #3 (Звёздный Каскад)',
       modelBuilt4: 'Встроенная 3D #4 (Лотос Дуплекс)',
       modelBuilt7: 'Встроенная 3D #7 (Гранд Версаль)',
       modelBuilt8: 'Встроенная 3D #8 (Кольцо Aura Halo)',
@@ -662,7 +660,6 @@
       modelNone: 'No 3D model',
       modelBuilt1: 'Built-in 3D #1 (Royal Crown)',
       modelBuilt2: 'Built-in 3D #2 (Feather Imperial)',
-      modelBuilt3: 'Built-in 3D #3 (Starlit Cascade)',
       modelBuilt4: 'Built-in 3D #4 (Duplex Lotus)',
       modelBuilt7: 'Built-in 3D #7 (Grand Versailles)',
       modelBuilt8: 'Built-in 3D #8 (Aura Halo Ring)',
@@ -2351,7 +2348,7 @@
     const p = state.editorProduct;
     const isEdit = Boolean(p && p.id);
     const aiReady = Boolean(state.features.translate);
-    const customGlb = p.glbPath && !/^OPTIMIZED\/avize(?:1|2|3|4|7|8|9|10|11)\.glb$/.test(p.glbPath) ? p.glbPath : '';
+    const customGlb = p.glbPath && !/^OPTIMIZED\/avize(?:1|2|4|7|8|9|10|11)\.glb$/.test(p.glbPath) ? p.glbPath : '';
 
     return `
       <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="editor">
@@ -2388,7 +2385,6 @@
                     <option value=""${!p.model3d ? ' selected' : ''}>${esc(t.modelNone)}</option>
                     <option value="1"${p.model3d === '1' ? ' selected' : ''}>${esc(t.modelBuilt1)}</option>
                     <option value="2"${p.model3d === '2' ? ' selected' : ''}>${esc(t.modelBuilt2)}</option>
-                    <option value="3"${p.model3d === '3' ? ' selected' : ''}>${esc(t.modelBuilt3)}</option>
                     <option value="4"${p.model3d === '4' ? ' selected' : ''}>${esc(t.modelBuilt4)}</option>
                     <option value="7"${p.model3d === '7' ? ' selected' : ''}>${esc(t.modelBuilt7)}</option>
                     <option value="8"${p.model3d === '8' ? ' selected' : ''}>${esc(t.modelBuilt8)}</option>

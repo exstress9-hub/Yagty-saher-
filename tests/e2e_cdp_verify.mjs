@@ -490,13 +490,16 @@ async function runR1PerformanceAnd3D(cdp) {
     `);
     assert(showroomReady.ok, `3D showroom did not become ready: ${JSON.stringify(showroomReady)}`);
 
-    // Capture visual frame before interactions (CDP clip uses document coordinates)
-    const clipBefore = await page.captureClip({
-      x: showroomReady.docRect.x + 20,
-      y: showroomReady.docRect.y + 20,
-      width: Math.min(400, showroomReady.docRect.w - 40),
-      height: Math.min(300, showroomReady.docRect.h - 40),
-    });
+    // Capture visual frame centered on the rendered 3D chandelier (CDP clip uses document coordinates)
+    const clipW = Math.min(460, showroomReady.docRect.w - 40);
+    const clipH = Math.min(360, showroomReady.docRect.h - 40);
+    const clipBox = {
+      x: showroomReady.docRect.x + Math.max(20, (showroomReady.docRect.w - clipW) / 2),
+      y: showroomReady.docRect.y + Math.max(20, (showroomReady.docRect.h - clipH) / 2),
+      width: clipW,
+      height: clipH,
+    };
+    const clipBefore = await page.captureClip(clipBox);
     assert(clipBefore.length > 4000, `3D canvas clip looks blank (png base64 len=${clipBefore.length})`);
 
     // Drag across canvas (Input.dispatchMouseEvent uses viewport coordinates)
@@ -523,12 +526,7 @@ async function runR1PerformanceAnd3D(cdp) {
       assert(pressed === 'true', `Light mode ${mode} did not activate`);
     }
 
-    const clipAfter = await page.captureClip({
-      x: showroomReady.docRect.x + 20,
-      y: showroomReady.docRect.y + 20,
-      width: Math.min(400, showroomReady.docRect.w - 40),
-      height: Math.min(300, showroomReady.docRect.h - 40),
-    });
+    const clipAfter = await page.captureClip(clipBox);
     assert(clipAfter !== clipBefore, '3D viewport visual did not update after drag + model switch');
 
     // Measure scroll frame deltas across the full page (after 3D already mounted)

@@ -1,7 +1,7 @@
 /* ==========================================================================
    ÝAGTY ŞÄHER — Ana Uygulama Mantığı (OPTIMIZED GLB + Live Server + file://)
    - Three.js 3D Showroom (OrbitControls + GLTFLoader + YagtyPostFX AgX/Karis Bloom)
-   - Optimize edilmiş Blender modelleri: OPTIMIZED/avize1..3.glb (.glb.js)
+   - Optimize edilmiş Blender modelleri: OPTIMIZED/avize1..11.glb (.glb.js) & models_3d_new/*.glb
    - Lazy-init (IntersectionObserver + etkileşim anında başlatma) & idle prefetch
    - Gerçek Çift Kanallı LED Işık Kontrolü: Soğuk (6000K) / Sıcak (3000K) / Dual
    - Uyarlanabilir GPU Kalite Katmanı, Zero-GC döngü, tam GPU dispose()
@@ -33,7 +33,6 @@
   const MODEL_SHORTCUT_PATHS = {
     '1': 'OPTIMIZED/avize1.glb',
     '2': 'OPTIMIZED/avize2.glb',
-    '3': 'OPTIMIZED/avize3.glb',
     '4': 'OPTIMIZED/avize4.glb',
     '7': 'OPTIMIZED/avize7.glb',
     '8': 'OPTIMIZED/avize8.glb',
@@ -41,6 +40,53 @@
     '10': 'OPTIMIZED/avize10.glb',
     '11': 'OPTIMIZED/avize11.glb',
   };
+
+  const NEW_BADGE_TTL_SEC = 24 * 3600;
+  let serverClockOffsetMs = 0;
+  let newBadgeExpiryTimer = null;
+
+  function getProductNewUntilSec(item) {
+    if (!item) return 0;
+    const explicit = Number(item.new_until);
+    if (Number.isFinite(explicit) && explicit > 0) return explicit;
+    const created = Number(item.created_at);
+    if (Number.isFinite(created) && created > 0) return created + NEW_BADGE_TTL_SEC;
+    return 0;
+  }
+
+  function isProductNew(item) {
+    const untilSec = getProductNewUntilSec(item);
+    if (untilSec > 0) {
+      const nowSec = (Date.now() + serverClockOffsetMs) / 1000;
+      return nowSec < untilSec;
+    }
+    return Boolean(item && item.is_new);
+  }
+
+  function scheduleNewBadgeExpiry() {
+    if (newBadgeExpiryTimer) {
+      window.clearTimeout(newBadgeExpiryTimer);
+      newBadgeExpiryTimer = null;
+    }
+    const nowSec = (Date.now() + serverClockOffsetMs) / 1000;
+    let earliestUntil = Infinity;
+    for (let i = 0; i < catalogProducts.length; i += 1) {
+      const untilSec = getProductNewUntilSec(catalogProducts[i]);
+      if (untilSec > nowSec && untilSec < earliestUntil) {
+        earliestUntil = untilSec;
+      }
+    }
+    if (!Number.isFinite(earliestUntil)) return;
+    const delayMs = Math.max(500, Math.ceil((earliestUntil - nowSec) * 1000) + 250);
+    if (delayMs > 2147483647) return;
+    newBadgeExpiryTimer = window.setTimeout(() => {
+      newBadgeExpiryTimer = null;
+      renderCatalog();
+      if (state.activeProductId) {
+        populateModal(state.activeProductId);
+      }
+    }, delayMs);
+  }
 
   function normalizeProduct(p) {
     const normalizeI18n = (val) => {
@@ -55,9 +101,14 @@
     const nameObj = normalizeI18n(p.name);
     const matObj = normalizeI18n(p.material);
     const descObj = normalizeI18n(p.desc);
+    const createdAt = Number(p.created_at) || 0;
+    const newUntil = Number(p.new_until) || (createdAt > 0 ? createdAt + NEW_BADGE_TTL_SEC : 0);
     return {
       ...p,
       in_stock: p.in_stock !== false,
+      created_at: createdAt,
+      new_until: newUntil,
+      is_new: Boolean(p.is_new),
       glbPath: p.glbPath || p.glb_path || (p.model3d && MODEL_SHORTCUT_PATHS[p.model3d]) || null,
       gallery: Array.isArray(p.gallery) ? p.gallery.filter((u) => typeof u === 'string' && u.trim()) : [],
       rooms: Array.isArray(p.rooms) ? p.rooms.filter((r) => typeof r === 'string') : [],
@@ -238,6 +289,9 @@
     autoRotate: !prefersReducedMotion(),
     viewerSourceMode: 'demo', // 'demo' | 'local' | 'custom'
     customFileName: '',
+    customModelSpec: '',
+    customModelIsCatalog: false,
+    activeCustomGlbUrl: '',
     favorites: [],
     favoriteQty: {},
     calcFilterActive: false,
@@ -907,10 +961,10 @@
   function openModelInShowroom(modelOrPath, customLabel) {
     closeModal();
     const target = String(modelOrPath || '1');
-    const isBuiltIn = /^(?:[1-47-9]|1[01])$/.test(target);
+    const isBuiltIn = /^(?:[124789]|1[01])$/.test(target);
 
     if (!showroomInitialized) {
-      ensureShowroomInitialized(isBuiltIn ? target : '1', { immediate: true });
+      ensureShowroomInitialized(isBuiltIn ? target : null, { immediate: true });
     }
 
     if (isBuiltIn) {
@@ -958,7 +1012,6 @@
   }
 
   function getProductImageSize(item) {
-    if (item.image && item.image.indexOf('studio-avize3') !== -1) return { w: 720, h: 1280 };
     if (item.image && item.image.indexOf('studio-avize') !== -1) return { w: 1024, h: 1280 };
     if (item.contain) return { w: 720, h: 1280 };
     if (item.category === 'sconce') return { w: 864, h: 1152 };
@@ -1357,12 +1410,14 @@
 
   function syncBodyModalLock() {
     const productModal = document.getElementById('productModal');
+    const photoLightbox = document.getElementById('photoLightbox');
     const favModal = document.getElementById('favoritesModal');
     const policyModal = document.getElementById('policyModal');
     const stage = document.getElementById('showroomStage');
     const adminBackdrop = document.querySelector('#ysAdminRoot .ys-adm-backdrop');
     const anyOpen = Boolean(
       (productModal && !productModal.hidden) ||
+      (photoLightbox && !photoLightbox.hidden) ||
       (favModal && !favModal.hidden) ||
       (policyModal && !policyModal.hidden) ||
       (stage && stage.classList.contains('is-fullscreen')) ||
@@ -1527,9 +1582,9 @@
     const all3dCount = catalogProducts.filter((p) => Boolean(p.model3d || p.glbPath)).length;
     const pill3d = document.getElementById('filterPill3d');
     if (pill3d) {
-      const redundant = catalogProducts.length > 0 && all3dCount === catalogProducts.length;
-      pill3d.hidden = redundant;
-      if (redundant && state.category === '3d') {
+      const no3d = all3dCount === 0;
+      pill3d.hidden = no3d;
+      if (no3d && state.category === '3d') {
         state.category = 'all';
         const allBtn = document.querySelector('#catalogFilters .filter-pill[data-category="all"]');
         if (allBtn) {
@@ -1630,7 +1685,7 @@
           ? 'product-card__img product-card__img--contain'
           : 'product-card__img';
         const imgSize = getProductImageSize(item);
-        const isBuiltin3d = /^(?:[1-47-9]|1[01])$/.test(item.model3d || '');
+        const isBuiltin3d = /^(?:[124789]|1[01])$/.test(item.model3d || '');
         const usesStudioLight = isBuiltin3d && (!item.image || item.image.startsWith('assets/images/studio-avize'));
         const activeTemp = usesStudioLight ? (cardLightState[item.id] || 'dual') : '';
         const imgSrc = usesStudioLight
@@ -1638,13 +1693,22 @@
           : item.image;
         const fav = isFavorite(item.id);
         const inStock = item.in_stock !== false;
+        const isNew = isProductNew(item);
         const modelTarget = isBuiltin3d ? item.model3d : (item.glbPath || item.model3d || '');
+
+        const newBadgeHtml = isNew
+          ? '<span class="new-badge product-card__new-badge">NEW</span>'
+          : '';
 
         const badge3dHtml = modelTarget
           ? `<button type="button" class="product-card__3d-badge" data-jump-3d="${escapeHtml(modelTarget)}" data-card-id="${escapeHtml(item.id)}" data-card-title="${title}">
                ${boxIcon}
                <span>${view3dShort}</span>
              </button>`
+          : '';
+
+        const topBadgesHtml = (newBadgeHtml || badge3dHtml)
+          ? `<div class="product-card__top-badges">${newBadgeHtml}${badge3dHtml}</div>`
           : '';
 
         const lightBarHtml = usesStudioLight
@@ -1692,7 +1756,7 @@
                 decoding="async"
               />
               ${favBtnHtml}
-              ${badge3dHtml}
+              ${topBadgesHtml}
               ${lightBarHtml}
             </div>
             <div class="product-card__body">
@@ -1741,6 +1805,7 @@
         `;
       })
       .join('');
+    scheduleNewBadgeExpiry();
   }
 
   const SORT_LABEL_KEYS = {
@@ -2036,7 +2101,7 @@
 
     const imgEl = document.getElementById('modalImage');
     const imgSize = getProductImageSize(product);
-    const isBuiltin3d = /^(?:[1-47-9]|1[01])$/.test(product.model3d || '');
+    const isBuiltin3d = /^(?:[124789]|1[01])$/.test(product.model3d || '');
     const usesStudioLight = isBuiltin3d && (!product.image || product.image.startsWith('assets/images/studio-avize'));
     const activeTemp = usesStudioLight ? (cardLightState[product.id] || state.modalTemp || 'dual') : 'dual';
     state.modalTemp = activeTemp;
@@ -2084,6 +2149,10 @@
     document.getElementById('modalSku').textContent = product.sku;
     const catObj = CATEGORY_LABELS[product.category] || CATEGORY_LABELS.crystal;
     document.getElementById('modalCategory').textContent = catObj[state.lang] || catObj.tm;
+    const modalNewBadge = document.getElementById('modalNewBadge');
+    if (modalNewBadge) {
+      modalNewBadge.hidden = !isProductNew(product);
+    }
     document.getElementById('modalTitle').textContent = product.name[state.lang] || product.name.tm;
     document.getElementById('modalPrice').textContent = product.price;
     document.getElementById('modalDesc').textContent = product.desc[state.lang] || product.desc.tm;
@@ -2146,7 +2215,31 @@
     }
   }
 
+  function openPhotoLightbox(src, caption) {
+    const lb = document.getElementById('photoLightbox');
+    const lbImg = document.getElementById('photoLightboxImg');
+    const lbCap = document.getElementById('photoLightboxCaption');
+    if (!lb || !lbImg || !src) return;
+    lbImg.src = src;
+    lbImg.alt = caption || '';
+    if (lbCap) lbCap.textContent = caption || '';
+    lb.hidden = false;
+    syncBodyModalLock();
+    const closeBtn = document.getElementById('photoLightboxClose');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closePhotoLightbox() {
+    const lb = document.getElementById('photoLightbox');
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    const lbImg = document.getElementById('photoLightboxImg');
+    if (lbImg) lbImg.removeAttribute('src');
+    syncBodyModalLock();
+  }
+
   function closeModal() {
+    closePhotoLightbox();
     if (!state.activeProductId) return;
     state.activeProductId = null;
     const modal = document.getElementById('productModal');
@@ -2168,6 +2261,41 @@
     if (backdrop) backdrop.addEventListener('click', closeModal);
 
     const modalView3DBtn = document.getElementById('modalView3DBtn');
+    const openCurrentModalPhotoFullscreen = () => {
+      const imgEl = document.getElementById('modalImage');
+      if (!imgEl || !imgEl.getAttribute('src')) return;
+      const product = state.activeProductId
+        ? catalogProducts.find((p) => p.id === state.activeProductId)
+        : null;
+      const capParts = [];
+      if (product) {
+        if (product.sku) capParts.push(product.sku);
+        const title = (product.name && (product.name[state.lang] || product.name.tm)) || '';
+        if (title) capParts.push(title);
+        if (product.dimensions) capParts.push(localizeDimension(product.dimensions));
+        if (product.price) capParts.push(product.price);
+      }
+      openPhotoLightbox(imgEl.getAttribute('src'), capParts.join(' · '));
+    };
+
+    const modalImgEl = document.getElementById('modalImage');
+    const modalZoomBtn = document.getElementById('modalZoomBtn');
+    if (modalImgEl) {
+      modalImgEl.addEventListener('click', openCurrentModalPhotoFullscreen);
+    }
+    if (modalZoomBtn) {
+      modalZoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCurrentModalPhotoFullscreen();
+      });
+    }
+
+    const lbClose = document.getElementById('photoLightboxClose');
+    const lbBackdrop = document.getElementById('photoLightboxBackdrop');
+    const lbImgEl = document.getElementById('photoLightboxImg');
+    if (lbClose) lbClose.addEventListener('click', closePhotoLightbox);
+    if (lbBackdrop) lbBackdrop.addEventListener('click', closePhotoLightbox);
+    if (lbImgEl) lbImgEl.addEventListener('click', closePhotoLightbox);
     if (modalView3DBtn) {
       modalView3DBtn.addEventListener('click', () => {
         if (modalView3DBtn.dataset.model3d) {
@@ -2185,7 +2313,7 @@
         const btn = e.target.closest('[data-modal-temp]');
         if (!btn || !state.activeProductId) return;
         const product = catalogProducts.find((p) => p.id === state.activeProductId);
-        const isBuiltin3d = Boolean(product && /^(?:[1-47-9]|1[01])$/.test(product.model3d || ''));
+        const isBuiltin3d = Boolean(product && /^(?:[124789]|1[01])$/.test(product.model3d || ''));
         if (!product || !isBuiltin3d) return;
         const temp = btn.getAttribute('data-modal-temp');
         state.modalTemp = temp;
@@ -2236,6 +2364,14 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('photoLightbox');
+      if (lb && !lb.hidden) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closePhotoLightbox();
+        }
+        return;
+      }
       if (!state.activeProductId || !modal || modal.hidden) return;
       if (e.key === 'Escape') {
         closeModal();
@@ -2427,7 +2563,7 @@
 
   /* ========================================================================
      5. INTERACTIVE 3D SHOWROOM — OPTIMIZED GLB + BLENDER CYCLES LOOK
-     - Gerçek Blender modelleri: OPTIMIZED/avize1..3.glb (.glb.js)
+     - Gerçek Blender modelleri: OPTIMIZED/avize1..11.glb (.glb.js) & models_3d_new/*.glb
        · Live Server / http  -> OPTIMIZED/avizeN.glb doğrudan yüklenir
        · file:/// (çift tık) -> OPTIMIZED/avizeN.glb.js kullanılır
      - Tam Optik Kalite:
@@ -2439,7 +2575,6 @@
   const MODEL_PATHS = {
     1: 'OPTIMIZED/avize1.glb',
     2: 'OPTIMIZED/avize2.glb',
-    3: 'OPTIMIZED/avize3.glb',
     4: 'OPTIMIZED/avize4.glb',
     7: 'OPTIMIZED/avize7.glb',
     8: 'OPTIMIZED/avize8.glb',
@@ -2451,7 +2586,6 @@
   const MODEL_EMBED_PATHS = {
     1: 'OPTIMIZED/avize1.glb.js',
     2: 'OPTIMIZED/avize2.glb.js',
-    3: 'OPTIMIZED/avize3.glb.js',
     4: 'OPTIMIZED/avize4.glb.js',
     7: 'OPTIMIZED/avize7.glb.js',
     8: 'OPTIMIZED/avize8.glb.js',
@@ -2525,6 +2659,10 @@
     Mat_ChampagneMirrorCanopy: { metalness: 1.0, roughness: 0.042, env: 1.12 },
     Mat_E14BrassSocket: { metalness: 0.98, roughness: 0.22, env: 1.0 },
     Mat_GoldenSilkSleeve: { roughness: 0.52, env: 0.65 },
+    Mat_ObsidianBlackMetal: { metalness: 0.90, roughness: 0.16, env: 1.18, clearcoat: 0.45, clearcoatRoughness: 0.08 },
+    Mat_DarkMirrorChrome: { metalness: 1.0, roughness: 0.045, env: 1.45, clearcoat: 0.55, clearcoatRoughness: 0.03 },
+    Mat_MatteBlackFrame: { metalness: 0.20, roughness: 0.56, env: 0.42 },
+    Mat_SatinSilverFrame: { metalness: 0.94, roughness: 0.16, env: 1.15, clearcoat: 0.25, clearcoatRoughness: 0.08 },
   };
 
   const TEXTURE_PROPS = [
@@ -2537,7 +2675,11 @@
   const isMobileDevice =
     /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
   const deviceMemGb = Number(navigator.deviceMemory || 8);
+  const cpuCores = Number(navigator.hardwareConcurrency || 8);
+  const saveDataPref = Boolean(navigator.connection && navigator.connection.saveData);
   const isLowMemDevice = deviceMemGb <= 4;
+  const isLowEndDevice = isLowMemDevice || saveDataPref || (isMobileDevice && cpuCores <= 6);
+  const isBudgetGpu = isMobileDevice || isLowMemDevice || saveDataPref;
 
   let showroomInitialized = false;
   let webglFailed = false;
@@ -2545,7 +2687,7 @@
   let hasCompiledInitial = false;
   let idlePrefetchScheduled = false;
 
-  let scene, camera, renderer, controls, gltfLoader, postFx;
+  let scene, camera, renderer, controls, gltfLoader, dracoLoader, postFx;
   let swayPivot, modelHolder;
   let activeModelGroup = null;
   let activeModelInfo = null;
@@ -2637,7 +2779,9 @@
 
     if (badge) {
       if (state.viewerSourceMode === 'custom') {
-        badge.textContent = `${t('showroom.badgeCustom')}: ${state.customFileName}`;
+        badge.textContent = state.customModelIsCatalog
+          ? state.customFileName
+          : `${t('showroom.badgeCustom')}: ${state.customFileName}`;
       } else if (state.viewerSourceMode === 'procedural') {
         badge.textContent = t('showroom.model' + state.activeModelId);
       } else if (state.viewerSourceMode === 'local') {
@@ -2651,7 +2795,7 @@
     if (specEl) {
       specEl.textContent =
         state.viewerSourceMode === 'custom'
-          ? state.customFileName
+          ? (state.customModelSpec || state.customFileName)
           : t(`showroom.spec${state.activeModelId}`);
     }
   }
@@ -2787,17 +2931,34 @@
   }
 
   /* ---------- Fast Optical K9 Crystal & Frosted Satin Feather Shaders (Zero Double-Pass Transmission Overhead) ---------- */
-  function patchCrystalMaterial(mat, isSmoked) {
+  function patchCrystalMaterial(mat, variant) {
+    const THREE = window.THREE;
     const opt = ensureOpticalUniforms();
-    const smokedFlag = isSmoked ? 1.0 : 0.0;
-    mat.customProgramCacheKey = () => (isSmoked ? 'yagty_k9_smoked_v4_fast' : 'yagty_k9_crystal_v4_fast');
+    // variant: 'clear' | 'smoked' | 'smokedBronze' | 'champagne' | 'ice'
+    const vKey = variant === true ? 'smoked' : (variant || 'clear');
+    const isSmoked = vKey === 'smoked' || vKey === 'smokedBronze';
+    const isIce = vKey === 'ice';
+    const tintMap = {
+      clear: new THREE.Color(0.98, 0.99, 1.0),
+      smoked: new THREE.Color(0.28, 0.31, 0.36),
+      smokedBronze: new THREE.Color(0.36, 0.18, 0.06),
+      champagne: new THREE.Color(1.0, 0.84, 0.58),
+      ice: new THREE.Color(0.92, 0.96, 1.0),
+    };
+    const tintCol = tintMap[vKey] || tintMap.clear;
+    const smokedVal = isSmoked ? 1.0 : 0.0;
+    const iceVal = isIce ? 1.0 : 0.0;
+
+    mat.customProgramCacheKey = () => `yagty_k9_glass_v6_${vKey}`;
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uCorePos = opt.uCorePos;
       shader.uniforms.uCoreCount = opt.uCoreCount;
       shader.uniforms.uCoreColor = opt.uCoreColor;
       shader.uniforms.uCorePower = opt.uCorePower;
       shader.uniforms.uDispersion = opt.uDispersion;
-      shader.uniforms.uSmoked = { value: smokedFlag };
+      shader.uniforms.uSmoked = { value: smokedVal };
+      shader.uniforms.uIce = { value: iceVal };
+      shader.uniforms.uCrystalTint = { value: tintCol };
 
       shader.vertexShader = shader.vertexShader.replace(
         '#include <common>',
@@ -2819,46 +2980,83 @@
         uniform vec3 uCoreColor;
         uniform float uCorePower;
         uniform float uDispersion;
-        uniform float uSmoked;`
+        uniform float uSmoked;
+        uniform float uIce;
+        uniform vec3 uCrystalTint;`
       );
 
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
+        float yagtyFres = 0.0;
         {
+          // Real cut optical crystal has almost zero chalky Lambertian diffuse;
+          // its look comes from crisp facet specular, internal TIR refraction, dispersion & see-through depth.
+          float diffKeep = mix( 0.05, 0.14, uIce );
+          reflectedLight.directDiffuse *= diffKeep;
+          reflectedLight.indirectDiffuse *= diffKeep;
+
           vec3 vDir = normalize( cameraPosition - vYagtyWorldPos );
-          vec3 nDir = inverseTransformDirection( geometry.normal, viewMatrix );
-          vec3 refrDir = refract( -vDir, nDir, 1.0 / 1.72 );
-          vec3 backRefl = normalize( reflect( refrDir, -nDir ) );
+          vec3 nDir = normalize( inverseTransformDirection( geometry.normal, viewMatrix ) );
           float ndv = saturate( abs( dot( nDir, vDir ) ) );
-          float fres = pow( 1.0 - ndv, 2.4 );
+          float fres = pow( 1.0 - ndv, 2.25 );
+          yagtyFres = fres;
+
+          // Refracted internal bounce (3-tap chromatic RGB dispersion for genuine K9 prism fire!)
+          vec3 refrR = refract( -vDir, nDir, 1.0 / 1.69 );
+          vec3 refrG = refract( -vDir, nDir, 1.0 / 1.72 );
+          vec3 refrB = refract( -vDir, nDir, 1.0 / 1.76 );
+          vec3 backR = normalize( reflect( refrR, -nDir ) );
+          vec3 backG = normalize( reflect( refrG, -nDir ) );
+          vec3 backB = normalize( reflect( refrB, -nDir ) );
+          vec3 extRefl = reflect( -vDir, nDir );
 
           #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
-            vec3 tirSample = textureCubeUV( envMap, backRefl, 0.014 ).rgb * envMapIntensity;
-            vec3 reflSample = textureCubeUV( envMap, reflect( -vDir, nDir ), 0.008 ).rgb * envMapIntensity;
-            float fire = uDispersion * ( 0.14 + 0.34 * fres );
-            vec3 prismTint = vec3( 1.0 + fire * 0.22, 1.0, 1.0 + fire * 0.18 );
-            vec3 tirCol = pow( max( tirSample, vec3( 0.0 ) ), vec3( 1.18 ) ) * prismTint;
-            float smokeScale = mix( 1.0, 0.72, uSmoked );
-            reflectedLight.indirectSpecular += tirCol * ( 0.22 + 0.42 * fres ) * smokeScale
-                                             + reflSample * ( 0.10 + 0.26 * fres ) * smokeScale;
+            float tirRough = mix( 0.012, 0.14, uIce );
+            float extRough = mix( 0.006, 0.06, uIce );
+            vec3 tirSample = vec3(
+              textureCubeUV( envMap, backR, tirRough ).r,
+              textureCubeUV( envMap, backG, tirRough ).g,
+              textureCubeUV( envMap, backB, tirRough ).b
+            ) * envMapIntensity;
+            vec3 reflSample = textureCubeUV( envMap, extRefl, extRough ).rgb * envMapIntensity;
+
+            // High-contrast S-curve so dark studio zones stay rich & transparent while light ribs blaze like diamond facets!
+            vec3 tirCrisp = pow( max( tirSample, vec3( 0.0 ) ), vec3( 1.42 ) ) * uCrystalTint;
+            vec3 reflCrisp = pow( max( reflSample, vec3( 0.0 ) ), vec3( 1.30 ) ) * mix( vec3( 1.0 ), uCrystalTint, 0.35 );
+
+            float smokeScale = mix( 1.0, 0.62, uSmoked );
+            reflectedLight.indirectSpecular *= mix( 0.55, 0.72, uIce );
+            reflectedLight.indirectSpecular += tirCrisp * ( 0.34 + 0.62 * fres ) * smokeScale
+                                             + reflCrisp * ( 0.14 + 0.54 * fres );
           #endif
 
+          // Focused internal core-light refraction & crisp bevel rim catch
           vec3 internalGlow = vec3( 0.0 );
-          float normCores = 1.0 / max( float( uCoreCount ) * 0.55, 1.0 );
+          float normCores = 1.0 / max( float( uCoreCount ) * 0.65, 1.0 );
           for ( int i = 0; i < 4; i++ ) {
             if ( i >= uCoreCount ) break;
             vec3 toCore = uCorePos[ i ] - vYagtyWorldPos;
             float dist = length( toCore );
             vec3 lDir = toCore / max( dist, 0.001 );
-            float backlit = pow( max( dot( vDir, -lDir ), 0.0 ), 4.5 );
-            float refrCatch = pow( max( dot( normalize( refrDir ), lDir ), 0.0 ), 5.0 );
-            float bevelCatch = fres * pow( max( dot( nDir, lDir ) * 0.5 + 0.5, 0.0 ), 2.0 ) * 0.28;
-            float atten = 1.0 / ( 0.28 + dist * dist * 4.0 );
+            float backlit = pow( max( dot( vDir, -lDir ), 0.0 ), mix( 5.5, 2.6, uIce ) );
+            float refrCatch = pow( max( dot( normalize( refrG ), lDir ), 0.0 ), mix( 6.5, 3.0, uIce ) );
+            float bevelCatch = ( 0.10 + 0.90 * fres ) * pow( max( dot( nDir, lDir ) * 0.5 + 0.5, 0.0 ), 2.2 ) * 0.48;
+            float atten = 1.0 / ( 0.36 + dist * dist * 4.5 );
             internalGlow += uCoreColor * uCorePower * normCores
-              * ( backlit * 1.45 + refrCatch * 0.95 + bevelCatch ) * atten;
+              * ( backlit * 0.95 + refrCatch * 0.85 + bevelCatch ) * atten;
           }
-          totalEmissiveRadiance += internalGlow * mix( 1.0, 0.44, uSmoked );
+          totalEmissiveRadiance += internalGlow * uCrystalTint * mix( 0.82, 0.38, uSmoked );
+        }`
+      );
+
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <output_fragment>',
+        `{
+          float lumSpark = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+          float baseA = diffuseColor.a;
+          float dynA = clamp( baseA + yagtyFres * 0.54 + smoothstep( 0.32, 1.65, lumSpark ) * 0.58, baseA, 0.98 );
+          gl_FragColor = vec4( outgoingLight, dynA );
         }`
       );
     };
@@ -3006,6 +3204,10 @@
       controls.dispose();
       controls = null;
     }
+    if (dracoLoader && typeof dracoLoader.dispose === 'function') {
+      dracoLoader.dispose();
+      dracoLoader = null;
+    }
     if (renderer) {
       renderer.dispose();
     }
@@ -3036,7 +3238,11 @@
     if (name.includes('FrostedLotus') || name.includes('Feather')) return 'feather';
     if (name.includes('CrackedIce')) return 'crackedIce';
     if (name.includes('IceBlockCrystal')) return 'iceBlock';
+    if (name.includes('ObsidianBlackGlass')) return 'obsidianGlass';
+    if (name.includes('WhiteOpalGlass')) return 'opalGlass';
     if (name.includes('BulbClearGlass')) return 'bulbGlass';
+    if (name.includes('SmokedBronzeCrystal')) return 'smokedBronzeCrystal';
+    if (name.includes('ChampagneK9')) return 'champagneCrystal';
     if (name.includes('SmokedK9')) return 'smokedCrystal';
     if (name.includes('Crystal')) return 'crystal';
     return 'other';
@@ -3069,42 +3275,84 @@
             mat.roughness = 0.1;
           }
           groups[role].push(mat);
-        } else if (role === 'crystal' || role === 'smokedCrystal' || role === 'iceBlock') {
+        } else if (
+          role === 'crystal' ||
+          role === 'smokedCrystal' ||
+          role === 'smokedBronzeCrystal' ||
+          role === 'champagneCrystal' ||
+          role === 'iceBlock'
+        ) {
           if (!tuned) {
-            const isSmoked = role === 'smokedCrystal';
-            const isIceBlock = role === 'iceBlock';
+            const variant =
+              role === 'smokedBronzeCrystal'
+                ? 'smokedBronze'
+                : role === 'smokedCrystal'
+                  ? 'smoked'
+                  : role === 'champagneCrystal'
+                    ? 'champagne'
+                    : role === 'iceBlock'
+                      ? 'ice'
+                      : 'clear';
             // Disable Three.js r147 full-scene transmissionRenderTarget double pass for smooth 60fps;
-            // crisp refractive look is driven by fast envMap + optical shader + Fresnel clearcoat
+            // crisp refractive crystal glass look is driven by fast single-pass optical TIR + Fresnel shader
             if ('transmission' in mat) mat.transmission = 0;
             mat.transparent = true;
-            mat.opacity = isSmoked ? 0.84 : (isIceBlock ? 0.86 : 0.78);
-            mat.color = new THREE.Color(isSmoked ? 0x9aa6b8 : 0xf4f7fc);
-            mat.roughness = isSmoked ? 0.025 : (isIceBlock ? 0.14 : 0.018);
-            mat.metalness = isSmoked ? 0.12 : 0.06;
-            mat.envMapIntensity = isIceBlock ? 1.48 : 1.55;
-            if ('ior' in mat) mat.ior = isSmoked ? 1.74 : 1.72;
-            if ('specularIntensity' in mat) mat.specularIntensity = 1.35;
+            if (variant === 'clear') {
+              mat.opacity = 0.28;
+              mat.color = new THREE.Color(0x18202c);
+              mat.roughness = 0.015;
+              mat.metalness = 0.04;
+              mat.envMapIntensity = 1.95;
+            } else if (variant === 'champagne') {
+              mat.opacity = 0.34;
+              mat.color = new THREE.Color(0x3a2a1a);
+              mat.roughness = 0.016;
+              mat.metalness = 0.05;
+              mat.envMapIntensity = 1.95;
+            } else if (variant === 'smokedBronze') {
+              mat.opacity = 0.44;
+              mat.color = new THREE.Color(0x180a02);
+              mat.roughness = 0.018;
+              mat.metalness = 0.06;
+              mat.envMapIntensity = 1.65;
+            } else if (variant === 'smoked') {
+              mat.opacity = 0.46;
+              mat.color = new THREE.Color(0x101318);
+              mat.roughness = 0.018;
+              mat.metalness = 0.06;
+              mat.envMapIntensity = 1.65;
+            } else {
+              // iceBlock: sculpted sparkling translucent glacier crystal slabs
+              mat.opacity = 0.38;
+              mat.color = new THREE.Color(0x6e7e90);
+              mat.roughness = 0.11;
+              mat.metalness = 0.04;
+              mat.envMapIntensity = 1.85;
+            }
+            if ('ior' in mat) mat.ior = variant === 'ice' ? 1.64 : 1.74;
+            if ('specularIntensity' in mat) mat.specularIntensity = 1.45;
             if ('clearcoat' in mat) {
               mat.clearcoat = 1.0;
-              mat.clearcoatRoughness = isIceBlock ? 0.04 : 0.015;
+              mat.clearcoatRoughness = variant === 'ice' ? 0.05 : 0.012;
             }
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
-            patchCrystalMaterial(mat, isSmoked);
+            patchCrystalMaterial(mat, variant);
           }
           groups.crystal.push(mat);
         } else if (role === 'crackedIce') {
           if (!tuned) {
             if ('transmission' in mat) mat.transmission = 0;
             mat.transparent = true;
-            mat.opacity = 0.86;
-            mat.roughness = 0.20;
-            mat.metalness = 0.04;
+            mat.opacity = 0.62;
+            mat.color = new THREE.Color(0xd2dce8);
+            mat.roughness = 0.18;
+            mat.metalness = 0.05;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.78;
-              mat.clearcoatRoughness = 0.05;
+              mat.clearcoat = 0.90;
+              mat.clearcoatRoughness = 0.04;
             }
-            mat.envMapIntensity = 1.32;
+            mat.envMapIntensity = 1.55;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
@@ -3114,14 +3362,15 @@
           if (!tuned) {
             if ('transmission' in mat) mat.transmission = 0;
             mat.transparent = true;
-            mat.opacity = 0.88;
-            mat.roughness = 0.30;
+            mat.opacity = 0.84;
+            mat.color = new THREE.Color(0xdce1e8);
+            mat.roughness = 0.32;
             mat.metalness = 0.02;
             if ('clearcoat' in mat) {
-              mat.clearcoat = 0.28;
-              mat.clearcoatRoughness = 0.18;
+              mat.clearcoat = 0.24;
+              mat.clearcoatRoughness = 0.20;
             }
-            mat.envMapIntensity = 1.08;
+            mat.envMapIntensity = 0.92;
             mat.emissive = new THREE.Color(0x000000);
             mat.emissiveIntensity = 0;
             patchFeatherMaterial(mat);
@@ -3157,6 +3406,39 @@
             }
             mat.envMapIntensity = 1.25;
           }
+        } else if (role === 'obsidianGlass') {
+          if (!tuned) {
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = false;
+            mat.opacity = 1.0;
+            mat.color = new THREE.Color(0x050507);
+            mat.roughness = 0.06;
+            mat.metalness = 0.08;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.72;
+              mat.clearcoatRoughness = 0.05;
+            }
+            mat.envMapIntensity = 0.52;
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+          }
+        } else if (role === 'opalGlass') {
+          if (!tuned) {
+            if ('transmission' in mat) mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.90;
+            mat.roughness = 0.20;
+            mat.metalness = 0.02;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 0.55;
+              mat.clearcoatRoughness = 0.08;
+            }
+            mat.envMapIntensity = 1.15;
+            mat.emissive = new THREE.Color(0x000000);
+            mat.emissiveIntensity = 0;
+            patchFeatherMaterial(mat);
+          }
+          groups.feather.push(mat);
         } else if (role === 'bulbGlass') {
           if (!tuned) {
             // Physical clear bulb glass without triggering extra scene-wide transmission pass
@@ -3183,6 +3465,15 @@
             if (typeof cfg.clearcoatRoughness === 'number' && 'clearcoatRoughness' in mat) {
               mat.clearcoatRoughness = cfg.clearcoatRoughness;
             }
+          } else if ('transmission' in mat && mat.transmission > 0.05) {
+            mat.transmission = 0;
+            mat.transparent = true;
+            mat.opacity = 0.80;
+            if ('clearcoat' in mat) {
+              mat.clearcoat = 1.0;
+              mat.clearcoatRoughness = 0.03;
+            }
+            mat.envMapIntensity = 1.45;
           } else if (mat.metalness > 0.5) {
             mat.roughness = Math.min(mat.roughness, 0.18);
             mat.envMapIntensity = 1.5;
@@ -3429,8 +3720,8 @@
     const groups = enhanceGlbMaterials(root);
     const core = computeCoreLightPositions(root, box);
     if (options.sparkles !== false) {
-      const mobileScale = isMobileDevice || isLowMemDevice;
-      const sparkleCount = mobileScale ? (core.tall ? 260 : 160) : (core.tall ? 520 : 320);
+      const mobileScale = isBudgetGpu;
+      const sparkleCount = mobileScale ? (core.tall ? 140 : 90) : (core.tall ? 520 : 320);
       addCrystalSparkles(root, sparkleCount);
     }
     return { root, box, center, core, matGroups: groups };
@@ -3443,12 +3734,15 @@
     const vFov = THREE.MathUtils.degToRad(camera.fov);
     const tanHalf = Math.tan(vFov / 2);
     const width = Math.max(size.x, size.z);
-    const distV = (size.y * 0.5) / tanHalf;
-    const distH = (width * 0.5) / (tanHalf * camera.aspect);
-    const pad = info.core.tall ? 1.07 : 1.12;
+    const halfDepth = Math.max(size.x, size.z) * 0.45;
+    const isWide = !info.core.tall && width > size.y * 1.15;
+    // Account for front-edge 3D perspective depth so wide ring/wheel/linear chandeliers never clip!
+    const distV = (size.y * 0.52) / tanHalf + halfDepth * 0.60;
+    const distH = (width * 0.52) / (tanHalf * camera.aspect) + halfDepth * 0.35;
+    const pad = info.core.tall ? 1.07 : (isWide ? 1.14 : 1.10);
     const dist = Math.max(distV, distH) * pad;
-    const camY = info.core.tall ? 0.0 : -size.y * 0.11;
-    const targetY = info.core.tall ? 0.0 : size.y * 0.015;
+    const camY = info.core.tall ? 0.0 : (isWide ? -size.y * 0.24 : -size.y * 0.12);
+    const targetY = info.core.tall ? 0.0 : (isWide ? -size.y * 0.02 : size.y * 0.01);
     return {
       position: new THREE.Vector3(0, camY, dist),
       target: new THREE.Vector3(0, targetY, 0),
@@ -3572,6 +3866,7 @@
     if (customName) state.customFileName = customName;
     updateViewerMeta();
     applyLightTemperature(state.lightTemp);
+    setPosterVisible(false);
     setLoaderVisible(false);
 
     if (sourceMode === 'local') {
@@ -3637,65 +3932,39 @@
     stem.position.y = 0.78;
     group.add(stem);
 
-    if (modelId === '3') {
-      const tiers = [
-        { y: 0.95, r: 0.44, count: 24, h: 0.22 },
-        { y: 0.58, r: 0.78, count: 36, h: 0.28 },
-        { y: 0.15, r: 0.52, count: 28, h: 0.42 },
-        { y: -0.35, r: 0.4, count: 22, h: 0.42 },
-        { y: -0.82, r: 0.28, count: 16, h: 0.4 },
-        { y: -1.24, r: 0.18, count: 10, h: 0.36 },
-      ];
-      const beadGeo = new THREE.OctahedronGeometry(0.055, 0);
-      tiers.forEach((tier) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.018, 12, 48), goldMat);
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = tier.y;
-        group.add(ring);
-        for (let i = 0; i < tier.count; i++) {
-          const a = (i / tier.count) * Math.PI * 2;
-          const b = new THREE.Mesh(beadGeo, crystalMat);
-          b.scale.set(0.85, tier.h * 3.2, 0.55);
-          b.position.set(Math.cos(a) * tier.r, tier.y - tier.h * 0.4, Math.sin(a) * tier.r);
-          b.lookAt(0, tier.y - tier.h * 0.4, 0);
-          group.add(b);
-        }
-      });
-    } else {
-      const tiers = [
-        { y: 0.46, r: 1.04, count: 34, h: 0.34 },
-        { y: 0.08, r: 0.82, count: 28, h: 0.32 },
-        { y: -0.28, r: 0.58, count: 20, h: 0.3 },
-        { y: -0.6, r: 0.34, count: 12, h: 0.26 },
-      ];
-      const prismGeo = new THREE.BoxGeometry(0.085, 1, 0.032);
-      const topGeo =
-        modelId === '2' ? new THREE.SphereGeometry(0.11, 14, 14) : new THREE.OctahedronGeometry(0.11, 0);
+    const tiers = [
+      { y: 0.46, r: 1.04, count: 34, h: 0.34 },
+      { y: 0.08, r: 0.82, count: 28, h: 0.32 },
+      { y: -0.28, r: 0.58, count: 20, h: 0.3 },
+      { y: -0.6, r: 0.34, count: 12, h: 0.26 },
+    ];
+    const prismGeo = new THREE.BoxGeometry(0.085, 1, 0.032);
+    const topGeo =
+      modelId === '2' ? new THREE.SphereGeometry(0.11, 14, 14) : new THREE.OctahedronGeometry(0.11, 0);
 
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        const crown = new THREE.Mesh(topGeo, modelId === '2' ? featherMat : crystalMat);
-        crown.scale.set(0.95, modelId === '2' ? 2.4 : 1.25, 0.32);
-        crown.position.set(Math.cos(a) * 1.08, 0.68, Math.sin(a) * 1.08);
-        crown.lookAt(0, 0.68, 0);
-        group.add(crown);
-      }
-
-      tiers.forEach((tier) => {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.022, 14, 60), goldMat);
-        ring.rotation.x = Math.PI / 2;
-        ring.position.y = tier.y;
-        group.add(ring);
-        for (let i = 0; i < tier.count; i++) {
-          const a = (i / tier.count) * Math.PI * 2;
-          const p = new THREE.Mesh(prismGeo, crystalMat);
-          p.scale.y = tier.h;
-          p.position.set(Math.cos(a) * tier.r, tier.y - tier.h * 0.5, Math.sin(a) * tier.r);
-          p.lookAt(0, tier.y - tier.h * 0.5, 0);
-          group.add(p);
-        }
-      });
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const crown = new THREE.Mesh(topGeo, modelId === '2' ? featherMat : crystalMat);
+      crown.scale.set(0.95, modelId === '2' ? 2.4 : 1.25, 0.32);
+      crown.position.set(Math.cos(a) * 1.08, 0.68, Math.sin(a) * 1.08);
+      crown.lookAt(0, 0.68, 0);
+      group.add(crown);
     }
+
+    tiers.forEach((tier) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(tier.r, 0.022, 14, 60), goldMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = tier.y;
+      group.add(ring);
+      for (let i = 0; i < tier.count; i++) {
+        const a = (i / tier.count) * Math.PI * 2;
+        const p = new THREE.Mesh(prismGeo, crystalMat);
+        p.scale.y = tier.h;
+        p.position.set(Math.cos(a) * tier.r, tier.y - tier.h * 0.5, Math.sin(a) * tier.r);
+        p.lookAt(0, tier.y - tier.h * 0.5, 0);
+        group.add(p);
+      }
+    });
 
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
@@ -3789,8 +4058,39 @@
     }
   }
 
+  let syncShowroomTabArrowsFn = null;
+
+  function syncShowroomModelTabs() {
+    const modelTabsEl = document.getElementById('modelTabsList');
+    if (!modelTabsEl) return;
+    modelTabsEl.querySelectorAll('.model-tab[data-glb-tab="1"]').forEach((el) => el.remove());
+
+    catalogProducts.forEach((p) => {
+      if (p.model3d || !p.glbPath) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isActive = state.viewerSourceMode === 'custom' && state.activeCustomGlbUrl === p.glbPath;
+      btn.className = isActive ? 'model-tab is-active' : 'model-tab';
+      btn.setAttribute('data-glb-tab', '1');
+      btn.setAttribute('data-glb-path', p.glbPath);
+      btn.setAttribute('data-product-id', p.id || '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isActive));
+      const span = document.createElement('span');
+      const baseName = (p.name && (p.name[state.lang] || p.name.tm)) || p.sku || p.id || '';
+      span.textContent = p.sku ? `${baseName} #${p.sku}` : baseName;
+      btn.appendChild(span);
+      modelTabsEl.appendChild(btn);
+    });
+
+    if (syncShowroomTabArrowsFn) {
+      requestAnimationFrame(syncShowroomTabArrowsFn);
+    }
+  }
+
   function selectShowroomModel(modelId) {
     const id = String(modelId);
+    state.activeCustomGlbUrl = '';
     document.querySelectorAll('.model-tab').forEach((tab) => {
       const isMatch = tab.dataset.model === id;
       tab.classList.toggle('is-active', isMatch);
@@ -3805,11 +4105,16 @@
   async function loadCustomGlbUrl(url, label) {
     if (webglFailed || !gltfLoader || !url) return;
     const token = ++loadRequestToken;
+    state.activeCustomGlbUrl = url;
     setViewerNotice(null);
     setLoaderVisible(true, 0);
     document.querySelectorAll('.model-tab').forEach((tab) => {
-      tab.classList.remove('is-active');
-      tab.setAttribute('aria-selected', 'false');
+      const isMatch = Boolean(tab.dataset.glbPath && tab.dataset.glbPath === url);
+      tab.classList.toggle('is-active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+      if (isMatch && typeof tab.scrollIntoView === 'function') {
+        tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
     });
     try {
       const gltf = await loadGltfUrl(url, (xhr) => {
@@ -3820,7 +4125,21 @@
         if (gltf) disposeObject3D(gltf.scene);
         return;
       }
-      mountModel(prepareModel(gltf.scene), 'custom', label || url.split('/').pop());
+      const prod = catalogProducts.find((p) => p.glbPath === url);
+      if (prod) {
+        const parts = [];
+        if (prod.sku) parts.push(`#${prod.sku}`);
+        if (prod.dimensions) parts.push(localizeDimension(prod.dimensions));
+        if (prod.power) parts.push(localizePower(prod.power));
+        state.customModelIsCatalog = true;
+        state.customModelSpec = parts.join(' · ');
+        const prodTitle = (prod.name && (prod.name[state.lang] || prod.name.tm)) || label || url.split('/').pop();
+        mountModel(prepareModel(gltf.scene), 'custom', prodTitle);
+      } else {
+        state.customModelIsCatalog = false;
+        state.customModelSpec = '';
+        mountModel(prepareModel(gltf.scene), 'custom', label || url.split('/').pop());
+      }
     } catch (err) {
       console.warn('[3D Showroom] Custom GLB URL error:', err);
       if (token !== loadRequestToken) return;
@@ -3853,6 +4172,9 @@
         if (gltf) disposeObject3D(gltf.scene);
         return;
       }
+      state.activeCustomGlbUrl = '';
+      state.customModelIsCatalog = false;
+      state.customModelSpec = '';
       mountModel(prepareModel(gltf.scene), 'custom', file.name);
     } catch (err) {
       console.warn('[3D Showroom] Custom GLB error:', err);
@@ -4069,9 +4391,18 @@
     }
   }
 
+  function setPosterVisible(visible) {
+    const poster = document.getElementById('viewerPoster');
+    if (poster) {
+      poster.hidden = !visible;
+    }
+  }
+
   function initThreeShowroom(initialModelId) {
     if (showroomInitialized) return;
     showroomInitialized = true;
+    setLoaderVisible(true, 0);
+    setPosterVisible(false);
 
     const THREE = window.THREE;
     const viewport = document.getElementById('threeViewport');
@@ -4091,13 +4422,14 @@
     defaultTarget = new THREE.Vector3(0, 0, 0);
     camera.position.copy(defaultCameraPos);
 
-    const willUsePostFx = Boolean(window.YagtyPostFX && window.WebGL2RenderingContext);
+    // Disable heavy multi-pass PostFX on mobile & budget GPUs; keep crisp single-pass PBR + ACES
+    const willUsePostFx = Boolean(window.YagtyPostFX && window.WebGL2RenderingContext && !isBudgetGpu);
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
-        antialias: !willUsePostFx,
+        antialias: !willUsePostFx && !isLowEndDevice,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isBudgetGpu ? 'default' : 'high-performance',
       });
     } catch (err) {
       console.warn('[3D Showroom] WebGLRenderer failed:', err);
@@ -4110,7 +4442,13 @@
       return;
     }
 
-    const maxDpr = isMobileDevice || isLowMemDevice ? 1.0 : 1.25;
+    // Explicitly disable real-time shadow map passes for low-end mobile performance
+    if (renderer.shadowMap) {
+      renderer.shadowMap.enabled = false;
+    }
+
+    // Cap DPR to <= 1.5 on mobile (1.0 on low-RAM / Save-Data devices)
+    const maxDpr = isLowEndDevice ? 1.0 : (isMobileDevice ? 1.5 : 1.25);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
@@ -4118,10 +4456,10 @@
       renderer.outputEncoding = THREE.sRGBEncoding;
     }
 
-    if (window.YagtyPostFX && renderer.capabilities.isWebGL2) {
+    if (willUsePostFx && renderer.capabilities.isWebGL2) {
       try {
-        const initSamples = isMobileDevice || isLowMemDevice ? 0 : 2;
-        const initLevels = isMobileDevice ? 3 : 4;
+        const initSamples = 2;
+        const initLevels = 4;
         postFx = new window.YagtyPostFX(renderer, { levels: initLevels, samples: initSamples });
         postFx.setSize(width, height);
         postFx.params.bloomStrength = 0.072;
@@ -4137,7 +4475,7 @@
     }
     if (!postFx) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.16;
     }
 
     const env = getStudioEnvironment(state.lightTemp);
@@ -4204,6 +4542,14 @@
 
     if (THREE.GLTFLoader) {
       gltfLoader = new THREE.GLTFLoader();
+      if (THREE.DRACOLoader) {
+        dracoLoader = new THREE.DRACOLoader();
+        dracoLoader.setDecoderPath('js/vendor/draco/');
+        if (window.location.protocol === 'file:') {
+          dracoLoader.setDecoderConfig({ type: 'js' });
+        }
+        gltfLoader.setDRACOLoader(dracoLoader);
+      }
     }
 
     canvas.addEventListener('webglcontextlost', (e) => {
@@ -4222,19 +4568,20 @@
       const restoredEnv = getStudioEnvironment(state.lightTemp);
       if (restoredEnv && scene) scene.environment = restoredEnv;
       if (renderer) {
-        const maxDpr = (isMobileDevice || isLowMemDevice || qualityTier >= 1) ? 1.0 : 1.25;
+        const maxDpr = (isLowEndDevice || qualityTier >= 1) ? 1.0 : (isMobileDevice ? 1.5 : 1.25);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        if (renderer.shadowMap) renderer.shadowMap.enabled = false;
       }
       if (postFx) {
         postFx.dispose();
         postFx = null;
       }
-      if (window.YagtyPostFX && renderer && renderer.capabilities.isWebGL2 && qualityTier < 2) {
+      if (window.YagtyPostFX && renderer && renderer.capabilities.isWebGL2 && !isBudgetGpu && qualityTier < 2) {
         try {
           const w = viewport.clientWidth || 800;
           const h = viewport.clientHeight || 520;
-          const restoreSamples = (qualityTier >= 1 || isMobileDevice || isLowMemDevice) ? 0 : 2;
-          const restoreLevels = (qualityTier >= 1 || isMobileDevice) ? 3 : 4;
+          const restoreSamples = qualityTier >= 1 ? 0 : 2;
+          const restoreLevels = qualityTier >= 1 ? 3 : 4;
           postFx = new window.YagtyPostFX(renderer, { levels: restoreLevels, samples: restoreSamples });
           postFx.setSize(w, h);
           postFx.params.bloomStrength = qualityTier >= 1 ? 0.068 : 0.072;
@@ -4468,7 +4815,9 @@
     };
 
     applyLightTemperature(state.lightTemp);
-    selectShowroomModel(initialModelId || state.activeModelId || '1');
+    if (initialModelId !== null) {
+      selectShowroomModel(initialModelId !== undefined ? initialModelId : (state.activeModelId || '1'));
+    }
     syncRenderLoop();
   }
 
@@ -4482,7 +4831,7 @@
       initThreeShowroom(initialModelId);
       return;
     }
-    pendingShowroomModelId = initialModelId || state.activeModelId;
+    pendingShowroomModelId = initialModelId !== undefined ? initialModelId : state.activeModelId;
     if (performance.now() - lastGlobalScrollTime < 120) {
       if (pendingShowroomBootTimer) clearTimeout(pendingShowroomBootTimer);
       pendingShowroomBootTimer = setTimeout(() => {
@@ -4513,6 +4862,7 @@
       if (prevTabBtn) prevTabBtn.hidden = !canScroll || modelTabsEl.scrollLeft <= 4;
       if (nextTabBtn) nextTabBtn.hidden = !canScroll || modelTabsEl.scrollLeft + modelTabsEl.clientWidth >= modelTabsEl.scrollWidth - 4;
     }
+    syncShowroomTabArrowsFn = syncTabArrows;
 
     if (modelTabsEl) {
       modelTabsEl.addEventListener(
@@ -4528,7 +4878,10 @@
       );
       modelTabsEl.addEventListener('scroll', syncTabArrows, { passive: true });
       window.addEventListener('resize', syncTabArrows, { passive: true });
-      window.addEventListener('yagty:langchange', () => requestAnimationFrame(syncTabArrows));
+      window.addEventListener('yagty:langchange', () => {
+        syncShowroomModelTabs();
+        requestAnimationFrame(syncTabArrows);
+      });
       if (prevTabBtn) {
         prevTabBtn.addEventListener('click', () => {
           modelTabsEl.scrollBy({ left: -220, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -4539,26 +4892,41 @@
           modelTabsEl.scrollBy({ left: 220, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         });
       }
-      requestAnimationFrame(syncTabArrows);
-    }
 
-    // Bind interactive controls so clicking them boots 3D immediately if not yet initialized
-    document.querySelectorAll('.model-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
+      // Event delegation so both built-in and dynamically synced catalog GLB tabs work
+      modelTabsEl.addEventListener('click', (e) => {
+        const tab = e.target.closest('.model-tab');
+        if (!tab) return;
         const id = tab.dataset.model;
-        if (!showroomInitialized) {
-          ensureShowroomInitialized(id, { immediate: true });
-        } else {
-          selectShowroomModel(id);
+        if (id) {
+          if (!showroomInitialized) {
+            ensureShowroomInitialized(id, { immediate: true });
+          } else {
+            selectShowroomModel(id);
+          }
+        } else if (tab.dataset.glbPath) {
+          if (!showroomInitialized) {
+            ensureShowroomInitialized(null, { immediate: true });
+          }
+          loadCustomGlbUrl(tab.dataset.glbPath, tab.textContent.trim());
         }
       });
-      tab.addEventListener('pointerenter', () => {
-        if (showroomInitialized) prefetchModel(tab.dataset.model);
+      modelTabsEl.addEventListener('pointerover', (e) => {
+        const tab = e.target.closest('.model-tab');
+        if (tab && tab.dataset.model && showroomInitialized) {
+          prefetchModel(tab.dataset.model);
+        }
       });
-      tab.addEventListener('focus', () => {
-        if (showroomInitialized) prefetchModel(tab.dataset.model);
+      modelTabsEl.addEventListener('focusin', (e) => {
+        const tab = e.target.closest('.model-tab');
+        if (tab && tab.dataset.model && showroomInitialized) {
+          prefetchModel(tab.dataset.model);
+        }
       });
-    });
+
+      syncShowroomModelTabs();
+      requestAnimationFrame(syncTabArrows);
+    }
 
     document.querySelectorAll('.seg-btn[data-light]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -4591,6 +4959,13 @@
       });
     }
 
+    const start3DBtn = document.getElementById('btnStart3DViewer');
+    if (start3DBtn) {
+      start3DBtn.addEventListener('click', () => {
+        ensureShowroomInitialized(state.activeModelId, { immediate: true });
+      });
+    }
+
     document.querySelectorAll('a[href="#showroom-3d"]').forEach((link) => {
       link.addEventListener('click', () => {
         ensureShowroomInitialized(state.activeModelId, { immediate: true });
@@ -4602,7 +4977,13 @@
       return;
     }
 
-    // Lazy boot when #showroom-3d enters viewport and scrolling settles (zero scroll hitch)
+    // On mobile & Save-Data devices, keep lightweight 2D poster until user explicitly taps "View in 3D"
+    if (isMobileDevice || saveDataPref) {
+      setPosterVisible(true);
+      return;
+    }
+
+    // Desktop: lazy boot when #showroom-3d enters viewport and scrolling settles (zero scroll hitch)
     if ('IntersectionObserver' in window) {
       let bootDelayTimer = null;
       let showroomIntersecting = false;
@@ -4643,7 +5024,7 @@
   const HERO_PIECE_MAP = {
     '1': { productId: 'ys-01', index: '01 / 03', specKey: 'showroom.spec1', w: 1024, h: 1280 },
     '2': { productId: 'ys-02', index: '02 / 03', specKey: 'showroom.spec2', w: 1024, h: 1280 },
-    '3': { productId: 'ys-08', index: '03 / 03', specKey: 'showroom.spec3', w: 720, h: 1280 },
+    '4': { productId: 'ys-07', index: '03 / 03', specKey: 'showroom.spec4', w: 1024, h: 1280 },
   };
 
   function syncHeroStageUI() {
@@ -4841,6 +5222,8 @@
           p.sku || '',
           p.category || '',
           p.in_stock !== false ? '1' : '0',
+          isProductNew(p) ? '1' : '0',
+          String(getProductNewUntilSec(p)),
           p.contain ? '1' : '0',
           p.featured ? '1' : '0',
           p.studio ? '1' : '0',
@@ -4873,6 +5256,9 @@
       const res = await fetch('/api/catalog', { cache: 'no-store' });
       if (!res.ok) return;
       const payload = await res.json();
+      if (payload && typeof payload.server_time === 'number' && Number.isFinite(payload.server_time)) {
+        serverClockOffsetMs = payload.server_time * 1000 - Date.now();
+      }
       if (payload && Array.isArray(payload.products)) {
         const nextProducts = payload.products.map(normalizeProduct);
         if (getCatalogSignature(nextProducts) === getCatalogSignature(catalogProducts)) {
@@ -4880,6 +5266,7 @@
         }
         catalogProducts = nextProducts;
         renderCatalog();
+        syncShowroomModelTabs();
         syncFavoritesUI();
         syncHeroStageUI();
         if (state.activeProductId) {

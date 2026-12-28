@@ -80,20 +80,21 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261228b" />
   <link rel="stylesheet" href="css/admin-panel.css" />
 
   <!-- Local Vendor Scripts -->
   <script defer src="js/vendor/three.min.js"></script>
   <script defer src="js/vendor/OrbitControls.js"></script>
   <script defer src="js/vendor/GLTFLoader.js"></script>
+  <script defer src="js/vendor/DRACOLoader.js"></script>
   <script defer src="js/vendor/RoomEnvironment.js"></script>
   <script defer src="js/vendor/lucide.min.js"></script>
 
   <!-- Application Scripts -->
   <script defer src="js/showroom-postfx.js"></script>
   <script defer src="js/translations.js"></script>
-  <script defer src="js/main.js"></script>
+  <script defer src="js/main.js?v=20261228b"></script>
   <script defer src="js/admin-panel.js"></script>
 </head>
 <body>
@@ -316,7 +317,7 @@
                 <div class="hero-piece-tabs" role="tablist" aria-label="Saýlama model" data-i18n-aria="hero.featuredLabel">
                   <button type="button" class="hero-piece-btn is-active" data-hero-piece="1" role="tab" aria-selected="true">01</button>
                   <button type="button" class="hero-piece-btn" data-hero-piece="2" role="tab" aria-selected="false">02</button>
-                  <button type="button" class="hero-piece-btn" data-hero-piece="3" role="tab" aria-selected="false">03</button>
+                  <button type="button" class="hero-piece-btn" data-hero-piece="4" role="tab" aria-selected="false">03</button>
                 </div>
 
                 <div class="hero-light-tabs" role="group" aria-label="Yşyk öwüşgini" data-i18n-aria="a11y.lightToneAria">
@@ -595,7 +596,6 @@
               <div class="model-tabs" id="modelTabsList" role="tablist" aria-label="3D Modeller" data-i18n-aria="catalog.cat3d">
                 <button type="button" class="model-tab is-active" data-model="1" role="tab" aria-selected="true"><span data-i18n="showroom.model1">Altyn Täç Kristal</span></button>
                 <button type="button" class="model-tab" data-model="2" role="tab" aria-selected="false"><span data-i18n="showroom.model2">Aýna Ýelek Imperial</span></button>
-                <button type="button" class="model-tab" data-model="3" role="tab" aria-selected="false"><span data-i18n="showroom.model3">Ýyldyzly Şa Kaskady</span></button>
                 <button type="button" class="model-tab" data-model="4" role="tab" aria-selected="false"><span data-i18n="showroom.model4">Lotus Dubleks</span></button>
                 <button type="button" class="model-tab" data-model="7" role="tab" aria-selected="false"><span data-i18n="showroom.model7">Grand Versailles</span></button>
                 <button type="button" class="model-tab" data-model="8" role="tab" aria-selected="false"><span data-i18n="showroom.model8">Aura Halo Halka</span></button>
@@ -623,6 +623,27 @@
               aria-label="Interaktiw 3D lýustra synçysy"
               data-i18n-aria="a11y.canvasLabel"
             ></canvas>
+
+            <div class="viewer-poster" id="viewerPoster">
+              <img
+                id="viewerPosterImg"
+                src="assets/images/studio-avize1-dual.jpg"
+                alt="Ýagty Şäher — Altyn Täç Kristal"
+                class="viewer-poster__img"
+                width="1024"
+                height="1280"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="viewer-poster__scrim" aria-hidden="true"></div>
+              <div class="viewer-poster__cta">
+                <button type="button" class="btn btn--primary viewer-poster__btn" id="btnStart3DViewer">
+                  <i data-lucide="box"></i>
+                  <span data-i18n="showroom.tapToView3d">3D-de Gör</span>
+                </button>
+                <span class="viewer-poster__note" data-i18n="showroom.tapToView3dHint">360° interaktiw modeli ýüklemek üçin basyň</span>
+              </div>
+            </div>
 
             <div class="viewer-loader" id="viewerLoader" role="status" aria-live="polite" aria-hidden="true">
               <div class="viewer-loader__ring" aria-hidden="true"></div>
@@ -1272,6 +1293,9 @@
           <img alt="" id="modalImage" class="modal__img" width="1024" height="1280" decoding="async" />
           <span class="modal__sku" id="modalSku">YS-001</span>
           <span class="stock-pill modal__stock" id="modalStockBadge">Stokda bar</span>
+          <button type="button" class="modal__zoom-btn" id="modalZoomBtn" aria-label="Doly ekran" data-i18n-aria="showroom.fullscreen">
+            <i data-lucide="maximize-2"></i>
+          </button>
           <div class="modal__light-bar" id="modalLightBar" role="group" aria-label="Yşyk öwüşgini" data-i18n-aria="a11y.lightToneAria" hidden>
             <button type="button" class="modal-light-btn" data-modal-temp="warm" aria-pressed="false">
               <span class="temp-dot temp-dot--warm"></span><span>3000K</span>
@@ -1287,7 +1311,10 @@
         </div>
 
         <div class="modal__body">
-          <span class="modal__category" id="modalCategory"></span>
+          <div class="modal__eyebrow">
+            <span class="modal__category" id="modalCategory"></span>
+            <span class="new-badge new-badge--inline" id="modalNewBadge" hidden>NEW</span>
+          </div>
           <h3 class="modal__title" id="modalTitle"></h3>
           <p class="modal__price" id="modalPrice"></p>
           <p class="modal__desc" id="modalDesc"></p>
@@ -1368,6 +1395,18 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Fullscreen Product Photo Lightbox -->
+  <div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Doly ekran" data-i18n-aria="showroom.fullscreen" hidden>
+    <div class="photo-lightbox__backdrop" id="photoLightboxBackdrop"></div>
+    <button type="button" class="photo-lightbox__close" id="photoLightboxClose" aria-label="Penjiräni ýapmak" data-i18n-aria="a11y.closeModal">
+      <i data-lucide="x"></i>
+    </button>
+    <figure class="photo-lightbox__stage">
+      <img alt="" id="photoLightboxImg" class="photo-lightbox__img" decoding="async" />
+      <figcaption class="photo-lightbox__caption" id="photoLightboxCaption"></figcaption>
+    </figure>
   </div>
 
   <!-- Favorites / Shortlist Modal -->

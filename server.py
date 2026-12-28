@@ -45,6 +45,7 @@ _SAFE_HOST_RE = re.compile(r"^[A-Za-z0-9.\-\[\]:]{1,253}$")
 _COMPRESSIBLE_EXACT = frozenset({
     "application/javascript",
     "application/json",
+    "application/wasm",
     "application/xml",
     "image/svg+xml",
     "model/gltf-binary",
@@ -54,7 +55,8 @@ _GZIP_MAX_BYTES = 20 * 1024 * 1024
 
 _CSP_HTML = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline'; "
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
+    "worker-src 'self' blob:; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "
     "img-src 'self' data: blob:; "
@@ -337,13 +339,16 @@ async def security_and_cache_headers(request: Request, call_next):
     path = request.url.path
     if path in ("/", "/index.html") or path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    elif path.startswith("/js/vendor/"):
+        # Üçüncü parti sabit kütüphaneler ve Draco WASM decoder -> 7 gün önbellek
+        response.headers["Cache-Control"] = "public, max-age=604800"
     elif path.startswith(("/css/", "/js/")):
         # ETag doğrulamalı yeniden kontrol: mobil tarayıcılarda eski CSS/JS önbellekte kalmaz
         response.headers["Cache-Control"] = "no-cache"
     elif path.startswith("/uploads/"):
         # Yüklenen dosyalar rastgele UUID adına sahiptir -> güvenle uzun önbelleklenebilir
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/")) or path in (
+    elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/", "/models_3d_new/")) or path in (
         "/favicon.ico",
         "/favicon.svg",
         "/robots.txt",
@@ -414,8 +419,9 @@ def health_head() -> Response:
 app.include_router(public_router)
 app.include_router(admin_router)
 
-# Linux bulut konteynerlerinde 3D .glb ve modern medya MIME türlerini garanti altına al
+# Linux bulut konteynerlerinde 3D .glb, Draco .wasm ve modern medya MIME türlerini garanti altına al
 mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("video/webm", ".webm")
@@ -435,6 +441,10 @@ _optimized_dir = next(
 if _optimized_dir is not None:
     app.mount("/OPTIMIZED", StaticFiles(directory=str(_optimized_dir)), name="OPTIMIZED")
     app.mount("/optimized", StaticFiles(directory=str(_optimized_dir)), name="optimized")
+
+_models_new_dir = config.BASE_DIR / "models_3d_new"
+_models_new_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/models_3d_new", StaticFiles(directory=str(_models_new_dir)), name="models_3d_new")
 
 
 @app.get("/favicon.ico", include_in_schema=False)

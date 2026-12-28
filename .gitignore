@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 *.key
+*.pem
+*.secret
 *.db
 *.db-wal
 *.db-shm
@@ -11,13 +13,17 @@
 data/
 uploads/
 
+# Node / paketler
+node_modules/
+
 # Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Blender kaynak dosyaları, ham renderlar & büyük çıktılar
+# Ham 3D model yedekleri & Blender kaynak dosyaları
+models_3d_backup/
 blender/
 *.blend1
 dist/
