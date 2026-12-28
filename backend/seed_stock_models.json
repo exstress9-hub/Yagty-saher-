@@ -1,0 +1,2652 @@
+[
+  {
+    "id": "ys-e591cac1",
+    "sort_order": -520,
+    "in_stock": true,
+    "sku": "748",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_748.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_748.glb",
+    "model3d": null,
+    "price": "5 800 TMT",
+    "power": "23×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-edf4c84c",
+    "sort_order": -510,
+    "in_stock": true,
+    "sku": "747",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_747.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_747.glb",
+    "model3d": null,
+    "price": "3 750 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-718ac6de",
+    "sort_order": -500,
+    "in_stock": true,
+    "sku": "707",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_707.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_707.glb",
+    "model3d": null,
+    "price": "4 150 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 75 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-a098cb4e",
+    "sort_order": -490,
+    "in_stock": true,
+    "sku": "1234",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_1234.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_1234.glb",
+    "model3d": null,
+    "price": "5 150 TMT",
+    "power": "336W LED",
+    "dimensions": "Ø 80/60/40 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-27a88d03",
+    "sort_order": -480,
+    "in_stock": true,
+    "sku": "3322",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_3322.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3322.glb",
+    "model3d": null,
+    "price": "5 300 TMT",
+    "power": "90W · 3000K–6000K LED",
+    "dimensions": "Ø 50 × 300 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-7cc88289",
+    "sort_order": -470,
+    "in_stock": true,
+    "sku": "2559",
+    "category": "modern",
+    "image": "assets/images/stock/stock_2559.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2559.glb",
+    "model3d": null,
+    "price": "7 800 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-4886917e",
+    "sort_order": -460,
+    "in_stock": true,
+    "sku": "2769",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2769.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2769.glb",
+    "model3d": null,
+    "price": "3 250 TMT",
+    "power": "15×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-1f07c78d",
+    "sort_order": -450,
+    "in_stock": true,
+    "sku": "2768",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2768.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2768.glb",
+    "model3d": null,
+    "price": "2 250 TMT",
+    "power": "10×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-0a39122f",
+    "sort_order": -440,
+    "in_stock": true,
+    "sku": "613",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_613.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_613.glb",
+    "model3d": null,
+    "price": "3 900 TMT",
+    "power": "19×E14",
+    "dimensions": "120 × 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-1a5dff56",
+    "sort_order": -430,
+    "in_stock": true,
+    "sku": "754",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_754.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_754.glb",
+    "model3d": null,
+    "price": "2 250 TMT",
+    "power": "13×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-40c3627f",
+    "sort_order": -420,
+    "in_stock": true,
+    "sku": "2770",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2770.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2770.glb",
+    "model3d": null,
+    "price": "4 900 TMT",
+    "power": "22×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-b5377f5a",
+    "sort_order": -410,
+    "in_stock": true,
+    "sku": "623",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_623.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_623.glb",
+    "model3d": null,
+    "price": "3 850 TMT",
+    "power": "15×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-e9f27705",
+    "sort_order": -400,
+    "in_stock": true,
+    "sku": "797",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_797.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_797.glb",
+    "model3d": null,
+    "price": "5 500 TMT",
+    "power": "23×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-29465df6",
+    "sort_order": -390,
+    "in_stock": true,
+    "sku": "1231",
+    "category": "modern",
+    "image": "assets/images/stock/stock_1231.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_1231.glb",
+    "model3d": null,
+    "price": "2 950 TMT",
+    "power": "95W LED",
+    "dimensions": "",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-7a8361db",
+    "sort_order": -380,
+    "in_stock": true,
+    "sku": "3231",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3231.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3231.glb",
+    "model3d": null,
+    "price": "2 400 TMT",
+    "power": "LED",
+    "dimensions": "80 × 30 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-57c75857",
+    "sort_order": -370,
+    "in_stock": true,
+    "sku": "625",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_625.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_625.glb",
+    "model3d": null,
+    "price": "4 550 TMT",
+    "power": "19×E14",
+    "dimensions": "120 × 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-840a08d1",
+    "sort_order": -360,
+    "in_stock": true,
+    "sku": "2560",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2560.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2560.glb",
+    "model3d": null,
+    "price": "10 400 TMT",
+    "power": "32×G9",
+    "dimensions": "120 × 40 × 38 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-5396170a",
+    "sort_order": -350,
+    "in_stock": true,
+    "sku": "757",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_757.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_757.glb",
+    "model3d": null,
+    "price": "3 900 TMT",
+    "power": "19×E14",
+    "dimensions": "120 × 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-cda58ba8",
+    "sort_order": -340,
+    "in_stock": true,
+    "sku": "2818",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2818.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_2818.glb",
+    "model3d": null,
+    "price": "5 300 TMT",
+    "power": "LED",
+    "dimensions": "Ø 100 + 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-879371a1",
+    "sort_order": -330,
+    "in_stock": true,
+    "sku": "724",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_724.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_724.glb",
+    "model3d": null,
+    "price": "6 100 TMT",
+    "power": "23×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-650bce51",
+    "sort_order": -320,
+    "in_stock": true,
+    "sku": "2826",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_2826.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2826.glb",
+    "model3d": null,
+    "price": "11 200 TMT",
+    "power": "21×E14",
+    "dimensions": "Ø 60 × 180 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-4678c95f",
+    "sort_order": -310,
+    "in_stock": true,
+    "sku": "3486",
+    "category": "modern",
+    "image": "assets/images/stock/stock_3486.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3486.glb",
+    "model3d": null,
+    "price": "1 700 TMT",
+    "power": "LED",
+    "dimensions": "80 × 35 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-a22f70be",
+    "sort_order": -300,
+    "in_stock": true,
+    "sku": "3226",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3226.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3226.glb",
+    "model3d": null,
+    "price": "3 800 TMT",
+    "power": "",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-5934e793",
+    "sort_order": -290,
+    "in_stock": true,
+    "sku": "3229",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_3229.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3229.glb",
+    "model3d": null,
+    "price": "4 150TMT",
+    "power": "528W · 3000K–6000K LED",
+    "dimensions": "100/80/60/50/40 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-1ddbb659",
+    "sort_order": -280,
+    "in_stock": true,
+    "sku": "3225",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3225.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3225.glb",
+    "model3d": null,
+    "price": "2 850 TMT",
+    "power": "",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-8507f01b",
+    "sort_order": -270,
+    "in_stock": true,
+    "sku": "2774",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2774.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2774.glb",
+    "model3d": null,
+    "price": "4 500 TMT",
+    "power": "22×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-f8a37e24",
+    "sort_order": -260,
+    "in_stock": true,
+    "sku": "2772",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2772.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2772.glb",
+    "model3d": null,
+    "price": "2 100 TMT",
+    "power": "10×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-440fa209",
+    "sort_order": -250,
+    "in_stock": true,
+    "sku": "3857",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3857.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3857.glb",
+    "model3d": null,
+    "price": "2 400 TMT",
+    "power": "70W LED",
+    "dimensions": "80 × 30 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-11465a0e",
+    "sort_order": -240,
+    "in_stock": true,
+    "sku": "812",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_812.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_812.glb",
+    "model3d": null,
+    "price": "4 600 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-eab74010",
+    "sort_order": -230,
+    "in_stock": true,
+    "sku": "3495",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3495.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3495.glb",
+    "model3d": null,
+    "price": "4 450 TMT",
+    "power": "LED",
+    "dimensions": "Ø 80 + 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-388338f1",
+    "sort_order": -220,
+    "in_stock": true,
+    "sku": "740",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_740.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_740.glb",
+    "model3d": null,
+    "price": "5 900 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-193af7d6",
+    "sort_order": -210,
+    "in_stock": true,
+    "sku": "814",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_814.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_814.glb",
+    "model3d": null,
+    "price": "5 600 TMT",
+    "power": "19×E14",
+    "dimensions": "120 × 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-1a1a1b44",
+    "sort_order": -200,
+    "in_stock": true,
+    "sku": "3228",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_3228.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3228.glb",
+    "model3d": null,
+    "price": "2 100 TMT",
+    "power": "236W · 3000K–6000K LED",
+    "dimensions": "Ø 60/40/20 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-19ae78a5",
+    "sort_order": -190,
+    "in_stock": true,
+    "sku": "2827",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2827.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_2827.glb",
+    "model3d": null,
+    "price": "1 900 TMT",
+    "power": "9×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-7fe44293",
+    "sort_order": -180,
+    "in_stock": true,
+    "sku": "586",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_586.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_586.glb",
+    "model3d": null,
+    "price": "2 850 TMT",
+    "power": "13×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-27fbeb43",
+    "sort_order": -170,
+    "in_stock": true,
+    "sku": "739",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_739.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_739.glb",
+    "model3d": null,
+    "price": "3 900 TMT",
+    "power": "10×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-f566e3a3",
+    "sort_order": -160,
+    "in_stock": true,
+    "sku": "3505",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3505.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3505.glb",
+    "model3d": null,
+    "price": "5 500 TMT",
+    "power": "LED",
+    "dimensions": "Ø 120 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-b89f5355",
+    "sort_order": -150,
+    "in_stock": true,
+    "sku": "738",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_738.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_738.glb",
+    "model3d": null,
+    "price": "2 550 TMT",
+    "power": "8×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-b4f69e5a",
+    "sort_order": -140,
+    "in_stock": true,
+    "sku": "587",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_587.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_587.glb",
+    "model3d": null,
+    "price": "4 000 TMT",
+    "power": "16×E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-cf131296",
+    "sort_order": -130,
+    "in_stock": true,
+    "sku": "2817",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2817.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_2817.glb",
+    "model3d": null,
+    "price": "3 800 TMT",
+    "power": "LED",
+    "dimensions": "Ø 80 + 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-933fb839",
+    "sort_order": -120,
+    "in_stock": true,
+    "sku": "3479",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3479.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_3479.glb",
+    "model3d": null,
+    "price": "7 000 TMT",
+    "power": "",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-151364a1",
+    "sort_order": -110,
+    "in_stock": true,
+    "sku": "3230",
+    "category": "duplex",
+    "image": "assets/images/stock/stock_3230.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3230.glb",
+    "model3d": null,
+    "price": "5 900 TMT",
+    "power": "182W · 3000K–6000K LED",
+    "dimensions": "Ø 100/80/60/40/20 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-4b5d378a",
+    "sort_order": -100,
+    "in_stock": true,
+    "sku": "2813",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_2813.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_2813.glb",
+    "model3d": null,
+    "price": "1 750 TMT",
+    "power": "LED",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-e4e5a21d",
+    "sort_order": -90,
+    "in_stock": true,
+    "sku": "1645",
+    "category": "modern",
+    "image": "assets/images/stock/stock_1645.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_1645.glb",
+    "model3d": null,
+    "price": "6 300 TMT",
+    "power": "80W · 16×G4",
+    "dimensions": "Ø 80 × 30 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-7e6a91ea",
+    "sort_order": -80,
+    "in_stock": true,
+    "sku": "629",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_629.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_629.glb",
+    "model3d": null,
+    "price": "4 600 TMT",
+    "power": "14×E14",
+    "dimensions": "120 × 50 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-e63adbb9",
+    "sort_order": -70,
+    "in_stock": true,
+    "sku": "616",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_616.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_616.glb",
+    "model3d": null,
+    "price": "4 950 TMT",
+    "power": "23×E14",
+    "dimensions": "Ø 95 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-d363c21d",
+    "sort_order": -60,
+    "in_stock": true,
+    "sku": "3852",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3852.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3852.glb",
+    "model3d": null,
+    "price": "3 200 TMT",
+    "power": "22×E14",
+    "dimensions": "Ø 100 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-bd8d5e75",
+    "sort_order": -50,
+    "in_stock": true,
+    "sku": "690",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_690.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Crystal_Lyustra_690.glb",
+    "model3d": null,
+    "price": "2 350 TMT",
+    "power": "13×E14",
+    "dimensions": "Ø 55 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Crystal Lyustra",
+      "ru": "Red Cube Crystal Lyustra",
+      "en": "Red Cube Crystal Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-723279fc",
+    "sort_order": -40,
+    "in_stock": true,
+    "sku": "3501",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3501.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_LED_Lyustra_3501.glb",
+    "model3d": null,
+    "price": "1 850 TMT",
+    "power": "LED",
+    "dimensions": "80 × 35 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube LED Lyustra",
+      "ru": "Red Cube LED Lyustra",
+      "en": "Red Cube LED Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": true
+  },
+  {
+    "id": "ys-fa7942c9",
+    "sort_order": -30,
+    "in_stock": true,
+    "sku": "3222",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3222.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3222.glb",
+    "model3d": null,
+    "price": "1 750 TMT",
+    "power": "E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-7491cb61",
+    "sort_order": -20,
+    "in_stock": true,
+    "sku": "3221",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3221.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3221.glb",
+    "model3d": null,
+    "price": "1 160 TMT",
+    "power": "13×E14",
+    "dimensions": "Ø 60 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-943c7549",
+    "sort_order": -10,
+    "in_stock": true,
+    "sku": "3219",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3219.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3219.glb",
+    "model3d": null,
+    "price": "1 750 TMT",
+    "power": "E14",
+    "dimensions": "Ø 80 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  },
+  {
+    "id": "ys-e3010a62",
+    "sort_order": 0,
+    "in_stock": true,
+    "sku": "3217",
+    "category": "crystal",
+    "image": "assets/images/stock/stock_3217.webp",
+    "gallery": [],
+    "glbPath": "models_3d_new/Red_Cube_Lyustra_3217.glb",
+    "model3d": null,
+    "price": "650 TMT",
+    "power": "E14",
+    "dimensions": "Ø 40 sm",
+    "area": "",
+    "weight": "",
+    "drop_range": "",
+    "rooms": [],
+    "ceiling_type": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "control": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "warranty": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "name": {
+      "tm": "Red Cube Lyustra",
+      "ru": "Red Cube Lyustra",
+      "en": "Red Cube Lyustra"
+    },
+    "material": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "desc": {
+      "tm": "",
+      "ru": "",
+      "en": ""
+    },
+    "featured": false,
+    "contain": false
+  }
+]

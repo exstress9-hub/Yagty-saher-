@@ -394,6 +394,7 @@ def init_db() -> None:
                         (json.dumps(pdata, ensure_ascii=False), row["id"]),
                     )
     seed_products_if_empty()
+    sync_stock_models_once()
     bootstrap_director_from_env()
 
 
@@ -455,6 +456,65 @@ def seed_products_if_empty() -> int:
                     (pid, idx * 10, in_stock, json.dumps(item, ensure_ascii=False), now, now),
                 )
         return len(items)
+
+
+def sync_stock_models_once() -> int:
+    """Bulut dağıtımlarında (Render) 53 yeni stok ürününü ve 3D GLB bağlantılarını tek seferlik güvenle ekler."""
+    stock_file = config.BASE_DIR / "backend" / "seed_stock_models.json"
+    if not stock_file.is_file():
+        return 0
+    flag_key = "migration_stock_53_v1"
+    with get_db() as conn:
+        if conn.execute("SELECT 1 FROM settings WHERE key = ?", (flag_key,)).fetchone():
+            return 0
+        try:
+            items = json.loads(stock_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return 0
+        if not isinstance(items, list):
+            return 0
+
+        existing_ids: set[str] = set()
+        existing_skus: set[str] = set()
+        for row in conn.execute("SELECT id, data FROM products"):
+            existing_ids.add(str(row["id"]))
+            try:
+                pdata = json.loads(row["data"])
+                sku = str(pdata.get("sku") or "").strip().lower()
+                if sku:
+                    existing_skus.add(sku)
+            except json.JSONDecodeError:
+                continue
+
+        now = time.time()
+        inserted = 0
+        with transaction(conn):
+            for idx, raw_item in enumerate(items):
+                if not isinstance(raw_item, dict) or not raw_item.get("id"):
+                    continue
+                item = dict(raw_item)
+                pid = str(item.pop("id"))
+                sort_order = int(item.pop("sort_order", -1000 + idx * 10))
+                in_stock = 1 if item.pop("in_stock", True) is not False else 0
+                sku_key = str(item.get("sku") or "").strip().lower()
+                if pid in existing_ids or (sku_key and sku_key in existing_skus):
+                    continue
+                conn.execute(
+                    "INSERT OR IGNORE INTO products(id, sort_order, in_stock, data, created_at, updated_at, updated_by)"
+                    " VALUES (?, ?, ?, ?, ?, ?, 'stock_seed')",
+                    (pid, sort_order, in_stock, json.dumps(item, ensure_ascii=False), now, now),
+                )
+                existing_ids.add(pid)
+                if sku_key:
+                    existing_skus.add(sku_key)
+                inserted += 1
+            conn.execute(
+                "INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)",
+                (flag_key, json.dumps(True)),
+            )
+        if inserted:
+            log.info("53 stok 3D modeli tek seferlik senkronize edildi (%d yeni ürün).", inserted)
+        return inserted
 
 
 def get_settings(conn: sqlite3.Connection) -> dict[str, Any]:
