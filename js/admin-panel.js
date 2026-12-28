@@ -80,6 +80,10 @@
       catModern: 'Döwrebap LED',
       catDuplex: 'Dubleks / Belent',
       catSconce: 'Diwar üçin BRA çyralar',
+      catSale: 'Aksiýa',
+      onSale: 'Aksiýa (Arzanladyş)',
+      saleTag: 'Aksiýa',
+      oldPrice: 'Öňki bahasy (Aksiýa)',
       editorAddTitle: 'Täze önüm goşmak',
       editorEditTitle: 'Önümi üýtgetmek',
       imageLabel: 'Önüm suraty *',
@@ -273,6 +277,7 @@
         product_created: 'Önüm goşdy',
         product_updated: 'Önümi üýtgetdi',
         stock_changed: 'Stok ýagdaýyny üýtgetdi',
+        sale_changed: 'Aksiýa ýagdaýyny üýtgetdi',
         product_deleted: 'Önümi pozdy',
         file_uploaded: 'Faýl ýükledi',
         settings_updated: 'Saýt sazlamalaryny üýtgetdi',
@@ -366,6 +371,10 @@
       catModern: 'Современный LED',
       catDuplex: 'Дуплекс / Высокий',
       catSconce: 'Настенное бра',
+      catSale: 'Акция',
+      onSale: 'Акция (Скидка)',
+      saleTag: 'Акция',
+      oldPrice: 'Старая цена (Акция)',
       editorAddTitle: 'Добавить товар',
       editorEditTitle: 'Редактировать товар',
       imageLabel: 'Фотография товара *',
@@ -559,6 +568,7 @@
         product_created: 'Добавил товар',
         product_updated: 'Изменил товар',
         stock_changed: 'Изменил наличие',
+        sale_changed: 'Изменил статус акции',
         product_deleted: 'Удалил товар',
         file_uploaded: 'Загрузил файл',
         settings_updated: 'Обновил настройки сайта',
@@ -652,6 +662,10 @@
       catModern: 'Modern LED',
       catDuplex: 'Duplex / High',
       catSconce: 'Wall Sconce',
+      catSale: 'Sale',
+      onSale: 'On Sale (Promo)',
+      saleTag: 'Sale',
+      oldPrice: 'Old Price (Sale)',
       editorAddTitle: 'Add Product',
       editorEditTitle: 'Edit Product',
       imageLabel: 'Product Photo *',
@@ -845,6 +859,7 @@
         product_created: 'Created product',
         product_updated: 'Updated product',
         stock_changed: 'Toggled stock',
+        sale_changed: 'Toggled sale status',
         product_deleted: 'Deleted product',
         file_uploaded: 'Uploaded file',
         settings_updated: 'Updated site settings',
@@ -1851,11 +1866,12 @@
     const f = state.productFilter;
     const q = f.q.trim().toLowerCase();
     const list = state.products.filter((p) => {
-      if (f.cat !== 'all' && p.category !== f.cat) return false;
+      if (f.cat === 'sale' && !p.on_sale) return false;
+      if (f.cat !== 'all' && f.cat !== 'sale' && p.category !== f.cat) return false;
       if (f.stock === 'in' && p.in_stock === false) return false;
       if (f.stock === 'out' && p.in_stock !== false) return false;
       if (q) {
-        const hay = [p.sku, p.name?.tm, p.name?.ru, p.name?.en, p.price].join(' ').toLowerCase();
+        const hay = [p.sku, p.name?.tm, p.name?.ru, p.name?.en, p.price, p.old_price].join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1866,6 +1882,7 @@
         <input type="search" class="ys-adm-input ys-adm-toolbar__search" id="ysAdmProdSearch" value="${esc(f.q)}" placeholder="${esc(t.searchPlaceholder)}" />
         <select class="ys-adm-select" style="width:auto" id="ysAdmProdCat">
           <option value="all"${f.cat === 'all' ? ' selected' : ''}>${esc(t.allCats)}</option>
+          <option value="sale"${f.cat === 'sale' ? ' selected' : ''}>${esc(t.catSale)}</option>
           <option value="crystal"${f.cat === 'crystal' ? ' selected' : ''}>${esc(t.catCrystal)}</option>
           <option value="modern"${f.cat === 'modern' ? ' selected' : ''}>${esc(t.catModern)}</option>
           <option value="duplex"${f.cat === 'duplex' ? ' selected' : ''}>${esc(t.catDuplex)}</option>
@@ -1883,6 +1900,7 @@
           ${list.map((p) => {
             const title = (p.name && (p.name[state.lang] || p.name.tm)) || p.id;
             const inStock = p.in_stock !== false;
+            const onSale = Boolean(p.on_sale);
             const has3d = Boolean(p.model3d || p.glbPath);
             return `
               <div class="ys-adm-row">
@@ -1892,11 +1910,16 @@
                   <div class="ys-adm-row__meta">
                     ${p.sku ? `<span>${esc(p.sku)}</span>` : ''}
                     <span>${esc(catName(p.category))}</span>
+                    ${onSale && p.old_price ? `<s style="opacity:.6">${esc(p.old_price)}</s>` : ''}
                     ${p.price ? `<b>${esc(p.price)}</b>` : ''}
+                    ${onSale ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleTag)}</span>` : ''}
                     ${has3d ? `<span class="ys-adm-badge">3D</span>` : ''}
                   </div>
                 </div>
                 <div class="ys-adm-row__actions">
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm ${onSale ? 'ys-adm-badge--danger' : ''}" data-adm-toggle-sale="${esc(p.id)}" data-val="${onSale ? '0' : '1'}">
+                    ${esc(t.saleTag)}${onSale ? ' ✓' : ''}
+                  </button>
                   <button type="button" class="ys-adm-btn ys-adm-btn--sm ${inStock ? 'ys-adm-badge--ok' : 'ys-adm-badge--warn'}" data-adm-toggle-stock="${esc(p.id)}" data-val="${inStock ? '0' : '1'}">
                     ${esc(inStock ? t.inStock : t.outStock)}
                   </button>
@@ -2293,6 +2316,9 @@
             if (typeof item.details.in_stock === 'boolean') {
               sub.push(item.details.in_stock ? t.inStock : t.outStock);
             }
+            if (typeof item.details.on_sale === 'boolean') {
+              sub.push(item.details.on_sale ? `${t.saleTag} ✓` : `${t.saleTag} ×`);
+            }
             if (item.details.device) sub.push(item.details.device);
           }
           if (item.ip) sub.push(`IP: ${item.ip}`);
@@ -2329,6 +2355,8 @@
         glbPath: null,
         model3d: null,
         price: '',
+        old_price: '',
+        on_sale: false,
         power: '',
         dimensions: '',
         area: '',
@@ -2404,7 +2432,7 @@
                 </div>
               </div>
 
-              <div class="ys-adm-grid3">
+              <div class="ys-adm-grid2">
                 <div class="ys-adm-field">
                   <label class="ys-adm-label" for="ysEdCat">${esc(t.category)}</label>
                   <select class="ys-adm-select" id="ysEdCat">
@@ -2418,9 +2446,16 @@
                   <label class="ys-adm-label" for="ysEdSku">${esc(t.sku)}</label>
                   <input class="ys-adm-input" id="ysEdSku" value="${esc(p.sku || '')}" maxlength="40" placeholder="YS-KR-810" />
                 </div>
+              </div>
+
+              <div class="ys-adm-grid2">
                 <div class="ys-adm-field">
                   <label class="ys-adm-label" for="ysEdPrice">${esc(t.price)}</label>
                   <input class="ys-adm-input" id="ysEdPrice" value="${esc(p.price || '')}" maxlength="40" placeholder="16 800 TMT" />
+                </div>
+                <div class="ys-adm-field">
+                  <label class="ys-adm-label" for="ysEdOldPrice">${esc(t.oldPrice)}</label>
+                  <input class="ys-adm-input" id="ysEdOldPrice" value="${esc(p.old_price || '')}" maxlength="40" placeholder="19 500 TMT" />
                 </div>
               </div>
 
@@ -2467,6 +2502,7 @@
 
               <div style="display:flex;flex-wrap:wrap;gap:1.1rem;margin:0.2rem 0 0.9rem">
                 <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdStock"${p.in_stock !== false ? ' checked' : ''} /><span>${esc(t.inStock)}</span></label>
+                <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdOnSale"${p.on_sale ? ' checked' : ''} /><span>${esc(t.onSale)}</span></label>
                 <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdFeatured"${p.featured ? ' checked' : ''} /><span>${esc(t.featured)}</span></label>
                 <label class="ys-adm-check" style="margin:0"><input type="checkbox" id="ysEdContain"${p.contain ? ' checked' : ''} /><span>${esc(t.containImg)}</span></label>
               </div>
@@ -2618,6 +2654,25 @@
     }
   }
 
+  async function toggleProductSale(productId, nextVal) {
+    try {
+      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
+        method: 'PATCH',
+        json: { on_sale: Boolean(nextVal) },
+      });
+      if (res && res.product) {
+        const idx = state.products.findIndex((p) => p.id === productId);
+        if (idx !== -1) state.products[idx] = res.product;
+        const app = getApp();
+        if (app && typeof app.upsertProduct === 'function') app.upsertProduct(res.product);
+        if (state.openModal === 'dashboard') rerenderAll();
+        toast(L().savedOk, 'success');
+      }
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+  }
+
   async function saveProductForm() {
     const btn = document.getElementById('ysEdSaveBtn');
     const p = state.editorProduct;
@@ -2632,6 +2687,8 @@
       model3d: customGlb ? null : (model3dVal || null),
       glbPath,
       price: document.getElementById('ysEdPrice')?.value || '',
+      old_price: document.getElementById('ysEdOldPrice')?.value || '',
+      on_sale: Boolean(document.getElementById('ysEdOnSale')?.checked),
       power: document.getElementById('ysEdPower')?.value || '',
       dimensions: document.getElementById('ysEdDim')?.value || '',
       area: document.getElementById('ysEdArea')?.value || '',
@@ -2943,6 +3000,14 @@
         toggleProductStock(pid, !cur);
         return;
       }
+      const cardSale = e.target.closest('[data-admin-toggle-sale]');
+      if (cardSale && state.user) {
+        e.stopPropagation();
+        const pid = cardSale.getAttribute('data-admin-toggle-sale');
+        const cur = cardSale.getAttribute('data-current-sale') === '1';
+        toggleProductSale(pid, !cur);
+        return;
+      }
       const cardEdit = e.target.closest('[data-admin-edit]');
       if (cardEdit && state.user) {
         e.stopPropagation();
@@ -3043,6 +3108,12 @@
       const stockBtn = e.target.closest('[data-adm-toggle-stock]');
       if (stockBtn) {
         toggleProductStock(stockBtn.getAttribute('data-adm-toggle-stock'), stockBtn.getAttribute('data-val') === '1');
+        return;
+      }
+
+      const saleBtn = e.target.closest('[data-adm-toggle-sale]');
+      if (saleBtn) {
+        toggleProductSale(saleBtn.getAttribute('data-adm-toggle-sale'), saleBtn.getAttribute('data-val') === '1');
         return;
       }
 

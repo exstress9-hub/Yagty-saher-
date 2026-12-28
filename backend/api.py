@@ -1200,6 +1200,8 @@ class ProductIn(BaseModel):
     glbPath: str | None = Field(default=None, max_length=300)
     model3d: str | None = None
     price: str = Field(default="", max_length=40)
+    old_price: str = Field(default="", max_length=40)
+    on_sale: bool = False
     power: str = Field(default="", max_length=80)
     dimensions: str = Field(default="", max_length=80)
     area: str = Field(default="", max_length=40)
@@ -1254,6 +1256,8 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
         "glbPath": body.glbPath or None,
         "model3d": body.model3d or None,
         "price": body.price.strip(),
+        "old_price": body.old_price.strip(),
+        "on_sale": bool(body.on_sale),
         "power": body.power.strip(),
         "dimensions": body.dimensions.strip(),
         "area": body.area.strip(),
@@ -1355,6 +1359,27 @@ def set_stock(product_id: str, body: StockIn, request: Request, user: dict[str, 
             )
             name = json.loads(row["data"]).get("name", {}).get("tm", "")
             db.audit(conn, user, "stock_changed", target=product_id, details={"name": name, "in_stock": body.in_stock}, ip=client_ip(request))
+            product = db.product_row_to_dict(_get_product(conn, product_id))
+    return {"product": product}
+
+
+class SaleIn(BaseModel):
+    on_sale: bool
+
+
+@admin_router.patch("/products/{product_id}/sale")
+def set_sale(product_id: str, body: SaleIn, request: Request, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            row = _get_product(conn, product_id)
+            pdata = json.loads(row["data"])
+            pdata["on_sale"] = bool(body.on_sale)
+            conn.execute(
+                "UPDATE products SET data = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                (json.dumps(pdata, ensure_ascii=False), time.time(), user["username"], product_id),
+            )
+            name = pdata.get("name", {}).get("tm", "")
+            db.audit(conn, user, "sale_changed", target=product_id, details={"name": name, "on_sale": bool(body.on_sale)}, ip=client_ip(request))
             product = db.product_row_to_dict(_get_product(conn, product_id))
     return {"product": product}
 

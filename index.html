@@ -80,7 +80,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/style.css?v=20261228b" />
+  <link rel="stylesheet" href="css/style.css?v=20261228c" />
   <link rel="stylesheet" href="css/admin-panel.css" />
 
   <!-- Local Vendor Scripts -->
@@ -93,9 +93,9 @@
 
   <!-- Application Scripts -->
   <script defer src="js/showroom-postfx.js"></script>
-  <script defer src="js/translations.js"></script>
-  <script defer src="js/main.js?v=20261228b"></script>
-  <script defer src="js/admin-panel.js"></script>
+  <script defer src="js/translations.js?v=20261228c"></script>
+  <script defer src="js/main.js?v=20261228c"></script>
+  <script defer src="js/admin-panel.js?v=20261228c"></script>
 </head>
 <body>
   <!-- Zarif Mevsimsel Atmosfer Efekti (Kış: Seyrek Kristal Kar / Yaz: Sakin Altın Parıltı) -->
@@ -462,6 +462,11 @@
               <i data-lucide="box"></i>
               <span data-i18n="catalog.cat3d">3D Modeller</span>
               <span class="filter-pill__count" data-count-for="3d">9</span>
+            </button>
+            <button type="button" class="filter-pill filter-pill--sale" data-category="sale" id="filterPillSale" role="tab" aria-selected="false">
+              <i data-lucide="percent"></i>
+              <span data-i18n="catalog.catSale">Aksiýa</span>
+              <span class="filter-pill__count" data-count-for="sale">0</span>
             </button>
             <button type="button" class="filter-pill" data-category="crystal" role="tab" aria-selected="false">
               <span data-i18n="catalog.catCrystal">Kristal Lýustralar</span>
@@ -1313,10 +1318,14 @@
         <div class="modal__body">
           <div class="modal__eyebrow">
             <span class="modal__category" id="modalCategory"></span>
+            <span class="sale-badge sale-badge--inline" id="modalSaleBadge" hidden>Aksiýa</span>
             <span class="new-badge new-badge--inline" id="modalNewBadge" hidden>NEW</span>
           </div>
           <h3 class="modal__title" id="modalTitle"></h3>
-          <p class="modal__price" id="modalPrice"></p>
+          <div class="modal__price-row">
+            <p class="modal__price" id="modalPrice"></p>
+            <span class="modal__old-price" id="modalOldPrice" hidden></span>
+          </div>
           <p class="modal__desc" id="modalDesc"></p>
 
           <div class="modal__specs">

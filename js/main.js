@@ -106,6 +106,8 @@
     return {
       ...p,
       in_stock: p.in_stock !== false,
+      on_sale: Boolean(p.on_sale),
+      old_price: String(p.old_price || '').trim(),
       created_at: createdAt,
       new_until: newUntil,
       is_new: Boolean(p.is_new),
@@ -1601,6 +1603,8 @@
         count = pool.length;
       } else if (cat === '3d') {
         count = pool.filter((p) => Boolean(p.model3d || p.glbPath)).length;
+      } else if (cat === 'sale') {
+        count = pool.filter((p) => Boolean(p.on_sale)).length;
       } else {
         count = pool.filter((p) => p.category === cat).length;
       }
@@ -1609,6 +1613,18 @@
   }
 
   const cardLightState = {};
+
+  function formatSaleBadgeText(item) {
+    const base = t('catalog.saleBadge');
+    if (!item || !item.old_price || !item.price) return base;
+    const oldNum = parsePriceNumber(item.old_price);
+    const curNum = parsePriceNumber(item.price);
+    if (oldNum > curNum && curNum > 0) {
+      const pct = Math.round(((oldNum - curNum) / oldNum) * 100);
+      if (pct >= 1 && pct <= 95) return `${base} -${pct}%`;
+    }
+    return base;
+  }
 
   function renderCatalog() {
     const grid = document.getElementById('catalogGrid');
@@ -1623,7 +1639,9 @@
         ? baseFiltered.slice()
         : state.category === '3d'
           ? baseFiltered.filter((p) => Boolean(p.model3d || p.glbPath))
-          : baseFiltered.filter((p) => p.category === state.category);
+          : state.category === 'sale'
+            ? baseFiltered.filter((p) => Boolean(p.on_sale))
+            : baseFiltered.filter((p) => p.category === state.category);
 
     if (state.sortBy === 'price-asc') {
       filtered.sort((a, b) => parsePriceNumber(a.price) - parsePriceNumber(b.price));
@@ -1645,9 +1663,13 @@
     syncCatalogTrashButtonState();
 
     if (!filtered.length) {
+      const emptyMsg =
+        state.category === 'sale' && !state.searchQuery.trim() && !state.inStockOnly && !state.calcFilterActive
+          ? t('catalog.noSaleMatches')
+          : t('catalog.noMatches');
       grid.innerHTML = `
         <div class="catalog-empty">
-          <p>${escapeHtml(t('catalog.noMatches'))}</p>
+          <p>${escapeHtml(emptyMsg)}</p>
           <button type="button" class="btn btn--soft btn--sm" id="emptyResetFilterBtn">
             ${escapeHtml(t('catalog.calcClearFilter'))}
           </button>
@@ -1693,8 +1715,13 @@
           : item.image;
         const fav = isFavorite(item.id);
         const inStock = item.in_stock !== false;
+        const onSale = Boolean(item.on_sale);
         const isNew = isProductNew(item);
         const modelTarget = isBuiltin3d ? item.model3d : (item.glbPath || item.model3d || '');
+
+        const saleBadgeHtml = onSale
+          ? `<span class="sale-badge product-card__sale-badge">${escapeHtml(formatSaleBadgeText(item))}</span>`
+          : '';
 
         const newBadgeHtml = isNew
           ? '<span class="new-badge product-card__new-badge">NEW</span>'
@@ -1707,8 +1734,8 @@
              </button>`
           : '';
 
-        const topBadgesHtml = (newBadgeHtml || badge3dHtml)
-          ? `<div class="product-card__top-badges">${newBadgeHtml}${badge3dHtml}</div>`
+        const topBadgesHtml = (saleBadgeHtml || newBadgeHtml || badge3dHtml)
+          ? `<div class="product-card__top-badges">${saleBadgeHtml}${newBadgeHtml}${badge3dHtml}</div>`
           : '';
 
         const lightBarHtml = usesStudioLight
@@ -1741,6 +1768,11 @@
         const stockClass = inStock ? 'stock-pill stock-pill--in' : 'stock-pill stock-pill--out';
         const stockText = inStock ? inStockLabel : waitingLabel;
         const adminStockClass = inStock ? 'admin-chip-btn admin-chip-btn--stock-in' : 'admin-chip-btn admin-chip-btn--stock-out';
+        const adminSaleClass = onSale ? 'admin-chip-btn admin-chip-btn--sale-on' : 'admin-chip-btn admin-chip-btn--sale-off';
+        const saleChipLabel = escapeHtml(t('catalog.catSale'));
+        const priceHtml = (onSale && item.old_price)
+          ? `<div class="product-card__price-group"><span class="product-card__old-price">${escapeHtml(item.old_price)}</span><span class="product-card__price product-card__price--sale">${escapeHtml(item.price)}</span></div>`
+          : `<span class="product-card__price${onSale ? ' product-card__price--sale' : ''}">${escapeHtml(item.price)}</span>`;
 
         return `
           <article class="${cardClass}" data-id="${escapeHtml(item.id)}"${activeTemp ? ` data-card-light="${escapeHtml(activeTemp)}"` : ''}>
@@ -1779,16 +1811,21 @@
                 </div>
               </div>
               <div class="product-card__footer">
-                <span class="product-card__price">${escapeHtml(item.price)}</span>
+                ${priceHtml}
                 <button type="button" class="product-card__btn" data-open-modal="${escapeHtml(item.id)}">
                   <span>${detailsLabel}</span>
                   ${arrowIcon}
                 </button>
               </div>
               <div class="product-card__admin-bar admin-only">
-                <button type="button" class="${adminStockClass}" data-admin-toggle-stock="${escapeHtml(item.id)}" data-current-stock="${inStock ? '1' : '0'}">
-                  <span>${stockText}</span>
-                </button>
+                <div class="admin-card-toggles">
+                  <button type="button" class="${adminStockClass}" data-admin-toggle-stock="${escapeHtml(item.id)}" data-current-stock="${inStock ? '1' : '0'}">
+                    <span>${stockText}</span>
+                  </button>
+                  <button type="button" class="${adminSaleClass}" data-admin-toggle-sale="${escapeHtml(item.id)}" data-current-sale="${onSale ? '1' : '0'}">
+                    <span>${saleChipLabel}</span>
+                  </button>
+                </div>
                 <div class="admin-card-actions">
                   <button type="button" class="admin-chip-btn admin-chip-btn--edit" data-admin-edit="${escapeHtml(item.id)}">
                     ${pencilIcon}
@@ -2149,12 +2186,28 @@
     document.getElementById('modalSku').textContent = product.sku;
     const catObj = CATEGORY_LABELS[product.category] || CATEGORY_LABELS.crystal;
     document.getElementById('modalCategory').textContent = catObj[state.lang] || catObj.tm;
+    const modalSaleBadge = document.getElementById('modalSaleBadge');
+    if (modalSaleBadge) {
+      const onSale = Boolean(product.on_sale);
+      modalSaleBadge.hidden = !onSale;
+      if (onSale) modalSaleBadge.textContent = formatSaleBadgeText(product);
+    }
     const modalNewBadge = document.getElementById('modalNewBadge');
     if (modalNewBadge) {
       modalNewBadge.hidden = !isProductNew(product);
     }
     document.getElementById('modalTitle').textContent = product.name[state.lang] || product.name.tm;
-    document.getElementById('modalPrice').textContent = product.price;
+    const modalPriceEl = document.getElementById('modalPrice');
+    if (modalPriceEl) {
+      modalPriceEl.textContent = product.price;
+      modalPriceEl.classList.toggle('modal__price--sale', Boolean(product.on_sale));
+    }
+    const modalOldPriceEl = document.getElementById('modalOldPrice');
+    if (modalOldPriceEl) {
+      const showOld = Boolean(product.on_sale && product.old_price);
+      modalOldPriceEl.hidden = !showOld;
+      modalOldPriceEl.textContent = showOld ? product.old_price : '';
+    }
     document.getElementById('modalDesc').textContent = product.desc[state.lang] || product.desc.tm;
     document.getElementById('modalPower').textContent = localizePower(product.power);
     document.getElementById('modalDimensions').textContent = localizeDimension(product.dimensions);
@@ -5222,6 +5275,8 @@
           p.sku || '',
           p.category || '',
           p.in_stock !== false ? '1' : '0',
+          p.on_sale ? '1' : '0',
+          p.old_price || '',
           isProductNew(p) ? '1' : '0',
           String(getProductNewUntilSec(p)),
           p.contain ? '1' : '0',
