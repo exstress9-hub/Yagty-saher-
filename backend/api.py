@@ -40,7 +40,7 @@ from typing import Any, Iterable
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from . import config, db, mailer, security, translate
 
@@ -247,7 +247,20 @@ class ChallengeIn(BaseModel):
     challenge: str = Field(min_length=10, max_length=100)
 
 
+_FORBIDDEN_DISPLAY_NAME_RE = re.compile(r"[<>{}`\x00-\x1f\x7f]")
+
+
+def _clean_display_name(raw: str) -> str:
+    cleaned = re.sub(r"\s+", " ", (raw or "").strip())
+    if not cleaned:
+        raise fail(400, "display_name_required")
+    if len(cleaned) > 60 or _FORBIDDEN_DISPLAY_NAME_RE.search(cleaned):
+        raise fail(400, "invalid_display_name")
+    return cleaned
+
+
 class RequestSlotIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     username: str = Field(min_length=3, max_length=32)
     display_name: str = Field(min_length=1, max_length=60)
     password: str = Field(min_length=1, max_length=256)
@@ -645,13 +658,11 @@ def request_slot(body: RequestSlotIn, request: Request) -> dict[str, Any]:
     check_csrf(request)
     ip, ua = client_ip(request), user_agent(request)
     username = body.username.strip()
-    display_name = body.display_name.strip()
+    display_name = _clean_display_name(body.display_name)
     dev_tok = request.cookies.get(config.DEVICE_COOKIE)
 
     if not security.USERNAME_RE.match(username):
         raise fail(400, "invalid_username")
-    if not display_name:
-        raise fail(400, "display_name_required")
     problem = security.password_problem(body.password)
     if problem:
         raise fail(400, problem)
@@ -1676,6 +1687,7 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
 
 
 class NewUserIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     username: str = Field(max_length=32)
     display_name: str = Field(min_length=1, max_length=60)
     password: str = Field(max_length=256)
@@ -1683,6 +1695,7 @@ class NewUserIn(BaseModel):
 
 
 class UpdateUserIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     display_name: str | None = Field(default=None, min_length=1, max_length=60)
     password: str | None = Field(default=None, max_length=256)
     is_active: bool | None = None
@@ -1858,6 +1871,7 @@ def slots_summary(response: Response, user: dict[str, Any] = Depends(director_on
 def assign_slot(slot_number: int, body: NewUserIn, request: Request, user: dict[str, Any] = Depends(director_only)) -> dict[str, Any]:
     _validate_slot_number(slot_number)
     username = body.username.strip()
+    display_name = _clean_display_name(body.display_name)
     if not security.USERNAME_RE.match(username):
         raise fail(400, "invalid_username")
     problem = security.password_problem(body.password)
@@ -1883,12 +1897,12 @@ def assign_slot(slot_number: int, body: NewUserIn, request: Request, user: dict[
             cur = conn.execute(
                 "INSERT INTO users(username, display_name, role, slot_number, password_hash, is_active, created_at, password_changed_at)"
                 " VALUES (?, ?, 'admin', ?, ?, 1, ?, ?)",
-                (username, body.display_name.strip(), slot_number, pw_hash, now, now),
+                (username, display_name, slot_number, pw_hash, now, now),
             )
             db.audit(
                 conn, user, "admin_created",
                 target=username,
-                details={"slot": slot_number, "display_name": body.display_name.strip()},
+                details={"slot": slot_number, "display_name": display_name},
                 ip=client_ip(request),
             )
             new_id = cur.lastrowid
@@ -1918,7 +1932,8 @@ def update_slot_admin(slot_number: int, body: UpdateUserIn, request: Request, us
                 raise fail(404, "slot_empty")
             changed = []
             if body.display_name is not None:
-                conn.execute("UPDATE users SET display_name = ? WHERE id = ?", (body.display_name.strip(), row["id"]))
+                clean_disp = _clean_display_name(body.display_name)
+                conn.execute("UPDATE users SET display_name = ? WHERE id = ?", (clean_disp, row["id"]))
                 changed.append("display_name")
             if pw_hash is not None:
                 conn.execute(

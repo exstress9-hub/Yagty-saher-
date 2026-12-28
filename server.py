@@ -55,7 +55,7 @@ _GZIP_MAX_BYTES = 20 * 1024 * 1024
 
 _CSP_HTML = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
+    "script-src 'self' 'wasm-unsafe-eval'; "
     "worker-src 'self' blob:; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com data:; "

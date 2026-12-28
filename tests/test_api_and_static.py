@@ -77,6 +77,8 @@ class TestSyntaxAndCompilation(unittest.TestCase):
 
     def test_js_files_syntax(self) -> None:
         js_files = [
+            REPO_ROOT / "js" / "theme-init.js",
+            REPO_ROOT / "js" / "atmosphere-and-faq.js",
             REPO_ROOT / "js" / "translations.js",
             REPO_ROOT / "js" / "showroom-postfx.js",
             REPO_ROOT / "js" / "main.js",
@@ -311,7 +313,15 @@ class TestProductionReadinessSecurityAndSEO(unittest.TestCase):
         self.assertEqual(home.headers.get("x-frame-options"), "SAMEORIGIN")
         self.assertEqual(home.headers.get("referrer-policy"), "strict-origin-when-cross-origin")
         self.assertIn("camera=()", home.headers.get("permissions-policy", ""))
-        self.assertIn("default-src 'self'", home.headers.get("content-security-policy", ""))
+        csp = home.headers.get("content-security-policy", "")
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("script-src 'self' 'wasm-unsafe-eval'", csp)
+        script_src_match = re.search(r"script-src\s+([^;]+)", csp)
+        self.assertIsNotNone(script_src_match)
+        self.assertNotIn("'unsafe-inline'", script_src_match.group(1))
+        # index.html must contain zero executable inline <script> blocks (JSON-LD only)
+        inline_exec_scripts = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>", body, re.I)
+        self.assertEqual(inline_exec_scripts, [], f"Found inline executable scripts: {inline_exec_scripts}")
         self.assertIn("max-age=31536000", home.headers.get("strict-transport-security", ""))
 
         # Plain HTTP must NOT emit HSTS
@@ -390,6 +400,23 @@ class TestProductionReadinessSecurityAndSEO(unittest.TestCase):
             headers={"X-YS-Request": "1", "Origin": "https://evil.example", "Host": "yagtysaher.tm"},
         )
         self.assertEqual(cross_origin.status_code, 403)
+
+        # Mass-assignment ("role": "director") must be rejected with 422
+        role_inject = self.client.post(
+            "/api/admin/request-slot",
+            json={"username": "testuser9", "display_name": "Test", "password": "Password1234", "role": "director"},
+            headers={"X-YS-Request": "1"},
+        )
+        self.assertEqual(role_inject.status_code, 422)
+
+        # HTML/XSS characters in display_name must be rejected with 400 invalid_display_name
+        xss_name = self.client.post(
+            "/api/admin/request-slot",
+            json={"username": "testuser9", "display_name": "<script>alert(1)</script>", "password": "Password1234"},
+            headers={"X-YS-Request": "1"},
+        )
+        self.assertEqual(xss_name.status_code, 400)
+        self.assertEqual(xss_name.json().get("detail", {}).get("error"), "invalid_display_name")
 
 
 class TestMailerProviders(unittest.TestCase):
