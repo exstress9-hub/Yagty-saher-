@@ -62,9 +62,11 @@ def _ask_password() -> str:
         problem = security.password_problem(pw1)
         if problem:
             msgs = {
-                "password_too_short": "Şifre en az 10 karakter olmalı.",
+                "password_too_short": "Şifre en az 10 karakter (en az 6 boşluksuz karakter) olmalı.",
                 "password_too_long": "Şifre en fazla 128 karakter olabilir.",
                 "password_needs_letter_and_digit": "Şifre en az 1 harf ve 1 rakam içermeli.",
+                "password_edge_spaces": "Şifrenin başında veya sonunda boşluk olamaz.",
+                "password_invalid_chars": "Şifre geçersiz kontrol karakteri içeremez.",
             }
             print("  Hata:", msgs.get(problem, problem))
             continue
@@ -224,6 +226,7 @@ def cmd_fire_slot(args: argparse.Namespace) -> int:
             conn.execute("DELETE FROM sessions WHERE user_id = ?", (row["id"],))
             conn.execute("DELETE FROM trusted_devices WHERE user_id = ?", (row["id"],))
             conn.execute("DELETE FROM device_requests WHERE user_id = ?", (row["id"],))
+            conn.execute("DELETE FROM throttle WHERE key = ?", (f"user:{row['username'].lower()}",))
             conn.execute("DELETE FROM users WHERE id = ?", (row["id"],))
             db.audit(conn, None, "admin_fired_cli", target=row["username"], details={"slot": slot_num})
     print(f"Bölme {slot_num} boşaltıldı. Admin oturumu ve cihazı iptal edildi; ürünler korundu.")

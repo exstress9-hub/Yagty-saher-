@@ -57,7 +57,11 @@ def burn_password_time(password: str) -> None:
 
 def password_problem(password: str) -> str | None:
     """Şifre kurallarını kontrol eder; sorun yoksa None döner."""
-    if len(password) < 10:
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in password):
+        return "password_invalid_chars"
+    if password != password.strip():
+        return "password_edge_spaces"
+    if len(password) < 10 or len(re.sub(r"\s+", "", password)) < 6:
         return "password_too_short"
     if len(password) > 128:
         return "password_too_long"

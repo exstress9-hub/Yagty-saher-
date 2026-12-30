@@ -371,6 +371,28 @@ def first_free_slot(conn: sqlite3.Connection) -> int | None:
     return slots[0] if slots else None
 
 
+_last_prune_ts: float = 0.0
+_PRUNE_INTERVAL_SECONDS = 1800
+
+
+def prune_expired_records(conn: sqlite3.Connection, *, force: bool = False) -> bool:
+    """Süresi dolmuş oturum, kod, cihaz başvurusu, iptal ve eski kilit kayıtlarını temizler."""
+    global _last_prune_ts
+    now = time.time()
+    if not force and (now - _last_prune_ts) < _PRUNE_INTERVAL_SECONDS:
+        return False
+    _last_prune_ts = now
+    conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
+    conn.execute("DELETE FROM login_challenges WHERE expires_at < ?", (now - 3600,))
+    conn.execute("DELETE FROM device_requests WHERE expires_at < ?", (now - 86400,))
+    conn.execute("DELETE FROM revoked_devices WHERE revoked_at < ?", (now - 7 * 86400,))
+    conn.execute(
+        "DELETE FROM throttle WHERE locked_until < ? AND last_fail_at < ?",
+        (now, now - config.LOCK_RESET_AFTER),
+    )
+    return True
+
+
 def init_db() -> None:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     with get_db() as conn:
@@ -397,12 +419,8 @@ def init_db() -> None:
                         "UPDATE settings SET value = ? WHERE key = 'address'",
                         (json.dumps(DEFAULT_SETTINGS["address"], ensure_ascii=False),),
                     )
-            # Temizlik: süresi dolmuş oturum, kod ve eski cihaz kayıtları
-            now = time.time()
-            conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
-            conn.execute("DELETE FROM login_challenges WHERE expires_at < ?", (now - 3600,))
-            conn.execute("DELETE FROM device_requests WHERE expires_at < ?", (now - 86400,))
-            conn.execute("DELETE FROM revoked_devices WHERE revoked_at < ?", (now - 7 * 86400,))
+            # Temizlik: süresi dolmuş oturum, kod, eski cihaz ve kilit kayıtları
+            prune_expired_records(conn, force=True)
             # Büyük/küçük harf tutarlılığı: eski 'optimized/' yollarını kanonik 'OPTIMIZED/' yap
             # ve mevcut ürünlere eksik olan teknik detay alanlarını seed_products.json'dan güvenle tamamla
             seed_by_id: dict[str, dict[str, Any]] = {}

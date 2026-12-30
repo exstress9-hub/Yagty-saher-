@@ -34,6 +34,7 @@ body:not(.is-director) .director-only {
   position: relative;
   width: min(1060px, 100%);
   max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
   background: #14120f;
@@ -936,6 +937,116 @@ body:not(.is-director) .director-only {
   gap: 0.35rem;
 }
 
+/* Semantic text helpers (theme-safe in Obsidian, Ivory & Emerald) */
+.ys-adm-wait-title {
+  font-weight: 700;
+  color: #fff3d6;
+  margin-bottom: 0.25rem;
+}
+
+.ys-adm-wait-desc {
+  font-size: 0.81rem;
+  color: #cbbda6;
+  line-height: 1.45;
+}
+
+.ys-adm-confirm-msg {
+  margin: 0;
+  color: #ded5c7;
+  line-height: 1.5;
+}
+
+.ys-adm-pick-hint {
+  margin: 0 0 0.85rem;
+  font-size: 0.84rem;
+  color: #c2b7a6;
+}
+
+.ys-adm-slot-picker-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #cbbda6;
+}
+
+.ys-adm-sale-price-txt {
+  color: #ff9c94;
+}
+
+/* Rooms multi-select & collapsible extra specs */
+.ys-adm-rooms-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+}
+
+.ys-adm-extra-specs {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(217, 190, 137, 0.2);
+  border-radius: 12px;
+  padding: 0.65rem 0.85rem;
+  background: rgba(12, 11, 10, 0.35);
+}
+
+.ys-adm-extra-specs__summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e4cfa3;
+  user-select: none;
+}
+
+.ys-adm-extra-specs__body {
+  margin-top: 0.75rem;
+}
+
+/* Upload progress bar with Cancel */
+.ys-adm-upload-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(217, 190, 137, 0.14);
+  border: 1px solid rgba(217, 190, 137, 0.34);
+  font-size: 0.74rem;
+  color: #f3e4c3;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-adm-upload-bar {
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.ys-adm-upload-bar__fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e7c986, #fff0cf);
+  transition: width 0.12s linear;
+}
+
+.ys-adm-upload-cancel {
+  border: none;
+  background: rgba(224, 82, 76, 0.22);
+  color: #ffb9b3;
+  border-radius: 999px;
+  padding: 0.12rem 0.44rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ys-adm-upload-cancel:hover {
+  background: rgba(224, 82, 76, 0.4);
+  color: #fff;
+}
+
 /* --- Mobil Uyum ---------------------------------------------------------- */
 @media (max-width: 860px) {
   .ys-adm-slots-grid {
@@ -943,6 +1054,24 @@ body:not(.is-director) .director-only {
   }
 }
 @media (max-width: 720px) {
+  .ys-adm-head {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem;
+  }
+  .ys-adm-head__left {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .ys-adm-head__title {
+    white-space: normal;
+    font-size: 1.15rem;
+  }
+  .ys-adm-head__actions {
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
   .ys-adm-grid2,
   .ys-adm-grid3 {
     grid-template-columns: 1fr;
@@ -967,6 +1096,25 @@ body:not(.is-director) .director-only {
     max-width: calc(100vw - 1.3rem);
     flex-wrap: wrap;
     border-radius: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .ys-adm-backdrop {
+    padding: 0.45rem;
+  }
+  .ys-adm-modal {
+    border-radius: 15px;
+    max-height: calc(100vh - 0.9rem);
+    max-height: calc(100dvh - 0.9rem);
+  }
+  .ys-adm-body,
+  .ys-adm-foot {
+    padding-inline: 0.85rem;
+  }
+  .ys-adm-code-input {
+    font-size: 1.25rem;
+    letter-spacing: 0.22em;
+    padding-inline: 0.4rem;
   }
 }
 
@@ -1069,6 +1217,103 @@ html[data-theme='ivory'] .admin-dock__panel {
   background: #efe5d5;
   color: #6b4e23;
   border-color: rgba(170, 134, 78, 0.36);
+}
+
+html[data-theme='ivory'] .ys-adm-3d-box,
+html[data-theme='ivory'] .ys-adm-slot-device,
+html[data-theme='ivory'] .ys-adm-extra-specs,
+html[data-theme='ivory'] .ys-adm-wait-box {
+  background: #f5ede0;
+  border-color: rgba(170, 134, 78, 0.28);
+  color: #2c241b;
+}
+
+html[data-theme='ivory'] .ys-adm-wait-title,
+html[data-theme='ivory'] .ys-adm-confirm-msg,
+html[data-theme='ivory'] .ys-adm-extra-specs__summary {
+  color: #1c1916;
+}
+
+html[data-theme='ivory'] .ys-adm-wait-desc,
+html[data-theme='ivory'] .ys-adm-pick-hint,
+html[data-theme='ivory'] .ys-adm-slot-picker-lbl,
+html[data-theme='ivory'] .ys-adm-director-card__meta,
+html[data-theme='ivory'] .ys-adm-slot-device__sub,
+html[data-theme='ivory'] .ys-adm-slot-handle,
+html[data-theme='ivory'] .ys-adm-row__meta,
+html[data-theme='ivory'] .ys-adm-hint,
+html[data-theme='ivory'] .ys-adm-path,
+html[data-theme='ivory'] .ys-adm-audit-ts,
+html[data-theme='ivory'] .ys-adm-audit-sub,
+html[data-theme='ivory'] .ys-adm-divider,
+html[data-theme='ivory'] .ys-adm-empty {
+  color: #5d5346;
+}
+
+html[data-theme='ivory'] .ys-adm-sale-price-txt {
+  color: #b52b25;
+}
+
+html[data-theme='ivory'] .ys-adm-alert--error,
+html[data-theme='ivory'] .ys-adm-badge--danger,
+html[data-theme='ivory'] .ys-adm-btn--danger {
+  background: #fdeceb;
+  color: #a12620;
+  border-color: rgba(196, 62, 56, 0.36);
+}
+
+html[data-theme='ivory'] .ys-adm-btn--danger:hover:not(:disabled) {
+  background: #fbd9d6;
+  color: #7e1914;
+}
+
+html[data-theme='ivory'] .ys-adm-alert--ok,
+html[data-theme='ivory'] .ys-adm-badge--ok {
+  background: #e7f6ec;
+  color: #1c6b3d;
+  border-color: rgba(42, 136, 82, 0.36);
+}
+
+html[data-theme='ivory'] .ys-adm-badge--warn {
+  background: #fbf0db;
+  color: #8b5b10;
+  border-color: rgba(196, 136, 36, 0.4);
+}
+
+html[data-theme='ivory'] .ys-adm-badge--director {
+  background: #f0e3c8;
+  color: #6b4c1c;
+  border-color: rgba(164, 128, 73, 0.48);
+}
+
+html[data-theme='ivory'] .ys-adm-btn--3d {
+  background: #eef3fa;
+  color: #214e87;
+  border-color: rgba(65, 118, 188, 0.35);
+}
+
+html[data-theme='ivory'] .ys-adm-btn--3d:hover:not(:disabled) {
+  background: #dce8f7;
+  color: #163966;
+}
+
+html[data-theme='ivory'] .ys-adm-upload-prog {
+  background: #f1e6d2;
+  border-color: rgba(164, 128, 73, 0.42);
+  color: #4f3918;
+}
+
+html[data-theme='ivory'] .ys-adm-upload-bar {
+  background: rgba(112, 84, 40, 0.18);
+}
+
+html[data-theme='ivory'] .ys-adm-upload-bar__fill {
+  background: linear-gradient(90deg, #b8945c, #8c6932);
+}
+
+html[data-theme='ivory'] .ys-adm-upload-cancel {
+  background: #fdeceb;
+  color: #a12620;
 }
 
 html[data-theme='emerald'] .ys-adm-backdrop {

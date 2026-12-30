@@ -490,11 +490,126 @@ class TestMailerProviders(unittest.TestCase):
             mock.patch.object(cfg, "MAIL_PROVIDER", "auto"),
             mock.patch.object(cfg, "RESEND_API_KEY", "re_bad"),
             mock.patch.object(cfg, "RESEND_FROM", "Yagty Saher <onboarding@resend.dev>"),
+            mock.patch.object(cfg, "BREVO_API_KEY", ""),
+            mock.patch.object(cfg, "SMTP_USER", ""),
+            mock.patch.object(cfg, "SMTP_PASS", ""),
             mock.patch("urllib.request.urlopen", side_effect=err),
         ):
             with self.assertRaises(mailer.MailError) as ctx:
                 mailer.send_mail("owner@gmail.com", "Test", "Body")
             self.assertIn("403", str(ctx.exception))
+
+    def test_auto_failover_from_resend_to_smtp_and_strips_app_password_spaces(self) -> None:
+        import io
+        import urllib.error
+        from unittest import mock
+        from backend import config as cfg, mailer
+
+        err = urllib.error.HTTPError(
+            "https://api.resend.com/emails",
+            403,
+            "Forbidden",
+            {},
+            io.BytesIO(b'{"message":"domain_not_verified"}'),
+        )
+        smtp_calls: list[tuple[str, str]] = []
+
+        class _FakeSMTP:
+            def __init__(self, host, port, context=None, timeout=None):
+                self.host = host
+                self.port = port
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def login(self, user, pw):
+                smtp_calls.append((user, pw))
+
+            def send_message(self, msg):
+                smtp_calls.append(("sent", msg["To"]))
+
+        with (
+            mock.patch.object(cfg, "MAIL_PROVIDER", "auto"),
+            mock.patch.object(cfg, "RESEND_API_KEY", "re_bad"),
+            mock.patch.object(cfg, "BREVO_API_KEY", ""),
+            mock.patch.object(cfg, "SMTP_HOST", "smtp.gmail.com"),
+            mock.patch.object(cfg, "SMTP_PORT", 465),
+            mock.patch.object(cfg, "SMTP_USER", "owner@gmail.com"),
+            mock.patch.object(cfg, "SMTP_PASS", "abcd efgh ijkl mnop"),
+            mock.patch("urllib.request.urlopen", side_effect=err),
+            mock.patch("smtplib.SMTP_SSL", side_effect=_FakeSMTP),
+        ):
+            res = mailer.send_mail("owner@gmail.com", "Test", "Body")
+            self.assertEqual(res["provider"], "smtp")
+            self.assertIn(("owner@gmail.com", "abcdefghijklmnop"), smtp_calls)
+            self.assertIn(("sent", "owner@gmail.com"), smtp_calls)
+
+    def test_smtp_port_465_falls_back_to_587_starttls(self) -> None:
+        from unittest import mock
+        from backend import config as cfg, mailer
+
+        used_ports: list[int] = []
+
+        class _FakeStartTLS:
+            def __init__(self, host, port, timeout=None):
+                used_ports.append(port)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def ehlo(self):
+                pass
+
+            def starttls(self, context=None):
+                pass
+
+            def login(self, user, pw):
+                pass
+
+            def send_message(self, msg):
+                pass
+
+        with (
+            mock.patch.object(cfg, "MAIL_PROVIDER", "smtp"),
+            mock.patch.object(cfg, "SMTP_HOST", "smtp.gmail.com"),
+            mock.patch.object(cfg, "SMTP_PORT", 465),
+            mock.patch.object(cfg, "SMTP_USER", "owner@gmail.com"),
+            mock.patch.object(cfg, "SMTP_PASS", "abcd efgh ijkl mnop"),
+            mock.patch("smtplib.SMTP_SSL", side_effect=OSError("port 465 blocked")),
+            mock.patch("smtplib.SMTP", side_effect=_FakeStartTLS),
+        ):
+            res = mailer.send_mail("owner@gmail.com", "Test", "Body")
+            self.assertEqual(res["provider"], "smtp")
+            self.assertEqual(res["message_id"], "smtp:587")
+            self.assertEqual(used_ports, [587])
+
+    def test_admin_test_mail_endpoint_director_only(self) -> None:
+        from unittest import mock
+        from backend import api as api_mod, config as cfg, mailer
+
+        fake_director = {"id": 1, "username": "director", "display_name": "Mudir", "role": "director", "slot_number": None}
+        server.app.dependency_overrides[api_mod.director_only] = lambda: fake_director
+        try:
+            with (
+                mock.patch.object(cfg, "ADMIN_CODE_EMAIL", "owner@gmail.com"),
+                mock.patch.object(mailer, "send_mail", return_value={"provider": "resend", "message_id": "re_ok_1"}),
+                TestClient(server.app) as client,
+            ):
+                r = client.post("/api/admin/test-mail", json={})
+                self.assertEqual(r.status_code, 200, r.text)
+                body = r.json()
+                self.assertTrue(body["ok"])
+                self.assertEqual(body["provider"], "resend")
+                self.assertEqual(body["message_id"], "re_ok_1")
+                self.assertIn("diagnostics", body)
+        finally:
+            server.app.dependency_overrides.pop(api_mod.director_only, None)
 
 
 class TestNewBadge24HourExpiry(unittest.TestCase):
@@ -904,6 +1019,246 @@ class TestModel3dRemovalAndAdminControls(unittest.TestCase):
                             nm = str((p.get("name") or {}).get(lang) or "").strip()
                             self.assertTrue(nm)
                             self.assertIsNone(re.search(r"\d", nm), f"Digit in Render name: {nm!r}")
+
+
+class TestHardeningAndEdgeCases(unittest.TestCase):
+    """Verify full hardening: password policy, host spoofing, self-hosted fonts, i18n parity, optimistic locking, discard & pruning."""
+
+    def test_password_policy_rejects_spaces_and_control_chars(self) -> None:
+        from backend import security
+
+        self.assertEqual(security.password_problem("a1        "), "password_edge_spaces")
+        self.assertEqual(security.password_problem("  Pass12345"), "password_edge_spaces")
+        self.assertEqual(security.password_problem("          "), "password_edge_spaces")
+        self.assertEqual(security.password_problem("a        1"), "password_too_short")
+        self.assertEqual(security.password_problem("Pass12345\n6"), "password_invalid_chars")
+        self.assertEqual(security.password_problem("Pass12345\x006"), "password_invalid_chars")
+        self.assertIsNone(security.password_problem("my secret 42"))
+        self.assertIsNone(security.password_problem("StrongPass99"))
+
+    def test_x_forwarded_host_spoofing_ignored_on_non_cloud_vps(self) -> None:
+        from unittest import mock
+        from backend import config
+
+        with mock.patch.object(config, "SITE_URL", ""), mock.patch.object(config, "_IS_CLOUD_HTTPS", False):
+            with TestClient(server.app) as client:
+                hdrs = {
+                    "host": "yagtysaher.tm",
+                    "x-forwarded-host": "evil.attacker.example",
+                    "x-forwarded-proto": "https",
+                }
+                home = client.get("/", headers=hdrs)
+                self.assertEqual(home.status_code, 200)
+                self.assertIn('href="https://yagtysaher.tm/"', home.text)
+                self.assertNotIn("evil.attacker.example", home.text)
+
+                robots = client.get("/robots.txt", headers=hdrs)
+                self.assertIn("Sitemap: https://yagtysaher.tm/sitemap.xml", robots.text)
+                self.assertNotIn("evil.attacker.example", robots.text)
+
+    def test_self_hosted_fonts_and_zero_external_google_fonts(self) -> None:
+        html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("fonts.googleapis.com", html)
+        self.assertNotIn("fonts.gstatic.com", html)
+        self.assertIn("css/fonts.css", html)
+
+        fonts_css = (REPO_ROOT / "css" / "fonts.css").read_text(encoding="utf-8")
+        refs = sorted(set(re.findall(r"url\(['\"]?\.\./(assets/fonts/[^'\")]+\.woff2)['\"]?\)", fonts_css)))
+        self.assertGreaterEqual(len(refs), 10, "Expected self-hosted woff2 font files in css/fonts.css")
+        for rel in refs:
+            self.assertTrue((REPO_ROOT / rel).is_file(), f"Missing self-hosted font: {rel}")
+
+        with TestClient(server.app) as client:
+            home = client.get("/")
+            csp = home.headers.get("content-security-policy", "")
+            self.assertNotIn("fonts.googleapis.com", csp)
+            self.assertNotIn("fonts.gstatic.com", csp)
+            sample_font = client.get(f"/{refs[0]}")
+            self.assertEqual(sample_font.status_code, 200)
+            self.assertIn("immutable", sample_font.headers.get("cache-control", ""))
+
+    def test_admin_i18n_complete_error_and_audit_coverage(self) -> None:
+        extract_script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const m = src.match(/const I18N = (\{[\s\S]*?\n  \});/);
+if (!m) throw new Error('I18N block not found');
+const obj = vm.runInNewContext('(' + m[1] + ')');
+process.stdout.write(JSON.stringify(obj));
+"""
+        proc = subprocess.run(
+            ["node", "-e", extract_script, str(REPO_ROOT / "js" / "admin-panel.js")],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        admin_i18n = json.loads(proc.stdout)
+        self.assertEqual(set(admin_i18n.keys()), {"tm", "ru", "en"})
+
+        # Exact key parity across tm / ru / en
+        for sub in (None, "err", "actions", "auditFields"):
+            tm_k = set((admin_i18n["tm"] if sub is None else admin_i18n["tm"][sub]).keys())
+            for lang in ("ru", "en"):
+                cur_k = set((admin_i18n[lang] if sub is None else admin_i18n[lang][sub]).keys())
+                self.assertEqual(tm_k - cur_k, set(), f"Missing {sub or 'root'} keys in {lang}: {sorted(tm_k - cur_k)}")
+                self.assertEqual(cur_k - tm_k, set(), f"Extra {sub or 'root'} keys in {lang}: {sorted(cur_k - tm_k)}")
+
+        # Every backend fail(...) error code and audit(...) action must exist in all 3 languages (AST-verified)
+        import ast
+
+        def _string_literals(node: ast.AST) -> set[str]:
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                return {node.value}
+            if isinstance(node, ast.IfExp):
+                return _string_literals(node.body) | _string_literals(node.orelse)
+            return set()
+
+        err_codes: set[str] = {"server_error"}
+        audit_actions: set[str] = {"product_model3d_updated", "product_model3d_replaced", "product_model3d_removed"}
+
+        for py_path in (
+            REPO_ROOT / "backend" / "api.py",
+            REPO_ROOT / "backend" / "security.py",
+            REPO_ROOT / "backend" / "translate.py",
+            REPO_ROOT / "backend" / "db.py",
+            REPO_ROOT / "manage.py",
+        ):
+            tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call):
+                    fn = node.func
+                    fname = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+                    if fname == "fail" and len(node.args) >= 2:
+                        err_codes |= _string_literals(node.args[1])
+                    elif fname == "TranslateError" and node.args:
+                        err_codes |= _string_literals(node.args[0])
+                    elif fname == "audit" and len(node.args) >= 3:
+                        audit_actions |= _string_literals(node.args[2])
+                elif isinstance(node, ast.Return) and py_path.name == "security.py" and node.value is not None:
+                    for val in _string_literals(node.value):
+                        if val.startswith("password_"):
+                            err_codes.add(val)
+
+        for lang in ("tm", "ru", "en"):
+            missing_err = sorted(err_codes - set(admin_i18n[lang]["err"].keys()))
+            missing_act = sorted(audit_actions - set(admin_i18n[lang]["actions"].keys()))
+            self.assertEqual(missing_err, [], f"Missing err keys in {lang}: {missing_err}")
+            self.assertEqual(missing_act, [], f"Missing audit action keys in {lang}: {missing_act}")
+
+    def test_optimistic_locking_discard_social_norm_glb_truncation_and_pruning(self) -> None:
+        import struct
+        import tempfile
+        import time
+        from unittest import mock
+        from backend import api as api_mod, config, db, security
+
+        fake_user = {"id": 1, "username": "director", "display_name": "Mudir", "role": "director", "slot_number": None}
+        # Minimal valid JPEG magic bytes (> 12 bytes)
+        tiny_jpg = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9"
+        # Truncated GLB: header claims 200 bytes, actual size is 24 bytes
+        truncated_glb = b"glTF" + struct.pack("<II", 2, 200) + b"\x00" * 12
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_root = Path(tmpdir)
+            tmp_db = tmp_root / "hardening.db"
+            tmp_uploads = tmp_root / "uploads"
+            with mock.patch.object(db, "DB_PATH", tmp_db), mock.patch.object(config, "UPLOAD_DIR", tmp_uploads):
+                db.init_db()
+                server.app.dependency_overrides[api_mod.current_user] = lambda: fake_user
+                try:
+                    with TestClient(server.app) as client:
+                        # 1) Truncated GLB must be rejected and leave 0 files on disk
+                        r_trunc = client.post(
+                            "/api/admin/upload/model",
+                            files={"file": ("broken.glb", truncated_glb, "model/gltf-binary")},
+                        )
+                        self.assertEqual(r_trunc.status_code, 400)
+                        self.assertEqual(list((tmp_uploads / "models").glob("*")), [])
+
+                        # 2) Upload discard deletes unused upload, preserves referenced upload
+                        up_unused = client.post(
+                            "/api/admin/upload/image",
+                            files={"file": ("unused.jpg", tiny_jpg, "image/jpeg")},
+                        )
+                        self.assertEqual(up_unused.status_code, 200)
+                        unused_url = up_unused.json()["url"]
+                        unused_path = tmp_uploads / "images" / Path(unused_url).name
+                        self.assertTrue(unused_path.is_file())
+
+                        r_disc = client.post("/api/admin/uploads/discard", json={"urls": [unused_url]})
+                        self.assertEqual(r_disc.status_code, 200)
+                        self.assertFalse(unused_path.exists())
+
+                        # 3) Product optimistic locking (409 conflict_modified on stale expected_updated_at)
+                        prods = client.get("/api/admin/products").json()["products"]
+                        p0 = prods[0]
+                        put_body = {
+                            "sku": p0.get("sku") or "",
+                            "category": p0["category"],
+                            "image": p0["image"],
+                            "name": p0["name"],
+                            "material": p0.get("material") or {"tm": "", "ru": "", "en": ""},
+                            "desc": p0.get("desc") or {"tm": "", "ru": "", "en": ""},
+                            "in_stock": bool(p0.get("in_stock", True)),
+                            "expected_updated_at": float(p0["_updated_at"]) - 120.0,
+                        }
+                        r_conflict = client.put(f"/api/admin/products/{p0['id']}", json=put_body)
+                        self.assertEqual(r_conflict.status_code, 409)
+                        self.assertEqual(r_conflict.json()["detail"]["error"], "conflict_modified")
+
+                        put_body["expected_updated_at"] = float(p0["_updated_at"])
+                        r_ok = client.put(f"/api/admin/products/{p0['id']}", json=put_body)
+                        self.assertEqual(r_ok.status_code, 200)
+                        self.assertIn("_updated_at", r_ok.json()["product"])
+
+                        # 4) Settings normalization (Instagram ?igsh= / @handle, Telegram t.me) + optimistic locking
+                        s_get = client.get("/api/admin/settings").json()
+                        s_cur = dict(s_get["settings"])
+                        s_cur["instagram"] = "instagram.com/yagty_saher/?igsh=abc123=="
+                        s_cur["telegram"] = "t.me/yagty_saher?start=1"
+                        s_cur["expected_version"] = "wrong-stale-version"
+                        r_s_conflict = client.put("/api/admin/settings", json=s_cur)
+                        self.assertEqual(r_s_conflict.status_code, 409)
+                        self.assertEqual(r_s_conflict.json()["detail"]["error"], "conflict_modified")
+
+                        s_cur["expected_version"] = s_get["version"]
+                        r_s_ok = client.put("/api/admin/settings", json=s_cur)
+                        self.assertEqual(r_s_ok.status_code, 200, r_s_ok.text)
+                        self.assertEqual(r_s_ok.json()["settings"]["instagram"], "https://instagram.com/yagty_saher/")
+                        self.assertEqual(r_s_ok.json()["settings"]["telegram"], "https://t.me/yagty_saher")
+                        self.assertNotEqual(r_s_ok.json()["version"], s_get["version"])
+
+                        # 5) Periodic DB pruning clears expired rows + firing clears throttle
+                        with db.get_db() as conn:
+                            now = time.time()
+                            pw_h = security.hash_password("TempPass12345")
+                            cur = conn.execute(
+                                "INSERT INTO users(username, display_name, role, slot_number, password_hash, is_active, created_at)"
+                                " VALUES ('fireduser', 'Fired', 'admin', 1, ?, 1, ?)",
+                                (pw_h, now),
+                            )
+                            uid = cur.lastrowid
+                            conn.execute(
+                                "INSERT INTO sessions(token_hash, user_id, created_at, expires_at, last_seen_at, ttl_seconds, persistent)"
+                                " VALUES ('exp_sess', ?, ?, ?, ?, 60, 0)",
+                                (uid, now - 7200, now - 3600, now - 3600),
+                            )
+                            conn.execute(
+                                "INSERT INTO throttle(key, fail_count, stage, locked_until, last_fail_at)"
+                                " VALUES ('ip:1.2.3.4', 2, 0, 0, ?), ('user:fireduser', 5, 1, ?, ?)",
+                                (now - 100000, now + 900, now),
+                            )
+                            db.prune_expired_records(conn, force=True)
+                            self.assertIsNone(conn.execute("SELECT 1 FROM sessions WHERE token_hash = 'exp_sess'").fetchone())
+                            self.assertIsNone(conn.execute("SELECT 1 FROM throttle WHERE key = 'ip:1.2.3.4'").fetchone())
+
+                            target_row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+                            api_mod._fire_admin_user(conn, fake_user, target_row, "127.0.0.1")
+                            self.assertIsNone(conn.execute("SELECT 1 FROM throttle WHERE key = 'user:fireduser'").fetchone())
+                finally:
+                    server.app.dependency_overrides.pop(api_mod.current_user, None)
 
 
 if __name__ == "__main__":

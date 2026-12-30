@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import logging
 import re
 import secrets
 import sqlite3
@@ -46,6 +47,7 @@ from . import config, db, mailer, security, translate
 
 public_router = APIRouter(prefix="/api")
 admin_router = APIRouter(prefix="/api/admin")
+log = logging.getLogger("ys.api")
 
 
 # ===========================================================================
@@ -104,13 +106,18 @@ def _is_same_host(source_url: str, request: Request) -> bool:
     if not src:
         return False
     candidates: list[tuple[str, int | None]] = []
-    for hdr in ("host", "x-forwarded-host"):
+    header_names = ("host", "x-forwarded-host") if config._IS_CLOUD_HTTPS else ("host",)
+    for hdr in header_names:
         val = request.headers.get(hdr, "")
         if val:
             first = val.split(",")[0].strip()
             key = _host_key(first, is_url=False)
             if key:
                 candidates.append(key)
+    if config.SITE_URL:
+        site_key = _host_key(config.SITE_URL, is_url=True)
+        if site_key:
+            candidates.append(site_key)
     if not candidates:
         return False
     for req_key in candidates:
@@ -179,6 +186,7 @@ def current_user(request: Request) -> dict[str, Any]:
     sess_tok = request.cookies.get(config.SESSION_COOKIE)
     dev_tok = request.cookies.get(config.DEVICE_COOKIE)
     with db.get_db() as conn:
+        db.prune_expired_records(conn)
         user = security.load_session(conn, sess_tok, dev_tok)
         if not user and dev_tok:
             revoked = security.find_revoked_device(conn, dev_tok)
@@ -380,7 +388,8 @@ def _try_send_approval_mail(
         with db.transaction(conn):
             conn.execute("UPDATE device_requests SET email_sent = 1 WHERE id = ?", (req_id,))
         return True
-    except mailer.MailError:
+    except mailer.MailError as exc:
+        log.warning("Cihaz onay e-postası gönderilemedi (req=%s, user=%s): %s", req_id, username, exc)
         return False
 
 
@@ -559,7 +568,8 @@ def login(body: LoginIn, request: Request, response: Response) -> dict[str, Any]
                     code, row["display_name"], row["role"], ip,
                     security.describe_user_agent(ua), config.CODE_TTL_SECONDS // 60,
                 )
-            except mailer.MailError:
+            except mailer.MailError as exc:
+                log.error("Müdür giriş kodu e-postası gönderilemedi: %s", exc)
                 with db.transaction(conn):
                     conn.execute("DELETE FROM login_challenges WHERE id = ?", (challenge_id,))
                 raise fail(503, "mail_failed")
@@ -866,7 +876,8 @@ def resend_request(body: RequestPollIn, request: Request) -> dict[str, Any]:
             )
             with db.transaction(conn):
                 conn.execute("UPDATE device_requests SET email_sent = 1 WHERE id = ?", (req["id"],))
-        except mailer.MailError:
+        except mailer.MailError as exc:
+            log.error("Cihaz onay kodu tekrar gönderilemedi (req=%s): %s", req["id"], exc)
             with db.transaction(conn):
                 conn.execute(
                     "UPDATE device_requests SET code_hash = ?, last_sent_at = ?, send_count = ?, expires_at = ? WHERE id = ?",
@@ -966,7 +977,8 @@ def resend(body: ChallengeIn, request: Request) -> dict[str, Any]:
         try:
             mailer.send_login_code(code, ch["display_name"], ch["role"], client_ip(request),
                                    security.describe_user_agent(user_agent(request)), config.CODE_TTL_SECONDS // 60)
-        except mailer.MailError:
+        except mailer.MailError as exc:
+            log.error("Giriş kodu tekrar gönderilemedi (challenge=%s): %s", ch["id"], exc)
             with db.transaction(conn):
                 conn.execute(
                     "UPDATE login_challenges SET code_hash = ?, last_sent_at = ?, send_count = ?,"
@@ -1021,12 +1033,49 @@ def _session_payload(request: Request, response: Response, user: dict[str, Any])
             "translate": translate.is_enabled(),
             "max_admins": config.MAX_ADMINS,
             "admin_count": admin_count,
+            "mail": mailer.get_mail_diagnostics(),
             "limits": {
                 "image_mb": config.MAX_IMAGE_BYTES // (1024 * 1024),
                 "model_mb": config.MAX_MODEL_BYTES // (1024 * 1024),
                 "video_mb": config.MAX_VIDEO_BYTES // (1024 * 1024),
             },
         },
+    }
+
+
+@admin_router.post("/test-mail")
+def send_test_mail_endpoint(
+    request: Request,
+    user: dict[str, Any] = Depends(director_only),
+) -> dict[str, Any]:
+    """Müdür panelinden tek tıkla canlı sunucu (Render/yerel) e-posta gönderimini test eder."""
+    if not config.ADMIN_CODE_EMAIL:
+        raise fail(503, "mail_failed", reason="ADMIN_CODE_EMAIL is not configured", diagnostics=mailer.get_mail_diagnostics())
+    try:
+        info = mailer.send_mail(
+            config.ADMIN_CODE_EMAIL,
+            "Ýagty Şäher — E-posta Testi",
+            "Bu test e-postası Ýagty Şäher yönetim panelinden gönderildi. E-posta sistemi sorunsuz çalışıyor.",
+        )
+    except mailer.MailError as exc:
+        log.error("Admin test e-postası başarısız: %s", exc)
+        raise fail(503, "mail_failed", reason=str(exc)[:300], diagnostics=mailer.get_mail_diagnostics())
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            db.audit(
+                conn,
+                user,
+                "mail_tested",
+                target=mailer.mask_email(config.ADMIN_CODE_EMAIL),
+                details={"provider": info.get("provider"), "message_id": info.get("message_id")},
+                ip=client_ip(request),
+            )
+    return {
+        "ok": True,
+        "provider": info.get("provider", ""),
+        "message_id": info.get("message_id", ""),
+        "sent_to": mailer.mask_email(config.ADMIN_CODE_EMAIL),
+        "diagnostics": mailer.get_mail_diagnostics(),
     }
 
 
@@ -1037,6 +1086,7 @@ def session_status(request: Request, response: Response) -> dict[str, Any]:
     sess_tok = request.cookies.get(config.SESSION_COOKIE)
     dev_tok = request.cookies.get(config.DEVICE_COOKIE)
     with db.get_db() as conn:
+        db.prune_expired_records(conn)
         user = security.load_session(conn, sess_tok, dev_tok)
         if not user:
             if dev_tok:
@@ -1230,6 +1280,7 @@ class ProductIn(BaseModel):
     featured: bool = False
     contain: bool = False
     sort_order: int | None = None
+    expected_updated_at: float | None = None
 
 
 _VALID_ROOMS = ("living", "dining", "bedroom", "duplex", "hallway")
@@ -1398,8 +1449,8 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
         "control": {k: v.strip()[:220] for k, v in body.control.model_dump().items()},
         "warranty": {k: v.strip()[:220] for k, v in body.warranty.model_dump().items()},
         "name": {k: v.strip() for k, v in body.name.model_dump().items()},
-        "material": {k: v.strip() for k, v in body.material.model_dump().items()},
-        "desc": {k: v.strip() for k, v in body.desc.model_dump().items()},
+        "material": {k: v.strip()[:300] for k, v in body.material.model_dump().items()},
+        "desc": {k: v.strip()[:2000] for k, v in body.desc.model_dump().items()},
         "featured": body.featured,
         "contain": body.contain,
     }
@@ -1444,7 +1495,10 @@ def create_product(body: ProductIn, request: Request, user: dict[str, Any] = Dep
                 (pid, sort_order, int(body.in_stock), json.dumps(data, ensure_ascii=False), now, now, user["username"]),
             )
             db.audit(conn, user, "product_created", target=pid, details={"name": data["name"]["tm"]}, ip=client_ip(request))
-            product = db.product_row_to_dict(_get_product(conn, pid))
+            saved_row = _get_product(conn, pid)
+            product = db.product_row_to_dict(saved_row)
+            product["_updated_at"] = saved_row["updated_at"]
+            product["_updated_by"] = saved_row["updated_by"]
     return {"product": product}
 
 
@@ -1455,6 +1509,10 @@ def update_product(product_id: str, body: ProductIn, request: Request, user: dic
     with db.get_db() as conn:
         with db.transaction(conn):
             row = _get_product(conn, product_id)
+            if body.expected_updated_at is not None:
+                cur_ts = float(row["updated_at"] or 0.0)
+                if abs(cur_ts - float(body.expected_updated_at)) > 0.01:
+                    raise fail(409, "conflict_modified", updated_by=row["updated_by"] or "", updated_at=cur_ts)
             old = json.loads(row["data"])
             old_uploads = [old.get("image"), old.get("glbPath")]
             if isinstance(old.get("gallery"), list):
@@ -1474,7 +1532,10 @@ def update_product(product_id: str, body: ProductIn, request: Request, user: dic
             )
             db.audit(conn, user, "product_updated", target=product_id,
                      details={"name": merged["name"]["tm"], "changed": changed}, ip=client_ip(request))
-            product = db.product_row_to_dict(_get_product(conn, product_id))
+            saved_row = _get_product(conn, product_id)
+            product = db.product_row_to_dict(saved_row)
+            product["_updated_at"] = saved_row["updated_at"]
+            product["_updated_by"] = saved_row["updated_by"]
         _cleanup_unused_upload_paths(conn, old_uploads)
     return {"product": product}
 
@@ -1795,6 +1856,10 @@ async def upload(kind: str, request: Request, file: UploadFile = File(...), user
         await file.close()
         raise fail(400, "invalid_file_type")
 
+    glb_declared_len = 0
+    if ext == ".glb":
+        _, glb_declared_len = struct.unpack("<II", head[4:12])
+
     size = len(head)
     try:
         with open(target, "wb") as out:
@@ -1807,7 +1872,7 @@ async def upload(kind: str, request: Request, file: UploadFile = File(...), user
                 if size > spec["max"]:
                     raise fail(413, "file_too_large", max_mb=spec["max"] // (1024 * 1024))
                 out.write(chunk)
-        if ext == ".glb" and size < 20:
+        if ext == ".glb" and (size < 20 or size < glb_declared_len):
             raise fail(400, "invalid_file_type")
     except BaseException:
         target.unlink(missing_ok=True)
@@ -1821,6 +1886,18 @@ async def upload(kind: str, request: Request, file: UploadFile = File(...), user
             db.audit(conn, user, "file_uploaded", target=url,
                      details={"kind": kind, "bytes": size, "original": _sanitize_audit_filename(file.filename)}, ip=client_ip(request))
     return {"url": url, "bytes": size}
+
+
+class DiscardUploadsIn(BaseModel):
+    urls: list[str] = Field(default_factory=list, max_length=24)
+
+
+@admin_router.post("/uploads/discard")
+def discard_uploads(body: DiscardUploadsIn, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    """Kaydedilmeden iptal edilen geçici /uploads/ dosyalarını diskten temizler."""
+    with db.get_db() as conn:
+        _cleanup_unused_upload_paths(conn, body.urls)
+    return {"ok": True}
 
 
 # ===========================================================================
@@ -1881,13 +1958,61 @@ class SettingsIn(BaseModel):
     banner_title: I18nText = I18nText()
     banner_accent: I18nText = I18nText()
     banner_desc: I18nText = I18nText()
+    expected_version: str | None = None
+
+
+def _normalize_instagram(raw: str) -> str:
+    val = (raw or "").strip()
+    if not val:
+        return ""
+    if val.startswith("@"):
+        val = "https://instagram.com/" + val[1:].strip()
+    elif re.match(r"^(?:www\.)?instagram\.com/", val, re.IGNORECASE):
+        val = "https://" + val
+    elif val.lower().startswith("http://"):
+        val = "https://" + val[7:]
+    parsed = urlparse(val)
+    host = (parsed.netloc or "").lower()
+    path = (parsed.path or "").strip()
+    if parsed.scheme != "https" or host not in ("instagram.com", "www.instagram.com"):
+        raise fail(400, "invalid_instagram")
+    cleaned = f"https://{host}{path}"
+    if not re.fullmatch(r"https://(www\.)?instagram\.com/[\w.\-/]+", cleaned):
+        raise fail(400, "invalid_instagram")
+    return cleaned
+
+
+def _normalize_telegram(raw: str) -> str:
+    val = (raw or "").strip()
+    if not val:
+        return ""
+    if val.startswith("@"):
+        val = "https://t.me/" + val[1:].strip()
+    elif re.match(r"^(?:www\.)?(?:t\.me|telegram\.me)/", val, re.IGNORECASE):
+        val = "https://" + val
+    elif val.lower().startswith("http://"):
+        val = "https://" + val[7:]
+    parsed = urlparse(val)
+    host = (parsed.netloc or "").lower()
+    if host in ("www.t.me", "www.telegram.me"):
+        host = host[4:]
+    path = (parsed.path or "").strip()
+    if parsed.scheme != "https" or host not in ("t.me", "telegram.me"):
+        raise fail(400, "invalid_telegram")
+    cleaned = f"https://{host}{path}"
+    if not re.fullmatch(r"https://(t\.me|telegram\.me)/[+\w.\-/]+", cleaned):
+        raise fail(400, "invalid_telegram")
+    return cleaned
 
 
 @admin_router.get("/settings")
 def get_settings(user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     with db.get_db() as conn:
         data = db.get_settings(conn)
-    return {"settings": {k: data.get(k) for k in PUBLIC_SETTING_KEYS}}
+    return {
+        "settings": {k: data.get(k) for k in PUBLIC_SETTING_KEYS},
+        "version": str(data.get("_settings_version") or "0"),
+    }
 
 
 @admin_router.put("/settings")
@@ -1903,15 +2028,8 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
         raise fail(400, "invalid_image")
     if not _validate_media_path(body.atelier_image, IMAGE_PATH_RE):
         raise fail(400, "invalid_image")
-    instagram = body.instagram.strip()
-    if instagram and not re.fullmatch(r"https://(www\.)?instagram\.com/[\w.\-/]+", instagram):
-        raise fail(400, "invalid_instagram")
-    telegram = body.telegram.strip()
-    if telegram:
-        if telegram.startswith("@"):
-            telegram = "https://t.me/" + telegram[1:]
-        if not re.fullmatch(r"https://(t\.me|telegram\.me)/[+\w.\-/]+", telegram):
-            raise fail(400, "invalid_telegram")
+    instagram = _normalize_instagram(body.instagram)
+    telegram = _normalize_telegram(body.telegram)
     imo = body.imo.strip()[:120]
     email = body.email.strip()
     if email and not re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", email):
@@ -1938,9 +2056,13 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
         "banner_desc": {k: v.strip()[:500] for k, v in body.banner_desc.model_dump().items()},
     }
     old_uploads: list[str | None] = []
+    new_version = secrets.token_hex(8)
     with db.get_db() as conn:
         with db.transaction(conn):
             old = db.get_settings(conn)
+            cur_version = str(old.get("_settings_version") or "0")
+            if body.expected_version is not None and body.expected_version != cur_version:
+                raise fail(409, "conflict_modified", version=cur_version)
             old_uploads = [old.get("hero_video"), old.get("hero_poster"), old.get("atelier_image")]
             changed = [k for k, v in new_values.items() if old.get(k) != v]
             for key, value in new_values.items():
@@ -1948,9 +2070,14 @@ def put_settings(body: SettingsIn, request: Request, user: dict[str, Any] = Depe
                     "INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                     (key, json.dumps(value, ensure_ascii=False)),
                 )
+            conn.execute(
+                "INSERT INTO settings(key, value) VALUES ('_settings_version', ?)"
+                " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (json.dumps(new_version),),
+            )
             db.audit(conn, user, "settings_updated", details={"changed": changed}, ip=client_ip(request))
         _cleanup_unused_upload_paths(conn, old_uploads)
-    return {"settings": new_values}
+    return {"settings": new_values, "version": new_version}
 
 
 # ===========================================================================
@@ -2000,6 +2127,7 @@ def _fire_admin_user(conn: sqlite3.Connection, director: dict[str, Any], target_
     conn.execute("DELETE FROM sessions WHERE user_id = ?", (target_row["id"],))
     conn.execute("DELETE FROM trusted_devices WHERE user_id = ?", (target_row["id"],))
     conn.execute("DELETE FROM device_requests WHERE user_id = ?", (target_row["id"],))
+    conn.execute("DELETE FROM throttle WHERE key = ?", (f"user:{target_row['username'].lower()}",))
     conn.execute("DELETE FROM users WHERE id = ?", (target_row["id"],))
     db.audit(
         conn, director, "admin_fired",

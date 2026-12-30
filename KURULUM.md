@@ -101,6 +101,8 @@ PORT=8000
 COOKIE_SECURE=1
 OPEN_BROWSER=0
 FORWARDED_ALLOW_IPS=127.0.0.1
+SITE_URL=https://alanadiniz.com
+DEV_PRINT_CODES=0
 SECRET_KEY=<python3 -c "import secrets; print(secrets.token_hex(32))" çıktısı>
 SMTP_USER=...
 SMTP_PASS=...
@@ -113,6 +115,12 @@ Müdür hesabını sunucuda oluşturun:
 .venv/bin/python manage.py create-director
 .venv/bin/python manage.py status
 ```
+
+> **Önemli (yerel `data/app.db` kopyalandıysa):** Mevcut bilgisayarınızdaki `data/app.db` dosyasını sunucuya taşıdıysanız, eski tarayıcı cihaz kilidi yeni alan adında girişinizi engeller. Sunucuda ilk iş olarak kilidi sıfırlayın:
+> ```bash
+> .venv/bin/python manage.py reset-director-device
+> .venv/bin/python manage.py unlock
+> ```
 
 ### 3.3 `systemd` servisi oluşturun (sunucu yeniden başlayınca otomatik açılır)
 `/etc/systemd/system/yagty-saher.service`:
@@ -153,13 +161,42 @@ server {
     # Video ve 3D model yüklemeleri için 160 MB sınır
     client_max_body_size 160M;
 
+    # Statik medya ve 3D dosyalarını doğrudan Nginx üzerinden servis et (Python CPU yükünü sıfırlar)
+    location /uploads/ {
+        alias /var/www/yagty-saher/uploads/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    location /assets/fonts/ {
+        alias /var/www/yagty-saher/assets/fonts/;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    location /assets/ {
+        alias /var/www/yagty-saher/assets/;
+        expires 7d;
+        add_header Cache-Control "public";
+    }
+    location /OPTIMIZED/ {
+        alias /var/www/yagty-saher/OPTIMIZED/;
+        expires 7d;
+        add_header Cache-Control "public";
+    }
+    location /models_3d_new/ {
+        alias /var/www/yagty-saher/models_3d_new/;
+        expires 7d;
+        add_header Cache-Control "public";
+    }
+
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 120s;
+        proxy_read_timeout 180s;
+        proxy_send_timeout 180s;
     }
 }
 ```

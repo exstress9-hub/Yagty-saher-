@@ -1465,6 +1465,7 @@ label:focus-visible,
   z-index: 360;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   border-radius: 0;
   border: none;
   background: #0a0908;
@@ -8657,4 +8658,44 @@ html[data-theme='emerald'] .steam-dual-slider__input::-moz-range-thumb {
 html[data-theme='emerald'] .steam-price-tag {
   background: rgba(185, 52, 48, 0.2);
   border-color: rgba(226, 98, 92, 0.42);
+}
+
+/* Foldable & ultra-narrow screen polish (280px - 340px) */
+@media (max-width: 340px) {
+  .container {
+    padding-inline: 0.7rem;
+  }
+
+  .navbar__shell {
+    padding: 0.42rem 0.55rem;
+    gap: 0.35rem;
+  }
+
+  .brand__name {
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+  }
+
+  .brand__tagline {
+    display: none;
+  }
+
+  .lang-btn {
+    padding: 0.24rem 0.42rem;
+    font-size: 0.68rem;
+  }
+
+  .hero__actions,
+  .hero__cta {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .modal__dialog,
+  .policy-modal__dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 18px;
+  }
 }

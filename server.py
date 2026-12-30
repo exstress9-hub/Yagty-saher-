@@ -14,9 +14,11 @@ SQLite tabanlı katalog, site ayarları ve 1 Müdür + 3 Admin yönetim API'si.
 
 from __future__ import annotations
 
+import asyncio
 import gzip
 import html as html_lib
 import ipaddress
+import json
 import logging
 import mimetypes
 import re
@@ -57,8 +59,8 @@ _CSP_HTML = (
     "default-src 'self'; "
     "script-src 'self' 'wasm-unsafe-eval'; "
     "worker-src 'self' blob:; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com data:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "font-src 'self' data:; "
     "img-src 'self' data: blob:; "
     "media-src 'self' blob:; "
     "connect-src 'self' data: blob:; "
@@ -173,7 +175,10 @@ class SelectiveGZipMiddleware:
                     await send({"type": "http.response.body", "body": raw_body, "more_body": False})
                     return
 
-                compressed = gzip.compress(raw_body, compresslevel=6)
+                if len(raw_body) > 32768:
+                    compressed = await asyncio.to_thread(gzip.compress, raw_body, 6)
+                else:
+                    compressed = gzip.compress(raw_body, compresslevel=6)
                 if len(compressed) >= len(raw_body):
                     await send(start_message)
                     await send({"type": "http.response.body", "body": raw_body, "more_body": False})
@@ -216,10 +221,15 @@ def _public_base_url(request: Request) -> str:
     if config.SITE_URL.startswith(("http://", "https://")):
         return config.SITE_URL
     proto = "https" if _is_https_request(request) else "http"
-    host = request.headers.get("x-forwarded-host", "").split(",")[0].strip() or request.headers.get("host", "").strip()
+    xfh = request.headers.get("x-forwarded-host", "").split(",")[0].strip() if config._IS_CLOUD_HTTPS else ""
+    host = xfh or request.headers.get("host", "").strip()
     if host and _SAFE_HOST_RE.fullmatch(host):
         return f"{proto}://{host}"
     return f"{proto}://127.0.0.1:{config.PORT}"
+
+
+def _safe_json_ld_str(val: str) -> str:
+    return json.dumps(val, ensure_ascii=False).replace("</", "<\\/")
 
 
 def _render_index_html(request: Request) -> str:
@@ -258,6 +268,27 @@ def _render_index_html(request: Request) -> str:
         f'"image": "{safe_og_img}",',
         1,
     )
+    try:
+        if _db_initialized and db.DB_PATH.is_file():
+            with db.get_db() as conn:
+                s = db.get_settings(conn)
+            phone_clean = re.sub(r"[^\d+]", "", str(s.get("phone") or "").strip())
+            if phone_clean:
+                html_text = html_text.replace(
+                    '"telephone": "+99363752949",',
+                    f'"telephone": {_safe_json_ld_str(phone_clean)},',
+                    1,
+                )
+            addr_obj = s.get("address")
+            addr_tm = str(addr_obj.get("tm") if isinstance(addr_obj, dict) else "").strip()
+            if addr_tm:
+                html_text = html_text.replace(
+                    '"streetAddress": "Halkalaýyn köçesi, «Aýdyň mekan» bazary",',
+                    f'"streetAddress": {_safe_json_ld_str(addr_tm)},',
+                    1,
+                )
+    except Exception:
+        pass
     return html_text
 
 
@@ -345,8 +376,8 @@ async def security_and_cache_headers(request: Request, call_next):
     elif path.startswith(("/css/", "/js/")):
         # ETag doğrulamalı yeniden kontrol: mobil tarayıcılarda eski CSS/JS önbellekte kalmaz
         response.headers["Cache-Control"] = "no-cache"
-    elif path.startswith("/uploads/"):
-        # Yüklenen dosyalar rastgele UUID adına sahiptir -> güvenle uzun önbelleklenebilir
+    elif path.startswith("/uploads/") or path.startswith("/assets/fonts/"):
+        # Yüklenen dosyalar rastgele UUID adına, yerel fontlar sabit sürüm adına sahiptir -> uzun önbellek
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     elif path.startswith(("/assets/", "/OPTIMIZED/", "/optimized/", "/models_3d_new/")) or path in (
         "/favicon.ico",
@@ -419,9 +450,10 @@ def health_head() -> Response:
 app.include_router(public_router)
 app.include_router(admin_router)
 
-# Linux bulut konteynerlerinde 3D .glb, Draco .wasm ve modern medya MIME türlerini garanti altına al
+# Linux bulut konteynerlerinde 3D .glb, Draco .wasm, yerel .woff2 ve modern medya MIME türlerini garanti altına al
 mimetypes.add_type("model/gltf-binary", ".glb")
 mimetypes.add_type("application/wasm", ".wasm")
+mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("image/webp", ".webp")
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("video/webm", ".webm")

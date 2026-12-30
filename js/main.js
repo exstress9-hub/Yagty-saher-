@@ -3336,10 +3336,61 @@
     });
   }
 
-  function loadGltfUrl(url, onProgress) {
-    return new Promise((resolve, reject) => {
-      gltfLoader.load(url, resolve, onProgress, reject);
-    });
+  async function loadGltfUrl(url, onProgress, timeoutMs = 25000) {
+    if (typeof window.fetch !== 'function' || window.location.protocol === 'file:') {
+      return new Promise((resolve, reject) => {
+        gltfLoader.load(url, resolve, onProgress, reject);
+      });
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('offline');
+    }
+    const controller = new AbortController();
+    let stallTimer = null;
+    const armTimer = () => {
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => controller.abort(), timeoutMs);
+    };
+    const onOffline = () => controller.abort();
+    window.addEventListener('offline', onOffline);
+    armTimer();
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const contentLen = parseInt(res.headers.get('content-length') || '0', 10) || 0;
+      let buffer;
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          armTimer();
+          chunks.push(value);
+          loaded += value.byteLength;
+          if (typeof onProgress === 'function') {
+            onProgress({ loaded, total: contentLen, lengthComputable: contentLen > 0 });
+          }
+        }
+        const merged = new Uint8Array(loaded);
+        let offset = 0;
+        for (let i = 0; i < chunks.length; i++) {
+          merged.set(chunks[i], offset);
+          offset += chunks[i].byteLength;
+        }
+        buffer = merged.buffer;
+      } else {
+        buffer = await res.arrayBuffer();
+        if (typeof onProgress === 'function') {
+          onProgress({ loaded: buffer.byteLength, total: buffer.byteLength, lengthComputable: true });
+        }
+      }
+      return await parseGltfBuffer(buffer);
+    } finally {
+      if (stallTimer) clearTimeout(stallTimer);
+      window.removeEventListener('offline', onOffline);
+    }
   }
 
   /* ---------- Fast Optical K9 Crystal & Frosted Satin Feather Shaders (Zero Double-Pass Transmission Overhead) ---------- */
@@ -5099,20 +5150,33 @@
     }
 
     let resizeTimer = null;
+    let lastViewportAspect = (viewport.clientWidth || 800) / Math.max(viewport.clientHeight || 520, 1);
     function handleResize() {
       const w = viewport.clientWidth;
       const h = viewport.clientHeight;
       if (!w || !h || contextLost) return;
-      camera.aspect = w / h;
+      const nextAspect = w / h;
+      const aspectFlipped = (lastViewportAspect < 1) !== (nextAspect < 1);
+      const aspectShifted = Math.abs(nextAspect - lastViewportAspect) / Math.max(lastViewportAspect, 0.1) > 0.18;
+      lastViewportAspect = nextAspect;
+      camera.aspect = nextAspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       if (postFx) postFx.setSize(w, h);
       if (activeModelInfo) {
         const frame = computeFraming(activeModelInfo);
         defaultCameraPos = frame.position.clone();
+        defaultTarget = frame.target.clone();
         if (controls) {
           controls.minDistance = frame.dist * 0.32;
           controls.maxDistance = frame.dist * 1.95;
+        }
+        if ((aspectFlipped || aspectShifted) && !cameraTween) {
+          camera.position.copy(frame.position);
+          if (controls) {
+            controls.target.copy(frame.target);
+            controls.update();
+          }
         }
       }
     }
@@ -5127,6 +5191,7 @@
     } else {
       window.addEventListener('resize', scheduleResize);
     }
+    window.addEventListener('orientationchange', scheduleResize);
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(
@@ -5153,7 +5218,22 @@
       },
       { passive: true }
     );
-    window.addEventListener('pagehide', disposeAllResources);
+    window.addEventListener('pagehide', (e) => {
+      if (e && e.persisted) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        return;
+      }
+      disposeAllResources();
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e && e.persisted && showroomInitialized) {
+        handleResize();
+        syncRenderLoop();
+      }
+    });
 
     clock = new THREE.Clock();
     const glowCenter = new THREE.Vector2(0.5, 0.5);
@@ -5665,12 +5745,38 @@
       .join('\x1e');
   }
 
-  async function refreshCatalogFromServer() {
-    if (window.location.protocol === 'file:') return;
+  let catalogLoadedFromServer = false;
+  let settingsLoadedFromServer = false;
+  let catalogRetryTimer = null;
+  let settingsRetryTimer = null;
+
+  async function fetchJsonWithTimeout(url, timeoutMs = 12000) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('offline');
+    }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
-      const res = await fetch('/api/catalog', { cache: 'no-store' });
-      if (!res.ok) return;
-      const payload = await res.json();
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function refreshCatalogFromServer(attempt = 0) {
+    if (window.location.protocol === 'file:') return;
+    if (catalogRetryTimer) {
+      clearTimeout(catalogRetryTimer);
+      catalogRetryTimer = null;
+    }
+    try {
+      const payload = await fetchJsonWithTimeout('/api/catalog', 12000);
+      catalogLoadedFromServer = true;
       if (payload && typeof payload.server_time === 'number' && Number.isFinite(payload.server_time)) {
         serverClockOffsetMs = payload.server_time * 1000 - Date.now();
       }
@@ -5694,7 +5800,9 @@
         }
       }
     } catch {
-      // Offline / static preview fallback stays on built-in PRODUCTS
+      if (attempt < 1 && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        catalogRetryTimer = setTimeout(() => refreshCatalogFromServer(attempt + 1), 2500);
+      }
     }
   }
 
@@ -5857,19 +5965,29 @@
     window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: settings }));
   }
 
-  async function refreshSettingsFromServer() {
+  async function refreshSettingsFromServer(attempt = 0) {
     if (window.location.protocol === 'file:') return;
+    if (settingsRetryTimer) {
+      clearTimeout(settingsRetryTimer);
+      settingsRetryTimer = null;
+    }
     try {
-      const res = await fetch('/api/settings', { cache: 'no-store' });
-      if (!res.ok) return;
-      const payload = await res.json();
+      const payload = await fetchJsonWithTimeout('/api/settings', 12000);
+      settingsLoadedFromServer = true;
       if (payload && payload.settings) {
         applySiteSettings(payload.settings);
       }
     } catch {
-      // Static preview fallback keeps HTML defaults
+      if (attempt < 1 && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        settingsRetryTimer = setTimeout(() => refreshSettingsFromServer(attempt + 1), 2500);
+      }
     }
   }
+
+  window.addEventListener('online', () => {
+    if (!catalogLoadedFromServer) refreshCatalogFromServer(0);
+    if (!settingsLoadedFromServer) refreshSettingsFromServer(0);
+  });
 
   window.YAGTY_APP = {
     getProducts: () => catalogProducts,
@@ -6003,10 +6121,37 @@
       const imoBtn = e.target.closest('#footerImoBtn');
       if (imoBtn && imoBtn.dataset.imoVal) {
         const val = imoBtn.dataset.imoVal;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(val).catch(() => {});
-        }
-        showToast(`${t('footer.imoCopyToast')} ${val}`, 'success');
+        (async () => {
+          let copied = false;
+          if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(val);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+          }
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = val;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.select();
+              copied = document.execCommand('copy');
+              ta.remove();
+            } catch {
+              copied = false;
+            }
+          }
+          if (copied) {
+            showToast(`${t('footer.imoCopyToast')} ${val}`, 'success');
+          } else {
+            showToast(`IMO: ${val}`, 'info');
+          }
+        })();
       }
     });
 
@@ -6085,13 +6230,21 @@
       }
 
       body.has-lux-cursor input[type="text"],
+      body.has-lux-cursor input[type="search"],
+      body.has-lux-cursor input[type="password"],
+      body.has-lux-cursor input[type="email"],
+      body.has-lux-cursor input[type="tel"],
+      body.has-lux-cursor input[type="url"],
       body.has-lux-cursor input[type="number"],
       body.has-lux-cursor textarea,
       body.has-lux-cursor select {
         cursor: text !important;
       }
 
-      body.has-lux-cursor input[type="range"] {
+      body.has-lux-cursor input[type="range"],
+      body.has-lux-cursor input[type="file"],
+      body.has-lux-cursor input[type="checkbox"],
+      body.has-lux-cursor input[type="radio"] {
         cursor: pointer !important;
       }
 
@@ -6278,6 +6431,16 @@
       }
     }
 
+    function cursorWord(kind) {
+      const lang = ((window.YAGTY_APP && window.YAGTY_APP.getLang && window.YAGTY_APP.getLang()) || 'tm').toLowerCase();
+      const dict = {
+        tm: { view: 'GÖR', play: 'AÇ' },
+        ru: { view: 'СМОТР.', play: 'ВИДЕО' },
+        en: { view: 'VIEW', play: 'PLAY' },
+      };
+      return (dict[lang] || dict.tm)[kind] || 'VIEW';
+    }
+
     function updateTargetState(target) {
       if (activeRangeDrag) return setState("hidden");
       if (!target || !(target instanceof Element)) return setState("idle");
@@ -6288,18 +6451,18 @@
         const customText = customEl.getAttribute("data-cursor").trim();
         if (customText === "hide") return setState("hidden");
         if (customText === "hover") return setState("hover");
-        return setState("label", customText || "VIEW");
+        return setState("label", customText || cursorWord("view"));
       }
 
       const interactiveEl = target.closest(INTERACTIVE_SELECTOR);
       const photoEl = target.closest(PHOTO_SELECTOR);
 
       if (photoEl && (!interactiveEl || !photoEl.contains(interactiveEl))) {
-        return setState("label", "VIEW");
+        return setState("label", cursorWord("view"));
       }
       if (interactiveEl) return setState("hover");
       if (target.closest("#chandelierCanvas")) return setState("label", "360°");
-      if (target.closest(".video-frame")) return setState("label", "PLAY");
+      if (target.closest(".video-frame")) return setState("label", cursorWord("play"));
 
       setState("idle");
     }

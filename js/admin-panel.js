@@ -186,6 +186,11 @@
       directorLockedBadge: 'Gulplanan Müdür enjamy',
       directorCliOnlyHint: 'Diňe bu enjam Müdür bolup biler. Başga enjam geçmek üçin serwer terminalynda: python manage.py reset-director-device',
       directorUnboundHint: 'Müdür enjamy heniz gulplanmady.',
+      mailStatusLabel: 'E-poçta ulgamy',
+      mailTestBtn: 'Test hat ugrat',
+      mailTesting: 'Ugradylýar...',
+      mailTestOk: 'Test haty üstünlikli ugradyldy! (Spam bukjasyny hem barlaň)',
+      mailNotConfigured: 'E-poçta sazlanmady (RESEND_API_KEY / ADMIN_CODE_EMAIL)',
       adminSlotsTitle: '3 Admin Bölmesi (Her enjam 1 bölme tutýar)',
       slotEmpty: 'Boş',
       slotEmptyHint: 'Boş bölme — täze enjam arza ugradanda bu bölmä ýerleşip biler ýa-da şu ýerden admin goşup bilersiňiz.',
@@ -256,6 +261,37 @@
       pwChangedOk: 'Açar söz täzelendi.',
       signedOutOk: 'Ulgamdan çykdyňyz.',
       deviceTrustedOk: 'Bu enjam gulplanan Müdür enjamy edildi!',
+      confirmDiscardChanges: 'Ýatda saklanmadyk üýtgeşmeler bar. Çyksaňyz ýazylan maglumatlar ýiter. Dowam etmelimi?',
+      confirmDiscardBtn: 'Çyk (ýatda saklama)',
+      confirmCancelApproval: 'Müdür tassyklamasyna garaşýan arzaňyzy ýatyryp çykmak isleýärsiňizmi?',
+      uploading: 'Ýüklenýär...',
+      uploadCancel: 'Ýatyrmak',
+      browserDefault: 'Brauzer',
+      maxMbPrefix: 'iň köp',
+      roomsLabel: 'Gabat gelýän otaglar',
+      roomLiving: 'Myhman otagy',
+      roomDining: 'Nahar otagy',
+      roomBedroom: 'Ýatylýan otag',
+      roomDuplex: 'Dubleks / Basgançak',
+      roomHallway: 'Girelge / Hol',
+      extraSpecsTitle: 'Goşmaça tehniki maglumatlar (Potolok · Pult · Kepillik)',
+      galleryMaxHint: 'iň köp 8 surat',
+      auditFields: {
+        sku: 'SKU', category: 'Kategoriýa', image: 'Surat', gallery: 'Galereýa',
+        glbPath: '3D model', model3d: '3D model', price: 'Baha', old_price: 'Öňki baha',
+        on_sale: 'Aksiýa', discount_percent: 'Arzanladyş %', power: 'Kuwwat',
+        dimensions: 'Ölçeg', area: 'Meýdan', weight: 'Agram', drop_range: 'Asgy beýikligi',
+        rooms: 'Otaglar', ceiling_type: 'Potolok', control: 'Dolandyryş', warranty: 'Kepillik',
+        name: 'Ady', material: 'Material', desc: 'Düşündiriş', featured: 'Saýlama',
+        contain: 'Surat görnüşi', in_stock: 'Stok', phone: 'Telefon', whatsapp: 'WhatsApp',
+        instagram: 'Instagram', telegram: 'Telegram', imo: 'IMO', email: 'E-poçta',
+        address: 'Salgy', showroom_unit: 'Pawilýon', hours: 'Iş wagty',
+        delivery_note: 'Eltip bermek', payment_note: 'Töleg', hero_video: 'Wideo',
+        hero_poster: 'Wideo öňsuraty', atelier_image: 'Salon suraty',
+        banner_badge: 'Banner belligi', banner_title: 'Banner sözbaşy',
+        banner_accent: 'Banner aksent', banner_desc: 'Banner düşündiriş',
+        display_name: 'Görünýän at', password: 'Açar söz', is_active: 'Işjeňlik',
+      },
       err: {
         invalid_credentials: 'Ulanyjy ady ýa-da açar söz nädogry.',
         invalid_code: 'Kod nädogry.',
@@ -282,27 +318,45 @@
         display_name_required: 'Görünýän adyňyzy giriziň.',
         invalid_display_name: 'Görünýän atda < > { } ýaly rugsat berilmeýän belgiler bolmaly däl.',
         too_many_requests: 'Gaty köp isleg ugradyldy, biraz garaşyň.',
-        password_too_short: 'Açar söz azyndan 10 belgili bolmaly.',
+        password_too_short: 'Açar söz azyndan 10 belgili (boşluksyz 6+ belgi) bolmaly.',
         password_too_long: 'Açar söz gaty uzyn.',
         password_needs_letter_and_digit: 'Açar sözde azyndan 1 harp we 1 san bolmaly.',
+        password_edge_spaces: 'Açar sözüň başynda ýa-da soňunda boşluk bolmaly däl.',
+        password_invalid_chars: 'Açar sözde rugsat berilmeýän belgiler bar.',
         pw_mismatch: 'Açar sözler gabat gelmeýär.',
         wrong_current_password: 'Häzirki açar söz nädogry.',
         invalid_username: 'Ulanyjy ady 3-32 belgi (harp, san, . _ -) bolmaly.',
         username_taken: 'Bu ulanyjy ady eýýäm bar.',
         admin_limit: 'Admin sany doly (maksimal 3).',
         name_required: 'Önümiň adyny (TM) giriziň.',
+        name_too_long: 'Önümiň ady iň köp 120 belgi bolup biler.',
+        invalid_category: 'Nädogry kategoriýa saýlandy.',
         invalid_image: 'Dogry surat saýlaň ýa-da ýükläň.',
-        invalid_file_type: 'Bu faýl görnüşi goldanmaýar.',
+        invalid_model: 'Nädogry 3D model faýly ýa-da salgysy.',
+        invalid_video: 'Nädogry wideo faýly (.mp4 ýa-da .webm bolmaly).',
+        invalid_file_type: 'Bu faýl görnüşi goldanmaýar ýa-da faýl zeperlenen.',
         file_too_large: 'Faýl gaty uly.',
+        unknown_upload_kind: 'Näbelli ýükleme görnüşi.',
+        product_not_found: 'Önüm tapylmady (eýýäm pozulan bolmagy mümkin).',
         invalid_phone: 'Telefon belgisi nädogry.',
         invalid_whatsapp: 'WhatsApp belgisi diňe sanlardan ybarat bolmaly (8–15 san).',
-        invalid_instagram: 'Instagram salgysy https://instagram.com/... görnüşinde bolmaly.',
+        invalid_instagram: 'Instagram salgysy @ulanyjy ýa-da https://instagram.com/... görnüşinde bolmaly.',
         invalid_telegram: 'Telegram salgysy https://t.me/... ýa-da @ulanyjy görnüşinde bolmaly.',
         invalid_email: 'E-poçta salgysy nädogry.',
         translation_disabled: 'GEMINI_API_KEY girizilmedik.',
         translation_failed: 'Terjime şowsuz boldy.',
+        invalid_translate_request: 'Terjime islegi nädogry.',
         invalid_discount_percent: 'Arzanladyş göterimi 1% – 95% aralygynda bolmaly.',
         no_products_selected: 'Azyndan 1 önüm saýlaň.',
+        csrf: 'Howpsuzlyk barlagy geçmedi. Sahypany täzeläp gaýtadan synanyşyň.',
+        conflict_modified: 'Bu maglumat başga bir enjamdan eýýäm üýtgedildi! Sanaw täzelendi, täzeden barlap ýatda saklaň.',
+        timeout: 'Serwer jogap bermedi (wagt gutardy). Internetiňizi barlap gaýtadan synanyşyň.',
+        offline: 'Internet baglanyşygy ýok. Baglanyşygy barlap gaýtadan synanyşyň.',
+        upload_aborted: 'Ýükleme ýatyryldy.',
+        gallery_limit: 'Galereýa iň köp 8 goşmaça surat goşup bolýar.',
+        text_too_long: 'Girizilen tekst rugsat berlen çäkden uzyn.',
+        validation_error: 'Käbir meýdanlar nädogry dolduryldy, barlap gaýtadan synanyşyň.',
+        server_error: 'Serwerde garaşylmadyk näsazlyk ýüze çykdy.',
         network: 'Serwere baglanyp bolmady.',
       },
       attemptsLeft: 'Galan synanyşyk:',
@@ -316,6 +370,10 @@
         password_changed: 'Açar sözüni üýtgetdi',
         product_created: 'Önüm goşdy',
         product_updated: 'Önümi üýtgetdi',
+        product_model3d_updated: '3D model goşdy',
+        product_model3d_replaced: '3D modeli çalyşdy',
+        product_model3d_removed: '3D modeli pozdy',
+        mail_tested: 'E-poçta ulgamyny barlady',
         stock_changed: 'Stok ýagdaýyny üýtgetdi',
         sale_changed: 'Aksiýa ýagdaýyny üýtgetdi',
         sale_bulk_changed: 'Köpçülikleýin aksiýa täzeledi',
@@ -339,6 +397,7 @@
         device_trusted: 'Müdür enjamyny berkitdi',
         device_removed: 'Müdür enjamyny aýyrdy',
         director_created_cli: 'Müdür hasaby döredildi (CLI)',
+        director_created_env: 'Müdür hasaby awtomatiki döredildi (ENV)',
         director_password_reset_cli: 'Müdür açar sözi täzelendi (CLI)',
         password_reset_cli: 'Açar söz täzelendi (CLI)',
       },
@@ -518,6 +577,11 @@
       directorLockedBadge: 'Закреплено за Директором',
       directorCliOnlyHint: 'Только это устройство может входить как Директор. Для смены устройства выполните на сервере: python manage.py reset-director-device',
       directorUnboundHint: 'Устройство Директора ещё не закреплено.',
+      mailStatusLabel: 'Почта (2FA)',
+      mailTestBtn: 'Тест почты',
+      mailTesting: 'Отправка...',
+      mailTestOk: 'Тестовое письмо отправлено! (Проверьте также папку Спам)',
+      mailNotConfigured: 'Почта не настроена (RESEND_API_KEY / ADMIN_CODE_EMAIL)',
       adminSlotsTitle: '3 Слота Админов (Каждое устройство занимает 1 слот)',
       slotEmpty: 'Свободно',
       slotEmptyHint: 'Свободный слот — его займёт новое одобренное устройство, либо вы можете назначить админа прямо здесь.',
@@ -588,6 +652,37 @@
       pwChangedOk: 'Пароль обновлён.',
       signedOutOk: 'Вы вышли из панели.',
       deviceTrustedOk: 'Устройство закреплено за Директором!',
+      confirmDiscardChanges: 'Есть несохранённые изменения. Закрыть и потерять введённые данные?',
+      confirmDiscardBtn: 'Закрыть без сохранения',
+      confirmCancelApproval: 'Отменить заявку на одобрение Директором и выйти?',
+      uploading: 'Загрузка...',
+      uploadCancel: 'Отменить',
+      browserDefault: 'Браузер',
+      maxMbPrefix: 'макс.',
+      roomsLabel: 'Подходящие комнаты',
+      roomLiving: 'Гостиная',
+      roomDining: 'Столовая',
+      roomBedroom: 'Спальня',
+      roomDuplex: 'Дуплекс / Лестница',
+      roomHallway: 'Прихожая / Холл',
+      extraSpecsTitle: 'Доп. характеристики (Потолок · Пульт · Гарантия)',
+      galleryMaxHint: 'макс. 8 фото',
+      auditFields: {
+        sku: 'SKU', category: 'Категория', image: 'Фото', gallery: 'Галерея',
+        glbPath: '3D-модель', model3d: '3D-модель', price: 'Цена', old_price: 'Старая цена',
+        on_sale: 'Акция', discount_percent: 'Скидка %', power: 'Мощность',
+        dimensions: 'Размеры', area: 'Площадь', weight: 'Вес', drop_range: 'Высота подвеса',
+        rooms: 'Комнаты', ceiling_type: 'Потолок', control: 'Управление', warranty: 'Гарантия',
+        name: 'Название', material: 'Материал', desc: 'Описание', featured: 'Избранный',
+        contain: 'Отображение фото', in_stock: 'Наличие', phone: 'Телефон', whatsapp: 'WhatsApp',
+        instagram: 'Instagram', telegram: 'Telegram', imo: 'IMO', email: 'E-mail',
+        address: 'Адрес', showroom_unit: 'Павильон', hours: 'Режим работы',
+        delivery_note: 'Доставка', payment_note: 'Оплата', hero_video: 'Видео',
+        hero_poster: 'Обложка видео', atelier_image: 'Фото салона',
+        banner_badge: 'Надзаголовок', banner_title: 'Заголовок',
+        banner_accent: 'Акцент', banner_desc: 'Описание баннера',
+        display_name: 'Имя', password: 'Пароль', is_active: 'Статус',
+      },
       err: {
         invalid_credentials: 'Неверный логин или пароль.',
         invalid_code: 'Неверный код.',
@@ -614,27 +709,45 @@
         display_name_required: 'Укажите отображаемое имя.',
         invalid_display_name: 'Отображаемое имя не должно содержать символы < > { }.',
         too_many_requests: 'Слишком много запросов, подождите немного.',
-        password_too_short: 'Пароль должен быть не короче 10 символов.',
+        password_too_short: 'Пароль должен быть не короче 10 символов (мин. 6 без пробелов).',
         password_too_long: 'Пароль слишком длинный.',
         password_needs_letter_and_digit: 'Пароль должен содержать хотя бы 1 букву и 1 цифру.',
+        password_edge_spaces: 'Пароль не должен начинаться или заканчиваться пробелом.',
+        password_invalid_chars: 'Пароль содержит недопустимые символы.',
         pw_mismatch: 'Пароли не совпадают.',
         wrong_current_password: 'Неверный текущий пароль.',
         invalid_username: 'Логин: 3–32 символа (буквы, цифры, . _ -).',
         username_taken: 'Такой логин уже занят.',
         admin_limit: 'Достигнут лимит админов (макс. 3).',
         name_required: 'Укажите название товара (TM).',
+        name_too_long: 'Название товара — не более 120 символов.',
+        invalid_category: 'Выбрана неверная категория.',
         invalid_image: 'Выберите или загрузите изображение.',
-        invalid_file_type: 'Неподдерживаемый формат файла.',
+        invalid_model: 'Некорректный файл или путь 3D-модели.',
+        invalid_video: 'Некорректное видео (.mp4 или .webm).',
+        invalid_file_type: 'Неподдерживаемый или повреждённый файл.',
         file_too_large: 'Файл слишком большой.',
+        unknown_upload_kind: 'Неизвестный тип загрузки.',
+        product_not_found: 'Товар не найден (возможно, он уже удалён).',
         invalid_phone: 'Некорректный номер телефона.',
         invalid_whatsapp: 'WhatsApp должен содержать 8–15 цифр.',
-        invalid_instagram: 'Ссылка Instagram должна начинаться с https://instagram.com/...',
+        invalid_instagram: 'Укажите @имя или ссылку https://instagram.com/...',
         invalid_telegram: 'Ссылка Telegram должна начинаться с https://t.me/... или @имя.',
         invalid_email: 'Неверный адрес электронной почты.',
         translation_disabled: 'GEMINI_API_KEY не настроен.',
         translation_failed: 'Ошибка перевода.',
+        invalid_translate_request: 'Некорректный запрос перевода.',
         invalid_discount_percent: 'Скидка должна быть от 1% до 95%.',
         no_products_selected: 'Выберите хотя бы 1 товар.',
+        csrf: 'Ошибка проверки безопасности. Обновите страницу и повторите.',
+        conflict_modified: 'Данные уже были изменены с другого устройства! Список обновлён — проверьте и сохраните снова.',
+        timeout: 'Превышено время ожидания ответа сервера. Проверьте интернет.',
+        offline: 'Нет подключения к интернету. Проверьте сеть и повторите.',
+        upload_aborted: 'Загрузка отменена.',
+        gallery_limit: 'В галерею можно добавить не более 8 доп. фото.',
+        text_too_long: 'Введённый текст превышает допустимую длину.',
+        validation_error: 'Проверьте корректность заполненных полей.',
+        server_error: 'Внутренняя ошибка сервера.',
         network: 'Нет связи с сервером.',
       },
       attemptsLeft: 'Осталось попыток:',
@@ -648,6 +761,10 @@
         password_changed: 'Смена пароля',
         product_created: 'Добавил товар',
         product_updated: 'Изменил товар',
+        product_model3d_updated: 'Добавил 3D-модель',
+        product_model3d_replaced: 'Заменил 3D-модель',
+        product_model3d_removed: 'Удалил 3D-модель',
+        mail_tested: 'Проверил отправку почты',
         stock_changed: 'Изменил наличие',
         sale_changed: 'Изменил статус акции',
         sale_bulk_changed: 'Массово обновил акции',
@@ -671,6 +788,7 @@
         device_trusted: 'Закрепил устройство Директора',
         device_removed: 'Удалил устройство Директора',
         director_created_cli: 'Создан Директор (CLI)',
+        director_created_env: 'Директор создан автоматически (ENV)',
         director_password_reset_cli: 'Сброс пароля Директора (CLI)',
         password_reset_cli: 'Сброс пароля (CLI)',
       },
@@ -850,6 +968,11 @@
       directorLockedBadge: 'Locked Director Device',
       directorCliOnlyHint: 'Only this device can access the Director account. To move to a new computer, run on server: python manage.py reset-director-device',
       directorUnboundHint: 'Director device is not locked yet.',
+      mailStatusLabel: 'Email Delivery (2FA)',
+      mailTestBtn: 'Send Test Email',
+      mailTesting: 'Sending...',
+      mailTestOk: 'Test email sent! (Also check your Spam folder)',
+      mailNotConfigured: 'Email not configured (RESEND_API_KEY / ADMIN_CODE_EMAIL)',
       adminSlotsTitle: '3 Admin Slots (Each device holds 1 slot)',
       slotEmpty: 'Empty',
       slotEmptyHint: 'Empty slot — a new approved device can claim this slot, or you can pre-assign an admin here.',
@@ -920,6 +1043,37 @@
       pwChangedOk: 'Password updated.',
       signedOutOk: 'Signed out.',
       deviceTrustedOk: 'This device is now the locked Director device!',
+      confirmDiscardChanges: 'You have unsaved changes. Close and discard them?',
+      confirmDiscardBtn: 'Discard & Close',
+      confirmCancelApproval: 'Cancel the pending Director approval request and close?',
+      uploading: 'Uploading...',
+      uploadCancel: 'Cancel',
+      browserDefault: 'Browser',
+      maxMbPrefix: 'max',
+      roomsLabel: 'Suitable Rooms',
+      roomLiving: 'Living Room',
+      roomDining: 'Dining Room',
+      roomBedroom: 'Bedroom',
+      roomDuplex: 'Duplex / Staircase',
+      roomHallway: 'Hallway / Foyer',
+      extraSpecsTitle: 'Extra Specs (Ceiling · Control · Warranty)',
+      galleryMaxHint: 'max 8 photos',
+      auditFields: {
+        sku: 'SKU', category: 'Category', image: 'Photo', gallery: 'Gallery',
+        glbPath: '3D Model', model3d: '3D Model', price: 'Price', old_price: 'Old Price',
+        on_sale: 'Sale', discount_percent: 'Discount %', power: 'Power',
+        dimensions: 'Dimensions', area: 'Room Area', weight: 'Weight', drop_range: 'Drop Range',
+        rooms: 'Rooms', ceiling_type: 'Ceiling', control: 'Control', warranty: 'Warranty',
+        name: 'Name', material: 'Material', desc: 'Description', featured: 'Featured',
+        contain: 'Image Fit', in_stock: 'Stock', phone: 'Phone', whatsapp: 'WhatsApp',
+        instagram: 'Instagram', telegram: 'Telegram', imo: 'IMO', email: 'Email',
+        address: 'Address', showroom_unit: 'Pavilion', hours: 'Hours',
+        delivery_note: 'Delivery', payment_note: 'Payment', hero_video: 'Video',
+        hero_poster: 'Video Poster', atelier_image: 'Salon Photo',
+        banner_badge: 'Banner Badge', banner_title: 'Banner Title',
+        banner_accent: 'Banner Accent', banner_desc: 'Banner Description',
+        display_name: 'Display Name', password: 'Password', is_active: 'Status',
+      },
       err: {
         invalid_credentials: 'Invalid username or password.',
         invalid_code: 'Incorrect code.',
@@ -946,27 +1100,45 @@
         display_name_required: 'Display name is required.',
         invalid_display_name: 'Display name must not contain < > { } characters.',
         too_many_requests: 'Too many requests, please wait.',
-        password_too_short: 'Password must be at least 10 characters.',
+        password_too_short: 'Password must be at least 10 characters (min 6 non-space).',
         password_too_long: 'Password is too long.',
         password_needs_letter_and_digit: 'Password needs at least 1 letter and 1 digit.',
+        password_edge_spaces: 'Password cannot start or end with spaces.',
+        password_invalid_chars: 'Password contains invalid control characters.',
         pw_mismatch: 'Passwords do not match.',
         wrong_current_password: 'Current password is incorrect.',
         invalid_username: 'Username: 3–32 chars (letters, digits, . _ -).',
         username_taken: 'Username is already taken.',
         admin_limit: 'Maximum admins reached (3).',
         name_required: 'Product name (TM) is required.',
+        name_too_long: 'Product name must be at most 120 characters.',
+        invalid_category: 'Invalid category selected.',
         invalid_image: 'Please upload or select an image.',
-        invalid_file_type: 'Unsupported file format.',
+        invalid_model: 'Invalid 3D model file or path.',
+        invalid_video: 'Invalid video file (.mp4 or .webm required).',
+        invalid_file_type: 'Unsupported or corrupted file format.',
         file_too_large: 'File is too large.',
+        unknown_upload_kind: 'Unknown upload type.',
+        product_not_found: 'Product not found (it may have been deleted).',
         invalid_phone: 'Invalid phone number.',
         invalid_whatsapp: 'WhatsApp must be 8–15 digits.',
-        invalid_instagram: 'Instagram URL must start with https://instagram.com/...',
+        invalid_instagram: 'Instagram must be @username or https://instagram.com/...',
         invalid_telegram: 'Telegram must be https://t.me/... or @username.',
         invalid_email: 'Invalid email address.',
         translation_disabled: 'GEMINI_API_KEY is not configured.',
         translation_failed: 'Translation failed.',
+        invalid_translate_request: 'Invalid translation request.',
         invalid_discount_percent: 'Discount must be between 1% and 95%.',
         no_products_selected: 'Select at least 1 product.',
+        csrf: 'Security check failed. Refresh the page and try again.',
+        conflict_modified: 'This record was already updated from another device! Refreshed — please review and save again.',
+        timeout: 'Server timed out. Check your connection and try again.',
+        offline: 'No internet connection. Check your network and try again.',
+        upload_aborted: 'Upload cancelled.',
+        gallery_limit: 'You can add up to 8 extra gallery photos.',
+        text_too_long: 'Entered text exceeds the maximum allowed length.',
+        validation_error: 'Some fields are invalid. Please check your input.',
+        server_error: 'Unexpected server error occurred.',
         network: 'Could not connect to server.',
       },
       attemptsLeft: 'Attempts left:',
@@ -980,6 +1152,10 @@
         password_changed: 'Changed password',
         product_created: 'Created product',
         product_updated: 'Updated product',
+        product_model3d_updated: 'Added 3D model',
+        product_model3d_replaced: 'Replaced 3D model',
+        product_model3d_removed: 'Removed 3D model',
+        mail_tested: 'Tested email delivery',
         stock_changed: 'Toggled stock',
         sale_changed: 'Toggled sale status',
         sale_bulk_changed: 'Updated bulk sale discounts',
@@ -1003,6 +1179,7 @@
         device_trusted: 'Pinned Director device',
         device_removed: 'Removed Director device',
         director_created_cli: 'Director created (CLI)',
+        director_created_env: 'Director auto-created (ENV)',
         director_password_reset_cli: 'Director password reset (CLI)',
         password_reset_cli: 'Password reset (CLI)',
       },
@@ -1019,7 +1196,9 @@
     products: [],
     productFilter: { q: '', cat: 'all', stock: 'all' },
     settings: null,
+    settingsVersion: null,
     slotsData: null,
+    slotsSignature: '',
     pendingSlotChoices: {},
     users: [],
     devices: [],
@@ -1037,11 +1216,45 @@
     livePollId: null,
     openModal: null, // 'login' | 'dashboard'
     editorProduct: null, // null = closed, {} = new, product = edit
+    editorDirty: false,
+    siteDirty: false,
+    pendingEditorUploads: [],
+    pendingSiteUploads: [],
+    draftFields: {},
     saleModal: null, // null = closed, { mode, productId, selectedIds, percent, ... }
     assignSlotNumber: null,
     editSlotData: null,
     confirmData: null,
   };
+
+  const inFlight = new Set();
+  const activeUploads = new Set();
+
+  async function runOnce(key, btn, fn) {
+    if (inFlight.has(key)) return;
+    inFlight.add(key);
+    const wasDisabled = btn ? btn.disabled : false;
+    if (btn) btn.disabled = true;
+    try {
+      return await fn();
+    } finally {
+      inFlight.delete(key);
+      if (btn && btn.isConnected && !wasDisabled) btn.disabled = false;
+    }
+  }
+
+  function abortActiveUploads() {
+    Array.from(activeUploads).forEach((entry) => {
+      try { entry.cancel(); } catch {}
+    });
+    activeUploads.clear();
+  }
+
+  function discardPendingUploads(urls) {
+    const list = Array.from(new Set((urls || []).filter((u) => typeof u === 'string' && u.startsWith('/uploads/'))));
+    if (!list.length || !state.user) return;
+    api('/api/admin/uploads/discard', { method: 'POST', json: { urls: list } }).catch(() => {});
+  }
 
   let rootEl = null;
   let dockEl = null;
@@ -1184,13 +1397,54 @@
     } else if ((code === 'invalid_credentials' || code === 'invalid_code') && typeof err.attempts_left === 'number') {
       base = `${base} (${t.attemptsLeft} ${err.attempts_left})`;
     } else if (code === 'file_too_large' && err.max_mb) {
-      base = `${base} (max ${err.max_mb} MB)`;
+      base = `${base} (${t.maxMbPrefix} ${err.max_mb} MB)`;
+    } else if (code === 'text_too_long' && err.max) {
+      base = `${base} (${t.maxMbPrefix} ${err.max})`;
+    } else if (code === 'conflict_modified' && err.updated_by) {
+      base = `${base} (@${err.updated_by})`;
     }
     return base;
   }
 
+  function parseErrorPayload(data, status) {
+    const detail = data && data.detail;
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0] || {};
+      const errType = String(first.type || '');
+      const loc = Array.isArray(first.loc) ? first.loc.map(String) : [];
+      const field = loc[loc.length - 1] || '';
+      const maxLim = first.ctx && (first.ctx.max_length || first.ctx.le);
+      if (loc.includes('gallery') && errType.includes('too_long')) {
+        return { error: 'gallery_limit', status };
+      }
+      if (errType.includes('string_too_long')) {
+        return { error: 'text_too_long', field, max: maxLim, status };
+      }
+      if (errType.includes('string_too_short') && loc.includes('password')) {
+        return { error: 'password_too_short', status };
+      }
+      return { error: 'validation_error', field, status };
+    }
+    if (detail && typeof detail === 'object') {
+      return Object.assign({}, detail, { status });
+    }
+    if (typeof detail === 'string' && detail) {
+      return { error: detail, status };
+    }
+    if (status >= 500) {
+      return { error: 'server_error', status };
+    }
+    return { error: 'network', status };
+  }
+
   async function api(path, opts) {
-    const options = Object.assign({ method: 'GET', credentials: 'same-origin' }, opts || {});
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw { error: 'offline' };
+    }
+    const rawOpts = opts || {};
+    const timeoutMs = rawOpts.timeoutMs || (path.includes('/translate') ? 45000 : 20000);
+    const options = Object.assign({ method: 'GET', credentials: 'same-origin' }, rawOpts);
+    delete options.timeoutMs;
     options.headers = Object.assign({}, options.headers || {});
     if (options.method !== 'GET' && options.method !== 'HEAD') {
       options.headers['X-YS-Request'] = '1';
@@ -1200,11 +1454,24 @@
       options.body = JSON.stringify(options.json);
       delete options.json;
     }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (controller && !options.signal) {
+      options.signal = controller.signal;
+    }
+    const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
     let res;
     try {
       res = await fetch(path, options);
-    } catch {
+    } catch (fetchErr) {
+      if (fetchErr && fetchErr.name === 'AbortError') {
+        throw { error: 'timeout' };
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        throw { error: 'offline' };
+      }
       throw { error: 'network' };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     let data = null;
     try {
@@ -1213,9 +1480,7 @@
       data = null;
     }
     if (!res.ok) {
-      const detail = (data && data.detail) || {};
-      const payload = typeof detail === 'object' ? detail : { error: String(detail) };
-      payload.status = res.status;
+      const payload = parseErrorPayload(data, res.status);
       const authFreePaths = [
         '/api/admin/login',
         '/api/admin/verify',
@@ -1234,10 +1499,94 @@
     return data;
   }
 
-  async function uploadFile(kind, file) {
-    const fd = new FormData();
-    fd.append('file', file);
-    return api(`/api/admin/upload/${encodeURIComponent(kind)}`, { method: 'POST', body: fd });
+  function uploadFile(kind, file, opts) {
+    const cfg = opts || {};
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return Promise.reject({ error: 'offline' });
+    }
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const fd = new FormData();
+      fd.append('file', file);
+      const url = `/api/admin/upload/${encodeURIComponent(kind)}`;
+      let settled = false;
+      let stallTimer = null;
+      const stallMs = cfg.stallMs || 30000;
+
+      const finish = (isErr, val) => {
+        if (settled) return;
+        settled = true;
+        if (stallTimer) clearTimeout(stallTimer);
+        window.removeEventListener('offline', onOffline);
+        activeUploads.delete(entry);
+        if (isErr) reject(val);
+        else resolve(val);
+      };
+
+      const resetStall = () => {
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = window.setTimeout(() => {
+          try { xhr.abort(); } catch {}
+          finish(true, { error: 'timeout' });
+        }, stallMs);
+      };
+
+      const onOffline = () => {
+        try { xhr.abort(); } catch {}
+        finish(true, { error: 'offline' });
+      };
+
+      const cancel = () => {
+        try { xhr.abort(); } catch {}
+        finish(true, { error: 'upload_aborted' });
+      };
+
+      const entry = { xhr, cancel };
+      activeUploads.add(entry);
+      if (typeof cfg.onCancelReady === 'function') cfg.onCancelReady(cancel);
+
+      window.addEventListener('offline', onOffline);
+      xhr.open('POST', url, true);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader('X-YS-Request', '1');
+
+      xhr.upload.onprogress = (ev) => {
+        resetStall();
+        if (typeof cfg.onProgress === 'function' && ev.lengthComputable && ev.total > 0) {
+          cfg.onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+        }
+      };
+
+      xhr.onload = () => {
+        let data = null;
+        try {
+          data = JSON.parse(xhr.responseText || 'null');
+        } catch {
+          data = null;
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (typeof cfg.onProgress === 'function') cfg.onProgress(100);
+          finish(false, data);
+        } else {
+          const payload = parseErrorPayload(data, xhr.status);
+          if (xhr.status === 401) {
+            const reason = payload.error === 'device_fired' ? 'fired' : payload.error === 'account_frozen' ? 'frozen' : null;
+            handleSessionLost(reason);
+          }
+          finish(true, payload);
+        }
+      };
+
+      xhr.onerror = () => {
+        finish(true, { error: (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'network' });
+      };
+      xhr.onabort = () => {
+        finish(true, { error: 'upload_aborted' });
+      };
+
+      resetStall();
+      xhr.send(fd);
+    });
   }
 
   /* ========================================================================
@@ -1282,12 +1631,18 @@
   function handleSessionLost(reason) {
     const wasLoggedIn = Boolean(state.user);
     stopLivePolling();
+    abortActiveUploads();
     state.user = null;
     state.trustedDevice = false;
     state.pendingRequestsCount = 0;
     state.slotsData = null;
+    state.slotsSignature = '';
     state.openModal = null;
     state.editorProduct = null;
+    state.editorDirty = false;
+    state.siteDirty = false;
+    state.pendingEditorUploads = [];
+    state.pendingSiteUploads = [];
     state.saleModal = null;
     state.assignSlotNumber = null;
     state.editSlotData = null;
@@ -1313,17 +1668,29 @@
           toast(L().pendingToast, 'info');
         }
         renderDock();
+        const activeEl = document.activeElement;
+        const userInteractingInPanel = Boolean(
+          rootEl &&
+          activeEl &&
+          rootEl.contains(activeEl) &&
+          activeEl.matches('input, select, textarea')
+        );
         if (
           state.openModal === 'dashboard' &&
           state.activeTab === 'slots' &&
           !state.assignSlotNumber &&
           !state.editSlotData &&
-          !state.confirmData
+          !state.confirmData &&
+          !userInteractingInPanel
         ) {
           const res = await api('/api/admin/slots');
+          const sig = JSON.stringify(res);
           state.slotsData = res;
           state.pendingRequestsCount = (res.pending_requests || []).length;
-          rerenderAll();
+          if (sig !== state.slotsSignature) {
+            state.slotsSignature = sig;
+            rerenderAll();
+          }
         } else if (state.openModal === 'dashboard' && nextCount !== prevCount) {
           const pill = document.getElementById('ysAdmSlotsTabPill');
           if (pill) {
@@ -1387,6 +1754,8 @@
 
   async function signOut() {
     stopLivePolling();
+    abortActiveUploads();
+    discardPendingUploads(state.pendingEditorUploads.concat(state.pendingSiteUploads));
     try {
       await api('/api/admin/logout', { method: 'POST' });
     } catch {
@@ -1396,8 +1765,13 @@
     state.trustedDevice = false;
     state.pendingRequestsCount = 0;
     state.slotsData = null;
+    state.slotsSignature = '';
     state.openModal = null;
     state.editorProduct = null;
+    state.editorDirty = false;
+    state.siteDirty = false;
+    state.pendingEditorUploads = [];
+    state.pendingSiteUploads = [];
     state.saleModal = null;
     state.assignSlotNumber = null;
     state.editSlotData = null;
@@ -1502,7 +1876,96 @@
     </div>`;
   }
 
+  function captureLiveFormState() {
+    if (!rootEl) return;
+    // Ürün editörü form alanlarını dil değişiminde kaybetmemek için state.editorProduct içine yansıt
+    const prodForm = document.getElementById('ysAdmProdForm');
+    if (prodForm && state.editorProduct) {
+      const p = state.editorProduct;
+      const val = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : undefined;
+      };
+      const read3 = (pTm, pRu, pEn) => ({
+        tm: val(pTm) ?? '',
+        ru: val(pRu) ?? '',
+        en: val(pEn) ?? '',
+      });
+      const model3dVal = val('ysEdModel3d') || '';
+      const customGlb = val('ysEdGlbPath') || '';
+      p.image = val('ysEdImg') ?? p.image;
+      p.model3d = customGlb ? null : (model3dVal || null);
+      p.glbPath = customGlb || (model3dVal ? `OPTIMIZED/avize${model3dVal}.glb` : null);
+      p.category = val('ysEdCat') || p.category;
+      p.sku = val('ysEdSku') ?? p.sku;
+      p.price = val('ysEdPrice') ?? p.price;
+      p.old_price = val('ysEdOldPrice') ?? p.old_price;
+      p.power = val('ysEdPower') ?? p.power;
+      p.dimensions = val('ysEdDim') ?? p.dimensions;
+      p.area = val('ysEdArea') ?? p.area;
+      p.weight = val('ysEdWeight') ?? p.weight;
+      p.drop_range = val('ysEdDrop') ?? p.drop_range;
+      p.in_stock = Boolean(document.getElementById('ysEdStock')?.checked);
+      p.on_sale = Boolean(document.getElementById('ysEdOnSale')?.checked);
+      p.featured = Boolean(document.getElementById('ysEdFeatured')?.checked);
+      p.contain = Boolean(document.getElementById('ysEdContain')?.checked);
+      p.discount_percent = parseInt(val('ysEdSalePctNum') || '0', 10) || 0;
+      p.gallery = Array.from(document.querySelectorAll('#ysEdGalleryList [data-gal-url]'))
+        .map((el) => el.getAttribute('data-gal-url'))
+        .filter(Boolean);
+      p.rooms = Array.from(document.querySelectorAll('[data-ed-room]:checked'))
+        .map((el) => el.getAttribute('data-ed-room'))
+        .filter(Boolean);
+      p.name = read3('ysEdNameTm', 'ysEdNameRu', 'ysEdNameEn');
+      p.material = read3('ysEdMatTm', 'ysEdMatRu', 'ysEdMatEn');
+      p.desc = read3('ysEdDescTm', 'ysEdDescRu', 'ysEdDescEn');
+      p.ceiling_type = read3('ysEdCeilTm', 'ysEdCeilRu', 'ysEdCeilEn');
+      p.control = read3('ysEdCtrlTm', 'ysEdCtrlRu', 'ysEdCtrlEn');
+      p.warranty = read3('ysEdWarrTm', 'ysEdWarrRu', 'ysEdWarrEn');
+    }
+    // Site ayarları form alanlarını dil değişiminde kaybetmemek için state.settings içine yansıt
+    const siteForm = document.getElementById('ysAdmSiteForm');
+    if (siteForm && state.settings) {
+      const s = state.settings;
+      const readI18n = (prefix) => ({
+        tm: document.getElementById(`ysSet_${prefix}_tm`)?.value || '',
+        ru: document.getElementById(`ysSet_${prefix}_ru`)?.value || '',
+        en: document.getElementById(`ysSet_${prefix}_en`)?.value || '',
+      });
+      s.phone = document.getElementById('ysSetPhone')?.value ?? s.phone;
+      s.whatsapp = document.getElementById('ysSetWa')?.value ?? s.whatsapp;
+      s.instagram = document.getElementById('ysSetIg')?.value ?? s.instagram;
+      s.telegram = document.getElementById('ysSetTg')?.value ?? s.telegram;
+      s.imo = document.getElementById('ysSetImo')?.value ?? s.imo;
+      s.email = document.getElementById('ysSetEmail')?.value ?? s.email;
+      s.address = readI18n('address');
+      s.showroom_unit = readI18n('showroom_unit');
+      s.hours = readI18n('hours');
+      s.delivery_note = readI18n('delivery_note');
+      s.payment_note = readI18n('payment_note');
+      s.banner_badge = readI18n('banner_badge');
+      s.banner_title = readI18n('banner_title');
+      s.banner_accent = readI18n('banner_accent');
+      s.banner_desc = readI18n('banner_desc');
+      s.hero_video = document.getElementById('ysSetVideo')?.value || s.hero_video;
+      s.hero_poster = document.getElementById('ysSetPoster')?.value || s.hero_poster;
+      s.atelier_image = document.getElementById('ysSetAtelier')?.value || s.atelier_image;
+    }
+    // Kısa formlardaki geçici alanları (dil değişimi sırasında) koru
+    const draftIds = ['ysAdmUser', 'ysReqDisp', 'ysReqUser', 'ysAdmCode', 'ysSlotUDisp', 'ysSlotUName', 'ysEditUDisp'];
+    const nextDraft = {};
+    draftIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.value) nextDraft[id] = el.value;
+    });
+    state.draftFields = nextDraft;
+  }
+
   function rerenderAll() {
+    const prevScrolls = rootEl
+      ? Array.from(rootEl.querySelectorAll('.ys-adm-body')).map((el) => el.scrollTop)
+      : [];
+    captureLiveFormState();
     renderDock();
     const root = ensureRoot();
     const parts = [];
@@ -1527,10 +1990,24 @@
       parts.push(renderConfirmHtml());
     }
     root.innerHTML = parts.join('');
+    // Korunan kısa form alanlarını ve kaydırma konumlarını geri yükle
+    Object.keys(state.draftFields || {}).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = state.draftFields[id];
+    });
+    if (prevScrolls.length) {
+      const nextBodies = root.querySelectorAll('.ys-adm-body');
+      nextBodies.forEach((el, idx) => {
+        if (typeof prevScrolls[idx] === 'number' && prevScrolls[idx] > 0) {
+          el.scrollTop = prevScrolls[idx];
+        }
+      });
+    }
     const publicModalOpen = Boolean(
       (document.getElementById('productModal') && !document.getElementById('productModal').hidden) ||
       (document.getElementById('favoritesModal') && !document.getElementById('favoritesModal').hidden) ||
       (document.getElementById('policyModal') && !document.getElementById('policyModal').hidden) ||
+      (document.getElementById('photoLightbox') && !document.getElementById('photoLightbox').hidden) ||
       document.getElementById('showroomStage')?.classList.contains('is-fullscreen')
     );
     document.body.classList.toggle('modal-open', parts.length > 0 || publicModalOpen);
@@ -1583,8 +2060,8 @@
         <div class="ys-adm-wait-box">
           <span class="ys-adm-pulse-dot" aria-hidden="true"></span>
           <div>
-            <div style="font-weight:700;color:#fff3d6;margin-bottom:0.25rem">${esc(t.approvalWaitingTitle)}${esc(slotHint)}</div>
-            <div style="font-size:0.81rem;color:#cbbda6;line-height:1.45">${esc(t.approvalWaitingDesc)}</div>
+            <div class="ys-adm-wait-title">${esc(t.approvalWaitingTitle)}${esc(slotHint)}</div>
+            <div class="ys-adm-wait-desc">${esc(t.approvalWaitingDesc)}</div>
           </div>
         </div>
         <div class="ys-adm-divider">${esc(t.approvalOrCode)}</div>
@@ -1754,46 +2231,45 @@
     const username = (document.getElementById('ysAdmUser')?.value || '').trim();
     const password = document.getElementById('ysAdmPass')?.value || '';
     if (!username || !password) return;
-    showLoginError('');
-    if (btn) btn.disabled = true;
-    try {
-      const res = await api('/api/admin/login', {
-        method: 'POST',
-        json: { username, password, remember: true, trust_device: true },
-      });
-      if (res.step === 'done') {
-        await checkSession();
-        state.openModal = null;
-        openDashboard(isDirector() && state.pendingRequestsCount > 0 ? 'slots' : 'products');
-        return;
-      }
-      if (res.step === 'approval') {
-        enterApprovalWait(res);
-        return;
-      }
-      if (res.step === 'code') {
-        state.loginStep = 'code';
-        state.challenge = res.challenge;
-        state.sentTo = res.sent_to || '';
-        state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
-        rerenderAll();
-        window.setTimeout(() => document.getElementById('ysAdmCode')?.focus(), 40);
-      }
-    } catch (err) {
-      if (err && err.error === 'locked' && err.retry_after) {
-        state.lockUntil = Date.now() + err.retry_after * 1000;
-        const lockEl = document.getElementById('ysAdmLockAlert');
-        if (lockEl) {
-          lockEl.hidden = false;
-          lockEl.textContent = errMsg(err);
+    await runOnce('login', btn, async () => {
+      showLoginError('');
+      try {
+        const res = await api('/api/admin/login', {
+          method: 'POST',
+          json: { username, password, remember: true, trust_device: true },
+        });
+        if (res.step === 'done') {
+          await checkSession();
+          state.openModal = null;
+          openDashboard(isDirector() && state.pendingRequestsCount > 0 ? 'slots' : 'products');
+          return;
         }
-        startCountdownTick();
-      } else {
-        showLoginError(errMsg(err));
+        if (res.step === 'approval') {
+          enterApprovalWait(res);
+          return;
+        }
+        if (res.step === 'code') {
+          state.loginStep = 'code';
+          state.challenge = res.challenge;
+          state.sentTo = res.sent_to || '';
+          state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
+          rerenderAll();
+          window.setTimeout(() => document.getElementById('ysAdmCode')?.focus(), 40);
+        }
+      } catch (err) {
+        if (err && err.error === 'locked' && err.retry_after) {
+          state.lockUntil = Date.now() + err.retry_after * 1000;
+          const lockEl = document.getElementById('ysAdmLockAlert');
+          if (lockEl) {
+            lockEl.hidden = false;
+            lockEl.textContent = errMsg(err);
+          }
+          startCountdownTick();
+        } else {
+          showLoginError(errMsg(err));
+        }
       }
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    });
   }
 
   async function submitRequestSlotForm() {
@@ -1807,30 +2283,29 @@
       showLoginError(L().err.pw_mismatch);
       return;
     }
-    if (btn) btn.disabled = true;
-    try {
-      const res = await api('/api/admin/request-slot', {
-        method: 'POST',
-        json: { username, display_name, password },
-      });
-      if (res.step === 'approval') {
-        enterApprovalWait(res);
-      }
-    } catch (err) {
-      if (err && err.error === 'locked' && err.retry_after) {
-        state.lockUntil = Date.now() + err.retry_after * 1000;
-        const lockEl = document.getElementById('ysAdmLockAlert');
-        if (lockEl) {
-          lockEl.hidden = false;
-          lockEl.textContent = errMsg(err);
+    await runOnce('request-slot', btn, async () => {
+      try {
+        const res = await api('/api/admin/request-slot', {
+          method: 'POST',
+          json: { username, display_name, password },
+        });
+        if (res.step === 'approval') {
+          enterApprovalWait(res);
         }
-        startCountdownTick();
-      } else {
-        showLoginError(errMsg(err));
+      } catch (err) {
+        if (err && err.error === 'locked' && err.retry_after) {
+          state.lockUntil = Date.now() + err.retry_after * 1000;
+          const lockEl = document.getElementById('ysAdmLockAlert');
+          if (lockEl) {
+            lockEl.hidden = false;
+            lockEl.textContent = errMsg(err);
+          }
+          startCountdownTick();
+        } else {
+          showLoginError(errMsg(err));
+        }
       }
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    });
   }
 
   async function submitVerifyRequestForm() {
@@ -1838,108 +2313,112 @@
     const code = (document.getElementById('ysAdmCode')?.value || '').replace(/\D/g, '').slice(0, 6);
     const req = state.pendingReq;
     if (code.length !== 6 || !req) return;
-    showLoginError('');
-    if (btn) btn.disabled = true;
-    try {
-      await api('/api/admin/verify-request', {
-        method: 'POST',
-        json: { request_id: req.request_id, poll_token: req.poll_token, code },
-      });
-      stopApprovalPolling();
-      state.pendingReq = null;
-      state.loginStep = 'creds';
-      state.openModal = null;
-      await checkSession();
-      toast(L().approvalApprovedOk, 'success');
-      openDashboard('products');
-    } catch (err) {
-      if (err && err.error === 'locked' && err.retry_after) {
-        state.lockUntil = Date.now() + err.retry_after * 1000;
-        const lockEl = document.getElementById('ysAdmLockAlert');
-        if (lockEl) {
-          lockEl.hidden = false;
-          lockEl.textContent = errMsg(err);
-        }
-        startCountdownTick();
-      } else {
-        showLoginError(errMsg(err));
-        if (err && (err.error === 'challenge_expired' || err.error === 'request_rejected' || err.error === 'slots_full')) {
-          stopApprovalPolling();
-          state.pendingReq = null;
-          state.loginStep = 'creds';
-          window.setTimeout(() => rerenderAll(), 1300);
+    await runOnce('verify-request', btn, async () => {
+      showLoginError('');
+      try {
+        await api('/api/admin/verify-request', {
+          method: 'POST',
+          json: { request_id: req.request_id, poll_token: req.poll_token, code },
+        });
+        stopApprovalPolling();
+        state.pendingReq = null;
+        state.loginStep = 'creds';
+        state.openModal = null;
+        await checkSession();
+        toast(L().approvalApprovedOk, 'success');
+        openDashboard('products');
+      } catch (err) {
+        if (err && err.error === 'locked' && err.retry_after) {
+          state.lockUntil = Date.now() + err.retry_after * 1000;
+          const lockEl = document.getElementById('ysAdmLockAlert');
+          if (lockEl) {
+            lockEl.hidden = false;
+            lockEl.textContent = errMsg(err);
+          }
+          startCountdownTick();
+        } else {
+          showLoginError(errMsg(err));
+          if (err && (err.error === 'challenge_expired' || err.error === 'request_rejected' || err.error === 'slots_full')) {
+            stopApprovalPolling();
+            state.pendingReq = null;
+            state.loginStep = 'creds';
+            window.setTimeout(() => rerenderAll(), 1300);
+          }
         }
       }
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    });
   }
 
   async function resendRequestCode() {
     const req = state.pendingReq;
     if (!req) return;
-    showLoginError('');
-    try {
-      const res = await api('/api/admin/resend-request', {
-        method: 'POST',
-        json: { request_id: req.request_id, poll_token: req.poll_token },
-      });
-      state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
-      startCountdownTick();
-    } catch (err) {
-      showLoginError(errMsg(err));
-    }
+    const btn = document.getElementById('ysAdmResendBtn');
+    await runOnce('resend-request', btn, async () => {
+      showLoginError('');
+      try {
+        const res = await api('/api/admin/resend-request', {
+          method: 'POST',
+          json: { request_id: req.request_id, poll_token: req.poll_token },
+        });
+        state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
+        startCountdownTick();
+      } catch (err) {
+        showLoginError(errMsg(err));
+      }
+    });
   }
 
   async function submitVerifyForm() {
     const btn = document.getElementById('ysAdmVerifySubmit');
     const code = (document.getElementById('ysAdmCode')?.value || '').replace(/\D/g, '').slice(0, 6);
     if (code.length !== 6 || !state.challenge) return;
-    showLoginError('');
-    if (btn) btn.disabled = true;
-    try {
-      await api('/api/admin/verify', {
-        method: 'POST',
-        json: { challenge: state.challenge, code },
-      });
-      state.challenge = null;
-      state.loginStep = 'creds';
-      state.openModal = null;
-      await checkSession();
-      toast(L().deviceTrustedOk, 'success');
-      openDashboard('slots');
-    } catch (err) {
-      if (err && err.error === 'locked' && err.retry_after) {
-        state.lockUntil = Date.now() + err.retry_after * 1000;
-        const lockEl = document.getElementById('ysAdmLockAlert');
-        if (lockEl) {
-          lockEl.hidden = false;
-          lockEl.textContent = errMsg(err);
-        }
-        startCountdownTick();
-      } else {
-        showLoginError(errMsg(err));
-        if (err && err.error === 'challenge_expired') {
-          state.loginStep = 'creds';
-          state.challenge = null;
-          window.setTimeout(() => rerenderAll(), 1200);
+    await runOnce('verify', btn, async () => {
+      showLoginError('');
+      try {
+        await api('/api/admin/verify', {
+          method: 'POST',
+          json: { challenge: state.challenge, code },
+        });
+        state.challenge = null;
+        state.loginStep = 'creds';
+        state.openModal = null;
+        await checkSession();
+        toast(L().deviceTrustedOk, 'success');
+        openDashboard('slots');
+      } catch (err) {
+        if (err && err.error === 'locked' && err.retry_after) {
+          state.lockUntil = Date.now() + err.retry_after * 1000;
+          const lockEl = document.getElementById('ysAdmLockAlert');
+          if (lockEl) {
+            lockEl.hidden = false;
+            lockEl.textContent = errMsg(err);
+          }
+          startCountdownTick();
+        } else {
+          showLoginError(errMsg(err));
+          if (err && err.error === 'challenge_expired') {
+            state.loginStep = 'creds';
+            state.challenge = null;
+            window.setTimeout(() => rerenderAll(), 1200);
+          }
         }
       }
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+    });
   }
 
   async function resendCode() {
     if (!state.challenge) return;
-    showLoginError('');
-    try {
-      const res = await api('/api/admin/resend', { method: 'POST', json: { challenge: state.challenge } });
-      state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
-      startCountdownTick();
-    } catch (err) {
-      showLoginError(errMsg(err));
-    }
+    const btn = document.getElementById('ysAdmResendBtn');
+    await runOnce('resend', btn, async () => {
+      showLoginError('');
+      try {
+        const res = await api('/api/admin/resend', { method: 'POST', json: { challenge: state.challenge } });
+        state.resendUntil = Date.now() + (res.resend_in || 60) * 1000;
+        startCountdownTick();
+      } catch (err) {
+        showLoginError(errMsg(err));
+      }
+    });
   }
 
   /* ========================================================================
@@ -1968,9 +2447,13 @@
       } else if (tab === 'site') {
         const res = await api('/api/admin/settings');
         state.settings = res.settings || null;
+        state.settingsVersion = res.version || '0';
+        state.siteDirty = false;
+        state.pendingSiteUploads = [];
       } else if (tab === 'slots' && isDirector()) {
         const res = await api('/api/admin/slots');
         state.slotsData = res;
+        state.slotsSignature = JSON.stringify(res);
         state.pendingRequestsCount = (res.pending_requests || []).length;
         state.features.max_admins = res.max_admins || 3;
       } else if (tab === 'account' && isDirector()) {
@@ -2160,7 +2643,7 @@
                   <div class="ys-adm-row__meta">
                     ${pct > 0 ? `<span class="ys-adm-steam-pct">-${pct}%</span>` : ''}
                     ${p.old_price ? `<s style="opacity:.65">${esc(p.old_price)}</s>` : ''}
-                    ${p.price ? `<b style="color:#ff9c94">${esc(p.price)}</b>` : ''}
+                    ${p.price ? `<b class="ys-adm-sale-price-txt">${esc(p.price)}</b>` : ''}
                     ${saved > 0 ? `<span class="ys-adm-badge ys-adm-badge--ok">-${esc(formatPriceVal(saved, extractPriceSuffix(p.price)))}</span>` : ''}
                   </div>
                 </div>
@@ -2179,7 +2662,7 @@
     const s = state.settings;
     if (!s) return `<div class="ys-adm-empty">...</div>`;
     const aiReady = Boolean(state.features.translate);
-    const i18nGroup = (prefix, label, obj, multiline) => `
+    const i18nGroup = (prefix, label, obj, multiline, maxLen) => `
       <div class="ys-adm-field">
         <div class="ys-adm-label">
           <span>${esc(label)}</span>
@@ -2189,9 +2672,10 @@
           ${['tm', 'ru', 'en'].map((code) => {
             const val = (obj && obj[code]) || '';
             const id = `ysSet_${prefix}_${code}`;
+            const lim = maxLen ? ` maxlength="${maxLen}"` : '';
             return multiline
-              ? `<textarea class="ys-adm-textarea" id="${id}" placeholder="${code.toUpperCase()}">${esc(val)}</textarea>`
-              : `<input class="ys-adm-input" id="${id}" type="text" value="${esc(val)}" placeholder="${code.toUpperCase()}" />`;
+              ? `<textarea class="ys-adm-textarea" id="${id}"${lim} placeholder="${code.toUpperCase()}">${esc(val)}</textarea>`
+              : `<input class="ys-adm-input" id="${id}" type="text"${lim} value="${esc(val)}" placeholder="${code.toUpperCase()}" />`;
           }).join('')}
         </div>
       </div>`;
@@ -2203,44 +2687,44 @@
           <div class="ys-adm-grid3">
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetPhone">${esc(t.phone)}</label>
-              <input class="ys-adm-input" id="ysSetPhone" value="${esc(s.phone || '')}" required />
+              <input class="ys-adm-input" id="ysSetPhone" value="${esc(s.phone || '')}" maxlength="40" required />
             </div>
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetWa">${esc(t.whatsapp)}</label>
-              <input class="ys-adm-input" id="ysSetWa" value="${esc(s.whatsapp || '')}" required />
+              <input class="ys-adm-input" id="ysSetWa" value="${esc(s.whatsapp || '')}" maxlength="20" required />
             </div>
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetIg">${esc(t.instagram)}</label>
-              <input class="ys-adm-input" id="ysSetIg" type="url" value="${esc(s.instagram || '')}" placeholder="https://instagram.com/..." />
+              <input class="ys-adm-input" id="ysSetIg" type="text" value="${esc(s.instagram || '')}" maxlength="200" placeholder="@yagtysaher / https://instagram.com/..." />
             </div>
           </div>
           <div class="ys-adm-grid3">
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetTg">${esc(t.telegram)}</label>
-              <input class="ys-adm-input" id="ysSetTg" type="text" value="${esc(s.telegram || '')}" placeholder="https://t.me/... / @yagtysaher" />
+              <input class="ys-adm-input" id="ysSetTg" type="text" value="${esc(s.telegram || '')}" maxlength="200" placeholder="https://t.me/... / @yagtysaher" />
             </div>
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetImo">${esc(t.imo)}</label>
-              <input class="ys-adm-input" id="ysSetImo" type="text" value="${esc(s.imo || '')}" placeholder="+993 63 75 29 49" />
+              <input class="ys-adm-input" id="ysSetImo" type="text" value="${esc(s.imo || '')}" maxlength="120" placeholder="+993 63 75 29 49" />
             </div>
             <div class="ys-adm-field">
               <label class="ys-adm-label" for="ysSetEmail">${esc(t.email)}</label>
-              <input class="ys-adm-input" id="ysSetEmail" type="email" value="${esc(s.email || '')}" placeholder="info@yagtysaher.tm" />
+              <input class="ys-adm-input" id="ysSetEmail" type="email" value="${esc(s.email || '')}" maxlength="120" placeholder="info@yagtysaher.tm" />
             </div>
           </div>
-          ${i18nGroup('address', t.address, s.address, false)}
-          ${i18nGroup('showroom_unit', t.showroomUnit, s.showroom_unit, false)}
-          ${i18nGroup('hours', t.hours, s.hours, false)}
-          ${i18nGroup('delivery_note', t.deliveryNote, s.delivery_note, true)}
-          ${i18nGroup('payment_note', t.paymentNote, s.payment_note, true)}
+          ${i18nGroup('address', t.address, s.address, false, 200)}
+          ${i18nGroup('showroom_unit', t.showroomUnit, s.showroom_unit, false, 160)}
+          ${i18nGroup('hours', t.hours, s.hours, false, 120)}
+          ${i18nGroup('delivery_note', t.deliveryNote, s.delivery_note, true, 400)}
+          ${i18nGroup('payment_note', t.paymentNote, s.payment_note, true, 400)}
         </div>
 
         <div class="ys-adm-section">
           <div class="ys-adm-section__head"><h3 class="ys-adm-section__title">${esc(t.siteBannerTitle)}</h3></div>
-          ${i18nGroup('banner_badge', t.bannerBadge, s.banner_badge, false)}
-          ${i18nGroup('banner_title', t.bannerTitle, s.banner_title, false)}
-          ${i18nGroup('banner_accent', t.bannerAccent, s.banner_accent, false)}
-          ${i18nGroup('banner_desc', t.bannerDesc, s.banner_desc, true)}
+          ${i18nGroup('banner_badge', t.bannerBadge, s.banner_badge, false, 120)}
+          ${i18nGroup('banner_title', t.bannerTitle, s.banner_title, false, 160)}
+          ${i18nGroup('banner_accent', t.bannerAccent, s.banner_accent, false, 160)}
+          ${i18nGroup('banner_desc', t.bannerDesc, s.banner_desc, true, 500)}
         </div>
 
         <div class="ys-adm-section">
@@ -2253,9 +2737,9 @@
               <div class="ys-adm-media-meta">
                 <span class="ys-adm-path" id="ysSetVideoPath">${esc(s.hero_video)}</span>
                 <input type="hidden" id="ysSetVideo" value="${esc(s.hero_video)}" />
-                <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
                   <label class="ys-adm-btn ys-adm-btn--sm">
-                    ${esc(t.uploadVideo)} (max ${state.features.limits.video_mb} MB)
+                    ${esc(t.uploadVideo)} (${esc(t.maxMbPrefix)} ${state.features.limits.video_mb} MB)
                     <input type="file" accept="video/mp4,video/webm" hidden data-adm-upload-target="video" />
                   </label>
                   <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-reset-media="video">${esc(t.resetDefault)}</button>
@@ -2337,7 +2821,7 @@
               : (req.target_slot || freeSlots[0] || '');
             const slotPicker = isNew
               ? (freeSlots.length > 0
-                ? `<label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;color:#cbbda6">
+                ? `<label class="ys-adm-slot-picker-lbl">
                     <span>${esc(t.chooseSlotLabel)}</span>
                     <select class="ys-adm-select" style="width:auto;padding:0.32rem 0.55rem;font-size:0.78rem" data-adm-req-slot="${esc(req.id)}">
                       ${freeSlots.map((sn) => `<option value="${sn}"${Number(selectedSlot) === sn ? ' selected' : ''}>${esc(t.slotLabel)} #${sn}</option>`).join('')}
@@ -2354,7 +2838,7 @@
                     <span class="ys-adm-badge ys-adm-badge--warn" style="margin-left:0.4rem">${esc(isNew ? t.pendingNewDevice : t.pendingBindExisting)}</span>
                   </div>
                   <div class="ys-adm-row__meta">
-                    <span>${esc(req.device_label || 'Browser')}</span>
+                    <span>${esc(req.device_label || t.browserDefault)}</span>
                     <span>IP: ${esc(req.ip || '-')}</span>
                     <span>${esc(formatDate(req.created_at))}</span>
                   </div>
@@ -2388,6 +2872,23 @@
             <span>${esc(t.lastLogin)}: ${esc(formatDate(dir.last_login_at))}</span>
           </div>
           <p class="ys-adm-hint" style="margin-top:0.45rem">${esc(t.directorCliOnlyHint)}</p>
+          ${(() => {
+            const mail = (state.features && state.features.mail) || null;
+            if (!mail) return '';
+            const provList = Array.isArray(mail.providers) && mail.providers.length ? mail.providers.join(' → ').toUpperCase() : 'NONE';
+            const statusText = mail.configured
+              ? `${provList} → ${mail.recipient || ''}`
+              : t.mailNotConfigured;
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;margin-top:0.65rem;padding-top:0.65rem;border-top:1px solid rgba(217,190,137,.15)">
+                <div style="font-size:0.78rem;color:#c9bfa9">
+                  <b>${esc(t.mailStatusLabel)}:</b>
+                  <span class="ys-adm-badge ${mail.configured ? 'ys-adm-badge--ok' : 'ys-adm-badge--danger'}" style="margin-left:0.35rem">${esc(statusText)}</span>
+                  ${mail.last_error ? `<div style="color:#ff9e9e;margin-top:0.25rem;font-size:0.74rem">${esc(mail.last_error)}</div>` : ''}
+                </div>
+                <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-test-mail>${esc(t.mailTestBtn)}</button>
+              </div>`;
+          })()}
         </div>
       </div>` : '';
 
@@ -2480,7 +2981,7 @@
                 <div class="ys-adm-row">
                   <div class="ys-adm-row__info">
                     <div class="ys-adm-row__title">
-                      ${esc(d.label || 'Browser')}
+                      ${esc(d.label || t.browserDefault)}
                       ${d.current ? `<span class="ys-adm-badge ys-adm-badge--ok" style="margin-left:0.4rem">${esc(t.thisDeviceTag)}</span>` : ''}
                     </div>
                     <div class="ys-adm-row__meta">
@@ -2553,7 +3054,8 @@
             if (item.details.display_name) sub.push(item.details.display_name);
             if (item.details.name) sub.push(item.details.name);
             if (Array.isArray(item.details.changed) && item.details.changed.length) {
-              sub.push(item.details.changed.join(', '));
+              const fmap = t.auditFields || {};
+              sub.push(item.details.changed.map((k) => fmap[k] || k).join(', '));
             }
             if (typeof item.details.in_stock === 'boolean') {
               sub.push(item.details.in_stock ? t.inStock : t.outStock);
@@ -2587,14 +3089,22 @@
      ======================================================================== */
   function openProductEditor(product) {
     if (!state.user) return;
+    state.editorDirty = false;
+    state.pendingEditorUploads = [];
     if (product) {
-      state.editorProduct = JSON.parse(JSON.stringify(product));
+      const clone = JSON.parse(JSON.stringify(product));
+      clone.rooms = Array.isArray(clone.rooms) ? clone.rooms : [];
+      clone.ceiling_type = clone.ceiling_type && typeof clone.ceiling_type === 'object' ? clone.ceiling_type : { tm: '', ru: '', en: '' };
+      clone.control = clone.control && typeof clone.control === 'object' ? clone.control : { tm: '', ru: '', en: '' };
+      clone.warranty = clone.warranty && typeof clone.warranty === 'object' ? clone.warranty : { tm: '', ru: '', en: '' };
+      state.editorProduct = clone;
     } else {
       state.editorProduct = {
         id: null,
         sku: '',
         category: 'crystal',
         image: 'assets/images/studio-avize1-dual.jpg',
+        gallery: [],
         glbPath: null,
         model3d: null,
         price: '',
@@ -2603,6 +3113,12 @@
         power: '',
         dimensions: '',
         area: '',
+        weight: '',
+        drop_range: '',
+        rooms: [],
+        ceiling_type: { tm: '', ru: '', en: '' },
+        control: { tm: '', ru: '', en: '' },
+        warranty: { tm: '', ru: '', en: '' },
         name: { tm: '', ru: '', en: '' },
         material: { tm: '', ru: '', en: '' },
         desc: { tm: '', ru: '', en: '' },
@@ -2650,7 +3166,7 @@
                       <span class="ys-adm-path" id="ysEdImgPath">${esc(p.image || '')}</span>
                       <input type="hidden" id="ysEdImg" value="${esc(p.image || '')}" />
                       <label class="ys-adm-btn ys-adm-btn--sm">
-                        ${esc(t.uploadImage)} (max ${state.features.limits.image_mb} MB)
+                        ${esc(t.uploadImage)} (${esc(t.maxMbPrefix)} ${state.features.limits.image_mb} MB)
                         <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-adm-upload-target="prod-image" />
                       </label>
                     </div>
@@ -2670,7 +3186,7 @@
                     </select>
                     <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
                       <label class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--3d" id="ysEdGlbUploadBtn">
-                        <span id="ysEdGlbUploadText">${esc(hasAny3d ? t.replaceGlb : t.uploadGlb)} (max ${state.features.limits.model_mb} MB)</span>
+                        <span id="ysEdGlbUploadText">${esc(hasAny3d ? t.replaceGlb : t.uploadGlb)} (${esc(t.maxMbPrefix)} ${state.features.limits.model_mb} MB)</span>
                         <input type="file" accept=".glb" hidden data-adm-upload-target="prod-model" />
                       </label>
                       <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" id="ysEdGlbClear" data-adm-clear-glb${hasAny3d ? '' : ' hidden'}>${esc(t.deleteGlb)}</button>
@@ -2719,11 +3235,11 @@
                       <span class="ys-adm-ed-sale-box__title">${esc(t.saleBalancerTitle)}</span>
                       <div class="ys-adm-pct-input-wrap">
                         <span>-</span>
-                        <input type="number" class="ys-adm-pct-num" id="ysEdSalePctNum" min="1" max="90" value="${initPct || 15}" />
+                        <input type="number" class="ys-adm-pct-num" id="ysEdSalePctNum" min="1" max="95" value="${initPct || 15}" />
                         <span>%</span>
                       </div>
                     </div>
-                    <input type="range" class="ys-adm-steam-range" id="ysEdSalePctRange" min="1" max="90" step="1" value="${initPct || 15}" />
+                    <input type="range" class="ys-adm-steam-range" id="ysEdSalePctRange" min="1" max="95" step="1" value="${initPct || 15}" />
                     <div class="ys-adm-preset-row">
                       ${[10, 15, 20, 25, 30, 40, 50].map((val) =>
                         `<button type="button" class="ys-adm-preset-chip${initPct === val ? ' is-active' : ''}" data-ed-sale-preset="${val}">-${val}%</button>`
@@ -2759,7 +3275,7 @@
               </div>
 
               <div class="ys-adm-field">
-                <label class="ys-adm-label">${esc(t.galleryLabel)}</label>
+                <label class="ys-adm-label">${esc(t.galleryLabel)} <span style="opacity:.7">(${esc(t.galleryMaxHint)})</span></label>
                 <div id="ysEdGalleryList" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.45rem">
                   ${(Array.isArray(p.gallery) ? p.gallery : []).map((gurl, gi) => `
                     <div class="ys-adm-gal-item" data-gal-url="${esc(gurl)}" style="position:relative;width:62px;height:62px;border-radius:10px;overflow:hidden;border:1px solid rgba(217,190,137,.3)">
@@ -2767,10 +3283,28 @@
                       <button type="button" data-adm-remove-gal="${gi}" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.78);color:#fff;font-size:12px;line-height:1">&times;</button>
                     </div>`).join('')}
                 </div>
-                <label class="ys-adm-btn ys-adm-btn--sm">
-                  ${esc(t.addGalleryPhoto)}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-adm-upload-target="prod-gallery" />
-                </label>
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
+                  <label class="ys-adm-btn ys-adm-btn--sm">
+                    ${esc(t.addGalleryPhoto)}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden data-adm-upload-target="prod-gallery" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="ys-adm-field">
+                <label class="ys-adm-label">${esc(t.roomsLabel)}</label>
+                <div class="ys-adm-rooms-grid">
+                  ${[
+                    { k: 'living', lbl: t.roomLiving },
+                    { k: 'dining', lbl: t.roomDining },
+                    { k: 'bedroom', lbl: t.roomBedroom },
+                    { k: 'duplex', lbl: t.roomDuplex },
+                    { k: 'hallway', lbl: t.roomHallway },
+                  ].map((rm) => {
+                    const checked = Array.isArray(p.rooms) && p.rooms.includes(rm.k);
+                    return `<label class="ys-adm-check" style="margin:0"><input type="checkbox" data-ed-room="${rm.k}"${checked ? ' checked' : ''} /><span>${esc(rm.lbl)}</span></label>`;
+                  }).join('')}
+                </div>
               </div>
 
               <div style="display:flex;flex-wrap:wrap;gap:1.1rem;margin:0.2rem 0 0.9rem">
@@ -2791,15 +3325,45 @@
                   <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdNameEn">${esc(t.nameEn)}</label><input class="ys-adm-input" id="ysEdNameEn" value="${esc(p.name?.en || '')}" maxlength="120" /></div>
                 </div>
                 <div class="ys-adm-grid3">
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatTm">${esc(t.matTm)}</label><input class="ys-adm-input" id="ysEdMatTm" value="${esc(p.material?.tm || '')}" maxlength="250" /></div>
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatRu">${esc(t.matRu)}</label><input class="ys-adm-input" id="ysEdMatRu" value="${esc(p.material?.ru || '')}" maxlength="250" /></div>
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatEn">${esc(t.matEn)}</label><input class="ys-adm-input" id="ysEdMatEn" value="${esc(p.material?.en || '')}" maxlength="250" /></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatTm">${esc(t.matTm)}</label><input class="ys-adm-input" id="ysEdMatTm" value="${esc(p.material?.tm || '')}" maxlength="300" /></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatRu">${esc(t.matRu)}</label><input class="ys-adm-input" id="ysEdMatRu" value="${esc(p.material?.ru || '')}" maxlength="300" /></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdMatEn">${esc(t.matEn)}</label><input class="ys-adm-input" id="ysEdMatEn" value="${esc(p.material?.en || '')}" maxlength="300" /></div>
                 </div>
                 <div class="ys-adm-grid3">
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescTm">${esc(t.descTm)}</label><textarea class="ys-adm-textarea" id="ysEdDescTm">${esc(p.desc?.tm || '')}</textarea></div>
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescRu">${esc(t.descRu)}</label><textarea class="ys-adm-textarea" id="ysEdDescRu">${esc(p.desc?.ru || '')}</textarea></div>
-                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescEn">${esc(t.descEn)}</label><textarea class="ys-adm-textarea" id="ysEdDescEn">${esc(p.desc?.en || '')}</textarea></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescTm">${esc(t.descTm)}</label><textarea class="ys-adm-textarea" id="ysEdDescTm" maxlength="2000">${esc(p.desc?.tm || '')}</textarea></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescRu">${esc(t.descRu)}</label><textarea class="ys-adm-textarea" id="ysEdDescRu" maxlength="2000">${esc(p.desc?.ru || '')}</textarea></div>
+                  <div class="ys-adm-field"><label class="ys-adm-label" for="ysEdDescEn">${esc(t.descEn)}</label><textarea class="ys-adm-textarea" id="ysEdDescEn" maxlength="2000">${esc(p.desc?.en || '')}</textarea></div>
                 </div>
+
+                <details class="ys-adm-extra-specs"${(p.ceiling_type?.tm || p.control?.tm || p.warranty?.tm) ? ' open' : ''}>
+                  <summary class="ys-adm-extra-specs__summary">${esc(t.extraSpecsTitle)}</summary>
+                  <div class="ys-adm-extra-specs__body">
+                    <div class="ys-adm-field">
+                      <label class="ys-adm-label">${esc(t.ceilingType)}</label>
+                      <div class="ys-adm-grid3">
+                        <input class="ys-adm-input" id="ysEdCeilTm" value="${esc(p.ceiling_type?.tm || '')}" maxlength="220" placeholder="TM" />
+                        <input class="ys-adm-input" id="ysEdCeilRu" value="${esc(p.ceiling_type?.ru || '')}" maxlength="220" placeholder="RU" />
+                        <input class="ys-adm-input" id="ysEdCeilEn" value="${esc(p.ceiling_type?.en || '')}" maxlength="220" placeholder="EN" />
+                      </div>
+                    </div>
+                    <div class="ys-adm-field">
+                      <label class="ys-adm-label">${esc(t.controlLabel)}</label>
+                      <div class="ys-adm-grid3">
+                        <input class="ys-adm-input" id="ysEdCtrlTm" value="${esc(p.control?.tm || '')}" maxlength="220" placeholder="TM" />
+                        <input class="ys-adm-input" id="ysEdCtrlRu" value="${esc(p.control?.ru || '')}" maxlength="220" placeholder="RU" />
+                        <input class="ys-adm-input" id="ysEdCtrlEn" value="${esc(p.control?.en || '')}" maxlength="220" placeholder="EN" />
+                      </div>
+                    </div>
+                    <div class="ys-adm-field" style="margin-bottom:0">
+                      <label class="ys-adm-label">${esc(t.warrantyLabel)}</label>
+                      <div class="ys-adm-grid3">
+                        <input class="ys-adm-input" id="ysEdWarrTm" value="${esc(p.warranty?.tm || '')}" maxlength="220" placeholder="TM" />
+                        <input class="ys-adm-input" id="ysEdWarrRu" value="${esc(p.warranty?.ru || '')}" maxlength="220" placeholder="RU" />
+                        <input class="ys-adm-input" id="ysEdWarrEn" value="${esc(p.warranty?.en || '')}" maxlength="220" placeholder="EN" />
+                      </div>
+                    </div>
+                  </div>
+                </details>
               </div>
             </div>
             <div class="ys-adm-foot">
@@ -2892,7 +3456,7 @@
     if (!m) return '';
     const all = getAllKnownProducts();
     const presets = [5, 10, 15, 20, 25, 30, 40, 50];
-    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 89) * 100));
+    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 94) * 100));
 
     if (m.mode === 'single') {
       const prod = all.find((p) => p.id === m.productId);
@@ -2935,14 +3499,14 @@
                     <label class="ys-adm-label" style="margin:0" for="ysSalePctSlider">${esc(t.salePctLabel)}</label>
                     <div class="ys-adm-pct-input-wrap ys-adm-pct-input-wrap--lg">
                       <span>-</span>
-                      <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="90" value="${m.percent}" />
+                      <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="95" value="${m.percent}" />
                       <span>%</span>
                     </div>
                   </div>
                   <div class="ys-adm-steam-track-wrap">
                     <div class="ys-adm-steam-track"></div>
                     <div class="ys-adm-steam-fill" id="ysSalePctFill" style="width:${fillPct}%"></div>
-                    <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="90" step="1" value="${m.percent}" />
+                    <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="95" step="1" value="${m.percent}" />
                   </div>
                   <div class="ys-adm-preset-row">
                     ${presets.map((val) =>
@@ -3032,7 +3596,7 @@
           </div>
           <form id="ysAdmSaleForm" style="display:flex;flex-direction:column;flex:1;min-height:0">
             <div class="ys-adm-body">
-              <p style="margin:0 0 0.85rem;font-size:0.84rem;color:#c2b7a6">${esc(t.salePickHint)}</p>
+              <p class="ys-adm-pick-hint">${esc(t.salePickHint)}</p>
 
               <!-- Steam-Style Discount % Controller -->
               <div class="ys-adm-steam-box">
@@ -3040,14 +3604,14 @@
                   <label class="ys-adm-label" style="margin:0" for="ysSalePctSlider">${esc(t.salePctLabel)}</label>
                   <div class="ys-adm-pct-input-wrap ys-adm-pct-input-wrap--lg">
                     <span>-</span>
-                    <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="90" value="${m.percent}" />
+                    <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="95" value="${m.percent}" />
                     <span>%</span>
                   </div>
                 </div>
                 <div class="ys-adm-steam-track-wrap">
                   <div class="ys-adm-steam-track"></div>
                   <div class="ys-adm-steam-fill" id="ysSalePctFill" style="width:${fillPct}%"></div>
-                  <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="90" step="1" value="${m.percent}" />
+                  <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="95" step="1" value="${m.percent}" />
                 </div>
                 <div class="ys-adm-steam-box__bottom">
                   <div class="ys-adm-preset-row">
@@ -3143,7 +3707,7 @@
     const m = state.saleModal;
     if (!m || !rootEl) return;
     const t = L();
-    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 89) * 100));
+    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 94) * 100));
     const fillEl = document.getElementById('ysSalePctFill');
     if (fillEl) fillEl.style.width = `${fillPct}%`;
 
@@ -3265,41 +3829,45 @@
   }
 
   async function removeProductSale(productId) {
-    try {
-      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
-        method: 'PATCH',
-        json: { on_sale: false, restore_price: true },
-      });
-      if (res && res.product) applyLocalProductsUpdate([res.product]);
-      if (state.saleModal && state.saleModal.productId === productId) {
-        state.saleModal = null;
+    await runOnce(`remove-sale:${productId}`, null, async () => {
+      try {
+        const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
+          method: 'PATCH',
+          json: { on_sale: false, restore_price: true },
+        });
+        if (res && res.product) applyLocalProductsUpdate([res.product]);
+        if (state.saleModal && state.saleModal.productId === productId) {
+          state.saleModal = null;
+        }
+        rerenderAll();
+        toast(L().saleRemovedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
       }
-      rerenderAll();
-      toast(L().saleRemovedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    });
   }
 
   async function removeBulkSales(ids) {
     const clean = Array.from(new Set((ids || []).filter(Boolean)));
     if (!clean.length) return;
-    try {
-      const res = await api('/api/admin/products/sale-bulk', {
-        method: 'POST',
-        json: { product_ids: clean, on_sale: false, restore_price: true },
-      });
-      if (res && Array.isArray(res.products)) applyLocalProductsUpdate(res.products);
-      state.saleModal = null;
-      rerenderAll();
-      toast(L().saleRemovedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    await runOnce('remove-bulk-sales', null, async () => {
+      try {
+        const res = await api('/api/admin/products/sale-bulk', {
+          method: 'POST',
+          json: { product_ids: clean, on_sale: false, restore_price: true },
+        });
+        if (res && Array.isArray(res.products)) applyLocalProductsUpdate(res.products);
+        state.saleModal = null;
+        rerenderAll();
+        toast(L().saleRemovedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+      }
+    });
   }
 
   function syncEditorSaleFromPercent(pct) {
-    const cleanPct = Math.max(1, Math.min(90, Math.round(Number(pct) || 15)));
+    const cleanPct = Math.max(1, Math.min(95, Math.round(Number(pct) || 15)));
     const priceEl = document.getElementById('ysEdPrice');
     const oldEl = document.getElementById('ysEdOldPrice');
     const rangeEl = document.getElementById('ysEdSalePctRange');
@@ -3333,7 +3901,7 @@
     const oldN = parsePriceNum(oldEl.value);
     const curN = parsePriceNum(priceEl.value);
     if (oldN > curN && curN > 0) {
-      const pct = Math.max(1, Math.min(90, Math.round(((oldN - curN) / oldN) * 100)));
+      const pct = Math.max(1, Math.min(95, Math.round(((oldN - curN) / oldN) * 100)));
       if (rangeEl) rangeEl.value = String(pct);
       if (numEl) numEl.value = String(pct);
       if (rootEl) {
@@ -3423,7 +3991,7 @@
             <button type="button" class="ys-adm-close" data-adm-close="confirm">&times;</button>
           </div>
           <div class="ys-adm-body">
-            <p style="margin:0;color:#ded5c7;line-height:1.5">${esc(c.message)}</p>
+            <p class="ys-adm-confirm-msg">${esc(c.message)}</p>
           </div>
           <div class="ys-adm-foot">
             <button type="button" class="ys-adm-btn" data-adm-close="confirm">${esc(t.cancel)}</button>
@@ -3442,115 +4010,136 @@
      İŞLEMLER (CRUD, YÜKLEME, ÇEVİRİ, AYARLAR)
      ======================================================================== */
   async function toggleProductStock(productId, nextVal) {
-    try {
-      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
-        method: 'PATCH',
-        json: { in_stock: Boolean(nextVal) },
-      });
-      if (res && res.product) {
-        const idx = state.products.findIndex((p) => p.id === productId);
-        if (idx !== -1) state.products[idx] = res.product;
-        const app = getApp();
-        if (app && typeof app.upsertProduct === 'function') app.upsertProduct(res.product);
-        if (state.openModal === 'dashboard') rerenderAll();
-        toast(L().savedOk, 'success');
+    await runOnce(`stock:${productId}`, null, async () => {
+      try {
+        const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/stock`, {
+          method: 'PATCH',
+          json: { in_stock: Boolean(nextVal) },
+        });
+        if (res && res.product) {
+          const idx = state.products.findIndex((p) => p.id === productId);
+          if (idx !== -1) state.products[idx] = res.product;
+          const app = getApp();
+          if (app && typeof app.upsertProduct === 'function') app.upsertProduct(res.product);
+          if (state.openModal === 'dashboard') rerenderAll();
+          toast(L().savedOk, 'success');
+        }
+      } catch (err) {
+        toast(errMsg(err), 'error');
       }
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    });
   }
 
   async function toggleProductSale(productId, nextVal) {
-    try {
-      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
-        method: 'PATCH',
-        json: { on_sale: Boolean(nextVal) },
-      });
-      if (res && res.product) {
-        const idx = state.products.findIndex((p) => p.id === productId);
-        if (idx !== -1) state.products[idx] = res.product;
-        const app = getApp();
-        if (app && typeof app.upsertProduct === 'function') app.upsertProduct(res.product);
-        if (state.openModal === 'dashboard') rerenderAll();
-        toast(L().savedOk, 'success');
+    await runOnce(`sale-toggle:${productId}`, null, async () => {
+      try {
+        const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
+          method: 'PATCH',
+          json: { on_sale: Boolean(nextVal) },
+        });
+        if (res && res.product) {
+          const idx = state.products.findIndex((p) => p.id === productId);
+          if (idx !== -1) state.products[idx] = res.product;
+          const app = getApp();
+          if (app && typeof app.upsertProduct === 'function') app.upsertProduct(res.product);
+          if (state.openModal === 'dashboard') rerenderAll();
+          toast(L().savedOk, 'success');
+        }
+      } catch (err) {
+        toast(errMsg(err), 'error');
       }
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    });
   }
 
   async function saveProductForm() {
     const btn = document.getElementById('ysEdSaveBtn');
     const p = state.editorProduct;
     if (!p) return;
-    const model3dVal = document.getElementById('ysEdModel3d')?.value || '';
-    const customGlb = document.getElementById('ysEdGlbPath')?.value || '';
-    const glbPath = customGlb || (model3dVal ? `OPTIMIZED/avize${model3dVal}.glb` : null);
-    const payload = {
-      sku: document.getElementById('ysEdSku')?.value || '',
-      category: document.getElementById('ysEdCat')?.value || 'crystal',
-      image: document.getElementById('ysEdImg')?.value || '',
-      model3d: customGlb ? null : (model3dVal || null),
-      glbPath,
-      price: document.getElementById('ysEdPrice')?.value || '',
-      old_price: document.getElementById('ysEdOldPrice')?.value || '',
-      on_sale: Boolean(document.getElementById('ysEdOnSale')?.checked),
-      discount_percent: Boolean(document.getElementById('ysEdOnSale')?.checked)
-        ? (parseInt(document.getElementById('ysEdSalePctNum')?.value || '0', 10) || 0)
-        : 0,
-      power: document.getElementById('ysEdPower')?.value || '',
-      dimensions: document.getElementById('ysEdDim')?.value || '',
-      area: document.getElementById('ysEdArea')?.value || '',
-      weight: document.getElementById('ysEdWeight')?.value || '',
-      drop_range: document.getElementById('ysEdDrop')?.value || '',
-      gallery: Array.from(document.querySelectorAll('#ysEdGalleryList [data-gal-url]')).map((el) => el.getAttribute('data-gal-url')).filter(Boolean),
-      rooms: Array.isArray(p.rooms) ? p.rooms : [],
-      ceiling_type: p.ceiling_type && typeof p.ceiling_type === 'object' ? p.ceiling_type : { tm: '', ru: '', en: '' },
-      control: p.control && typeof p.control === 'object' ? p.control : { tm: '', ru: '', en: '' },
-      warranty: p.warranty && typeof p.warranty === 'object' ? p.warranty : { tm: '', ru: '', en: '' },
-      in_stock: Boolean(document.getElementById('ysEdStock')?.checked),
-      featured: Boolean(document.getElementById('ysEdFeatured')?.checked),
-      contain: Boolean(document.getElementById('ysEdContain')?.checked),
-      name: {
-        tm: document.getElementById('ysEdNameTm')?.value || '',
-        ru: document.getElementById('ysEdNameRu')?.value || '',
-        en: document.getElementById('ysEdNameEn')?.value || '',
-      },
-      material: {
-        tm: document.getElementById('ysEdMatTm')?.value || '',
-        ru: document.getElementById('ysEdMatRu')?.value || '',
-        en: document.getElementById('ysEdMatEn')?.value || '',
-      },
-      desc: {
-        tm: document.getElementById('ysEdDescTm')?.value || '',
-        ru: document.getElementById('ysEdDescRu')?.value || '',
-        en: document.getElementById('ysEdDescEn')?.value || '',
-      },
-    };
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = L().saving;
-    }
-    try {
-      const url = p.id ? `/api/admin/products/${encodeURIComponent(p.id)}` : '/api/admin/products';
-      const method = p.id ? 'PUT' : 'POST';
-      const res = await api(url, { method, json: payload });
-      const saved = res.product;
-      const app = getApp();
-      if (app && typeof app.upsertProduct === 'function') app.upsertProduct(saved);
-      const idx = state.products.findIndex((item) => item.id === saved.id);
-      if (idx === -1) state.products.unshift(saved);
-      else state.products[idx] = saved;
-      state.editorProduct = null;
-      rerenderAll();
-      toast(L().savedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = L().save;
+    await runOnce('save-product', btn, async () => {
+      const model3dVal = document.getElementById('ysEdModel3d')?.value || '';
+      const customGlb = document.getElementById('ysEdGlbPath')?.value || '';
+      const glbPath = customGlb || (model3dVal ? `OPTIMIZED/avize${model3dVal}.glb` : null);
+      const readI18n3 = (tmId, ruId, enId, fallback) => {
+        const fb = fallback && typeof fallback === 'object' ? fallback : { tm: '', ru: '', en: '' };
+        const tmEl = document.getElementById(tmId);
+        const ruEl = document.getElementById(ruId);
+        const enEl = document.getElementById(enId);
+        return {
+          tm: tmEl ? tmEl.value : (fb.tm || ''),
+          ru: ruEl ? ruEl.value : (fb.ru || ''),
+          en: enEl ? enEl.value : (fb.en || ''),
+        };
+      };
+      const roomsChecked = Array.from(document.querySelectorAll('[data-ed-room]:checked'))
+        .map((el) => el.getAttribute('data-ed-room'))
+        .filter(Boolean);
+      const payload = {
+        sku: document.getElementById('ysEdSku')?.value || '',
+        category: document.getElementById('ysEdCat')?.value || 'crystal',
+        image: document.getElementById('ysEdImg')?.value || '',
+        model3d: customGlb ? null : (model3dVal || null),
+        glbPath,
+        price: document.getElementById('ysEdPrice')?.value || '',
+        old_price: document.getElementById('ysEdOldPrice')?.value || '',
+        on_sale: Boolean(document.getElementById('ysEdOnSale')?.checked),
+        discount_percent: Boolean(document.getElementById('ysEdOnSale')?.checked)
+          ? (parseInt(document.getElementById('ysEdSalePctNum')?.value || '0', 10) || 0)
+          : 0,
+        power: document.getElementById('ysEdPower')?.value || '',
+        dimensions: document.getElementById('ysEdDim')?.value || '',
+        area: document.getElementById('ysEdArea')?.value || '',
+        weight: document.getElementById('ysEdWeight')?.value || '',
+        drop_range: document.getElementById('ysEdDrop')?.value || '',
+        gallery: Array.from(document.querySelectorAll('#ysEdGalleryList [data-gal-url]')).map((el) => el.getAttribute('data-gal-url')).filter(Boolean).slice(0, 8),
+        rooms: roomsChecked,
+        ceiling_type: readI18n3('ysEdCeilTm', 'ysEdCeilRu', 'ysEdCeilEn', p.ceiling_type),
+        control: readI18n3('ysEdCtrlTm', 'ysEdCtrlRu', 'ysEdCtrlEn', p.control),
+        warranty: readI18n3('ysEdWarrTm', 'ysEdWarrRu', 'ysEdWarrEn', p.warranty),
+        in_stock: Boolean(document.getElementById('ysEdStock')?.checked),
+        featured: Boolean(document.getElementById('ysEdFeatured')?.checked),
+        contain: Boolean(document.getElementById('ysEdContain')?.checked),
+        name: readI18n3('ysEdNameTm', 'ysEdNameRu', 'ysEdNameEn', p.name),
+        material: readI18n3('ysEdMatTm', 'ysEdMatRu', 'ysEdMatEn', p.material),
+        desc: readI18n3('ysEdDescTm', 'ysEdDescRu', 'ysEdDescEn', p.desc),
+      };
+      if (p.id && typeof p._updated_at === 'number') {
+        payload.expected_updated_at = p._updated_at;
       }
-    }
+      if (btn) btn.textContent = L().saving;
+      try {
+        const url = p.id ? `/api/admin/products/${encodeURIComponent(p.id)}` : '/api/admin/products';
+        const method = p.id ? 'PUT' : 'POST';
+        const res = await api(url, { method, json: payload });
+        const saved = res.product;
+        const usedUrls = new Set([saved.image, saved.glbPath].concat(saved.gallery || []).filter(Boolean));
+        const unusedTemp = state.pendingEditorUploads.filter((u) => !usedUrls.has(u));
+        if (unusedTemp.length) discardPendingUploads(unusedTemp);
+        state.pendingEditorUploads = [];
+        state.editorDirty = false;
+        const app = getApp();
+        if (app && typeof app.upsertProduct === 'function') app.upsertProduct(saved);
+        const idx = state.products.findIndex((item) => item.id === saved.id);
+        if (idx === -1) state.products.unshift(saved);
+        else state.products[idx] = saved;
+        state.editorProduct = null;
+        rerenderAll();
+        toast(L().savedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+        if (err && err.error === 'conflict_modified') {
+          api('/api/admin/products').then((fresh) => {
+            if (fresh && Array.isArray(fresh.products)) {
+              state.products = fresh.products;
+              const match = fresh.products.find((item) => item.id === p.id);
+              if (match && state.editorProduct && state.editorProduct.id === p.id) {
+                state.editorProduct._updated_at = match._updated_at;
+              }
+            }
+          }).catch(() => {});
+        }
+        if (btn && btn.isConnected) btn.textContent = L().save;
+      }
+    });
   }
 
   function syncEditor3dUi() {
@@ -3578,13 +4167,46 @@
     if (clearBtn) clearBtn.hidden = !hasAny;
     if (uploadText) {
       const limitMb = (state.features.limits && state.features.limits.model_mb) || 50;
-      uploadText.textContent = `${hasAny ? t.replaceGlb : t.uploadGlb} (max ${limitMb} MB)`;
+      uploadText.textContent = `${hasAny ? t.replaceGlb : t.uploadGlb} (${t.maxMbPrefix} ${limitMb} MB)`;
     }
     if (restoreBtn) {
       const hadOrig = Boolean(origModel || origGlb);
       const changedFromOrig = curModel !== origModel || curGlb !== origGlb;
       restoreBtn.hidden = !(hadOrig && changedFromOrig);
     }
+  }
+
+  function mountUploadProgress(anchorEl) {
+    if (!anchorEl || !anchorEl.parentNode) {
+      return { setPct() {}, setCancel() {}, remove() {} };
+    }
+    const t = L();
+    const wrap = document.createElement('span');
+    wrap.className = 'ys-adm-upload-prog';
+    wrap.innerHTML = `<span class="ys-adm-upload-bar"><span class="ys-adm-upload-bar__fill"></span></span><span class="ys-adm-upload-pct">0%</span><button type="button" class="ys-adm-upload-cancel">${esc(t.uploadCancel)}</button>`;
+    const fill = wrap.querySelector('.ys-adm-upload-bar__fill');
+    const pctEl = wrap.querySelector('.ys-adm-upload-pct');
+    const cancelBtn = wrap.querySelector('.ys-adm-upload-cancel');
+    let cancelFn = null;
+    cancelBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof cancelFn === 'function') cancelFn();
+    });
+    anchorEl.parentNode.insertBefore(wrap, anchorEl.nextSibling);
+    return {
+      setPct(pct) {
+        const clean = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+        if (fill) fill.style.width = `${clean}%`;
+        if (pctEl) pctEl.textContent = `${clean}%`;
+      },
+      setCancel(fn) {
+        cancelFn = fn;
+      },
+      remove() {
+        if (wrap.isConnected) wrap.remove();
+      },
+    };
   }
 
   async function replaceProduct3dFromRow(input) {
@@ -3598,173 +4220,200 @@
       toast(errMsg({ error: 'file_too_large', max_mb: limitMb }), 'error');
       return;
     }
-    const labelEl = input.closest('label');
-    if (labelEl) {
-      labelEl.style.pointerEvents = 'none';
-      labelEl.style.opacity = '0.6';
-    }
-    try {
-      const up = await uploadFile('model', file);
-      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
-        method: 'PATCH',
-        json: { model3d: null, glbPath: up.url },
-      });
-      if (res && res.product) {
-        applyLocalProductsUpdate([res.product]);
-        rerenderAll();
-        toast(L().modelReplacedOk, 'success');
+    await runOnce(`row-3d:${productId}`, null, async () => {
+      const labelEl = input.closest('label');
+      if (labelEl) {
+        labelEl.style.pointerEvents = 'none';
+        labelEl.style.opacity = '0.6';
       }
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    } finally {
-      if (labelEl && labelEl.isConnected) {
-        labelEl.style.pointerEvents = '';
-        labelEl.style.opacity = '';
+      const prog = mountUploadProgress(labelEl);
+      let uploadedUrl = null;
+      try {
+        const up = await uploadFile('model', file, {
+          onProgress: (pct) => prog.setPct(pct),
+          onCancelReady: (fn) => prog.setCancel(fn),
+        });
+        uploadedUrl = up.url;
+        const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
+          method: 'PATCH',
+          json: { model3d: null, glbPath: up.url },
+        });
+        uploadedUrl = null;
+        if (res && res.product) {
+          applyLocalProductsUpdate([res.product]);
+          rerenderAll();
+          toast(L().modelReplacedOk, 'success');
+        }
+      } catch (err) {
+        if (uploadedUrl) discardPendingUploads([uploadedUrl]);
+        toast(errMsg(err), err && err.error === 'upload_aborted' ? 'info' : 'error');
+      } finally {
+        prog.remove();
+        if (labelEl && labelEl.isConnected) {
+          labelEl.style.pointerEvents = '';
+          labelEl.style.opacity = '';
+        }
       }
-    }
+    });
   }
 
   async function deleteProduct3dConfirmed(productId) {
-    try {
-      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
-        method: 'PATCH',
-        json: { model3d: null, glbPath: null },
-      });
-      if (res && res.product) {
-        applyLocalProductsUpdate([res.product]);
-        rerenderAll();
-        toast(L().modelRemovedOk, 'success');
+    await runOnce(`del-3d:${productId}`, null, async () => {
+      try {
+        const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
+          method: 'PATCH',
+          json: { model3d: null, glbPath: null },
+        });
+        if (res && res.product) {
+          applyLocalProductsUpdate([res.product]);
+          rerenderAll();
+          toast(L().modelRemovedOk, 'success');
+        }
+      } catch (err) {
+        toast(errMsg(err), 'error');
       }
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    });
   }
 
   async function deleteProductConfirmed(productId) {
-    try {
-      await api(`/api/admin/products/${encodeURIComponent(productId)}`, { method: 'DELETE' });
-      state.products = state.products.filter((p) => p.id !== productId);
-      const app = getApp();
-      if (app && typeof app.removeProduct === 'function') app.removeProduct(productId);
-      rerenderAll();
-      toast(L().savedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    }
+    await runOnce(`del-prod:${productId}`, null, async () => {
+      try {
+        await api(`/api/admin/products/${encodeURIComponent(productId)}`, { method: 'DELETE' });
+        state.products = state.products.filter((p) => p.id !== productId);
+        const app = getApp();
+        if (app && typeof app.removeProduct === 'function') app.removeProduct(productId);
+        rerenderAll();
+        toast(L().savedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+      }
+    });
   }
 
   async function translateProductFields(btn) {
-    const fields = [
-      { tm: 'ysEdNameTm', ru: 'ysEdNameRu', en: 'ysEdNameEn', kind: 'name' },
-      { tm: 'ysEdMatTm', ru: 'ysEdMatRu', en: 'ysEdMatEn', kind: 'material' },
-      { tm: 'ysEdDescTm', ru: 'ysEdDescRu', en: 'ysEdDescEn', kind: 'desc' },
-    ];
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = L().aiTranslating;
-    }
-    try {
-      await Promise.all(fields.map(async (f) => {
-        const src = (document.getElementById(f.tm)?.value || '').trim();
-        if (!src) return;
-        const res = await api('/api/admin/translate', {
-          method: 'POST',
-          json: { text: src, source: 'tm', targets: ['ru', 'en'], kind: f.kind },
-        });
-        const tr = res.translations || {};
-        const ruEl = document.getElementById(f.ru);
-        const enEl = document.getElementById(f.en);
-        if (ruEl && tr.ru) ruEl.value = tr.ru;
-        if (enEl && tr.en) enEl.value = tr.en;
-      }));
-      toast(L().translatedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = L().aiTranslate;
+    await runOnce('ai-prod', btn, async () => {
+      const fields = [
+        { tm: 'ysEdNameTm', ru: 'ysEdNameRu', en: 'ysEdNameEn', kind: 'name' },
+        { tm: 'ysEdMatTm', ru: 'ysEdMatRu', en: 'ysEdMatEn', kind: 'material' },
+        { tm: 'ysEdDescTm', ru: 'ysEdDescRu', en: 'ysEdDescEn', kind: 'desc' },
+        { tm: 'ysEdCeilTm', ru: 'ysEdCeilRu', en: 'ysEdCeilEn', kind: 'text' },
+        { tm: 'ysEdCtrlTm', ru: 'ysEdCtrlRu', en: 'ysEdCtrlEn', kind: 'text' },
+        { tm: 'ysEdWarrTm', ru: 'ysEdWarrRu', en: 'ysEdWarrEn', kind: 'text' },
+      ];
+      if (btn) btn.textContent = L().aiTranslating;
+      try {
+        await Promise.all(fields.map(async (f) => {
+          const src = (document.getElementById(f.tm)?.value || '').trim();
+          if (!src) return;
+          const res = await api('/api/admin/translate', {
+            method: 'POST',
+            json: { text: src, source: 'tm', targets: ['ru', 'en'], kind: f.kind },
+          });
+          const tr = res.translations || {};
+          const ruEl = document.getElementById(f.ru);
+          const enEl = document.getElementById(f.en);
+          if (ruEl && tr.ru) ruEl.value = tr.ru;
+          if (enEl && tr.en) enEl.value = tr.en;
+        }));
+        state.editorDirty = true;
+        toast(L().translatedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+      } finally {
+        if (btn && btn.isConnected) btn.textContent = L().aiTranslate;
       }
-    }
+    });
   }
 
   async function translateSiteGroup(prefix, btn) {
     const src = (document.getElementById(`ysSet_${prefix}_tm`)?.value || '').trim();
     if (!src) return;
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = L().aiTranslating;
-    }
-    try {
-      const res = await api('/api/admin/translate', {
-        method: 'POST',
-        json: { text: src, source: 'tm', targets: ['ru', 'en'], kind: 'text' },
-      });
-      const tr = res.translations || {};
-      const ruEl = document.getElementById(`ysSet_${prefix}_ru`);
-      const enEl = document.getElementById(`ysSet_${prefix}_en`);
-      if (ruEl && tr.ru) ruEl.value = tr.ru;
-      if (enEl && tr.en) enEl.value = tr.en;
-      toast(L().translatedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = L().aiTranslate;
+    await runOnce(`ai-site:${prefix}`, btn, async () => {
+      if (btn) btn.textContent = L().aiTranslating;
+      try {
+        const res = await api('/api/admin/translate', {
+          method: 'POST',
+          json: { text: src, source: 'tm', targets: ['ru', 'en'], kind: 'text' },
+        });
+        const tr = res.translations || {};
+        const ruEl = document.getElementById(`ysSet_${prefix}_ru`);
+        const enEl = document.getElementById(`ysSet_${prefix}_en`);
+        if (ruEl && tr.ru) ruEl.value = tr.ru;
+        if (enEl && tr.en) enEl.value = tr.en;
+        state.siteDirty = true;
+        toast(L().translatedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+      } finally {
+        if (btn && btn.isConnected) btn.textContent = L().aiTranslate;
       }
-    }
+    });
   }
 
   async function saveSiteForm() {
     const btn = document.getElementById('ysAdmSiteSaveBtn');
-    const readI18n = (prefix) => ({
-      tm: document.getElementById(`ysSet_${prefix}_tm`)?.value || '',
-      ru: document.getElementById(`ysSet_${prefix}_ru`)?.value || '',
-      en: document.getElementById(`ysSet_${prefix}_en`)?.value || '',
+    await runOnce('save-site', btn, async () => {
+      const readI18n = (prefix) => ({
+        tm: document.getElementById(`ysSet_${prefix}_tm`)?.value || '',
+        ru: document.getElementById(`ysSet_${prefix}_ru`)?.value || '',
+        en: document.getElementById(`ysSet_${prefix}_en`)?.value || '',
+      });
+      const payload = {
+        phone: document.getElementById('ysSetPhone')?.value || '',
+        whatsapp: document.getElementById('ysSetWa')?.value || '',
+        instagram: document.getElementById('ysSetIg')?.value || '',
+        telegram: document.getElementById('ysSetTg')?.value || '',
+        imo: document.getElementById('ysSetImo')?.value || '',
+        email: document.getElementById('ysSetEmail')?.value || '',
+        address: readI18n('address'),
+        showroom_unit: readI18n('showroom_unit'),
+        hours: readI18n('hours'),
+        delivery_note: readI18n('delivery_note'),
+        payment_note: readI18n('payment_note'),
+        banner_badge: readI18n('banner_badge'),
+        banner_title: readI18n('banner_title'),
+        banner_accent: readI18n('banner_accent'),
+        banner_desc: readI18n('banner_desc'),
+        hero_video: document.getElementById('ysSetVideo')?.value || 'assets/videos/showroom.mp4',
+        hero_poster: document.getElementById('ysSetPoster')?.value || 'assets/images/atelier-film-poster.jpg',
+        atelier_image: document.getElementById('ysSetAtelier')?.value || 'assets/images/atelier-architecture.jpg',
+      };
+      if (state.settingsVersion !== null) {
+        payload.expected_version = state.settingsVersion;
+      }
+      if (btn) btn.textContent = L().saving;
+      try {
+        const res = await api('/api/admin/settings', { method: 'PUT', json: payload });
+        state.settings = res.settings;
+        if (res.version) state.settingsVersion = res.version;
+        const usedUrls = new Set([res.settings.hero_video, res.settings.hero_poster, res.settings.atelier_image].filter(Boolean));
+        const unusedTemp = state.pendingSiteUploads.filter((u) => !usedUrls.has(u));
+        if (unusedTemp.length) discardPendingUploads(unusedTemp);
+        state.pendingSiteUploads = [];
+        state.siteDirty = false;
+        const app = getApp();
+        if (app && typeof app.applySiteSettings === 'function') {
+          app.applySiteSettings(res.settings);
+        } else {
+          window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: res.settings }));
+        }
+        toast(L().savedOk, 'success');
+      } catch (err) {
+        toast(errMsg(err), 'error');
+        if (err && err.error === 'conflict_modified') {
+          api('/api/admin/settings').then((fresh) => {
+            if (fresh && fresh.settings) {
+              state.settings = fresh.settings;
+              state.settingsVersion = fresh.version || '0';
+              state.siteDirty = false;
+              rerenderAll();
+            }
+          }).catch(() => {});
+        }
+      } finally {
+        if (btn && btn.isConnected) btn.textContent = L().save;
+      }
     });
-    const payload = {
-      phone: document.getElementById('ysSetPhone')?.value || '',
-      whatsapp: document.getElementById('ysSetWa')?.value || '',
-      instagram: document.getElementById('ysSetIg')?.value || '',
-      telegram: document.getElementById('ysSetTg')?.value || '',
-      imo: document.getElementById('ysSetImo')?.value || '',
-      email: document.getElementById('ysSetEmail')?.value || '',
-      address: readI18n('address'),
-      showroom_unit: readI18n('showroom_unit'),
-      hours: readI18n('hours'),
-      delivery_note: readI18n('delivery_note'),
-      payment_note: readI18n('payment_note'),
-      banner_badge: readI18n('banner_badge'),
-      banner_title: readI18n('banner_title'),
-      banner_accent: readI18n('banner_accent'),
-      banner_desc: readI18n('banner_desc'),
-      hero_video: document.getElementById('ysSetVideo')?.value || 'assets/videos/showroom.mp4',
-      hero_poster: document.getElementById('ysSetPoster')?.value || 'assets/images/atelier-film-poster.jpg',
-      atelier_image: document.getElementById('ysSetAtelier')?.value || 'assets/images/atelier-architecture.jpg',
-    };
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = L().saving;
-    }
-    try {
-      const res = await api('/api/admin/settings', { method: 'PUT', json: payload });
-      state.settings = res.settings;
-      const app = getApp();
-      if (app && typeof app.applySiteSettings === 'function') {
-        app.applySiteSettings(res.settings);
-      } else {
-        window.dispatchEvent(new CustomEvent('yagty:settingschange', { detail: res.settings }));
-      }
-      toast(L().savedOk, 'success');
-    } catch (err) {
-      toast(errMsg(err), 'error');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = L().save;
-      }
-    }
   }
 
   async function handleFileUpload(input) {
@@ -3772,6 +4421,13 @@
     const file = input.files && input.files[0];
     input.value = '';
     if (!file || !target) return;
+    if (target === 'prod-gallery') {
+      const existingCount = document.querySelectorAll('#ysEdGalleryList [data-gal-url]').length;
+      if (existingCount >= 8) {
+        toast(L().err.gallery_limit, 'error');
+        return;
+      }
+    }
     const kindMap = {
       'prod-image': 'image',
       'prod-gallery': 'image',
@@ -3793,9 +4449,20 @@
       labelEl.style.pointerEvents = 'none';
       labelEl.style.opacity = '0.6';
     }
+    const prog = mountUploadProgress(labelEl);
     try {
-      const res = await uploadFile(kind, file);
+      const res = await uploadFile(kind, file, {
+        onProgress: (pct) => prog.setPct(pct),
+        onCancelReady: (fn) => prog.setCancel(fn),
+      });
       const url = res.url;
+      if (target === 'prod-image' || target === 'prod-gallery' || target === 'prod-model') {
+        state.pendingEditorUploads.push(url);
+        state.editorDirty = true;
+      } else {
+        state.pendingSiteUploads.push(url);
+        state.siteDirty = true;
+      }
       if (target === 'prod-image') {
         const valEl = document.getElementById('ysEdImg');
         const pathEl = document.getElementById('ysEdImgPath');
@@ -3844,8 +4511,9 @@
       }
       toast(L().uploadedOk, 'success');
     } catch (err) {
-      toast(errMsg(err), 'error');
+      toast(errMsg(err), err && err.error === 'upload_aborted' ? 'info' : 'error');
     } finally {
+      prog.remove();
       if (labelEl && labelEl.isConnected) {
         labelEl.style.pointerEvents = '';
         labelEl.style.opacity = '';
@@ -3935,13 +4603,13 @@
 
       // Backdrop tıklama -> sadece backdrop'ın kendisiyse kapat
       if (e.target.classList.contains('ys-adm-backdrop')) {
-        closeLayer(e.target.getAttribute('data-adm-close'));
+        closeLayer(e.target.getAttribute('data-adm-close'), { fromBackdrop: true });
         return;
       }
 
       const closeBtn = e.target.closest('.ys-adm-close, [data-adm-close]:not(.ys-adm-backdrop)');
       if (closeBtn) {
-        closeLayer(closeBtn.getAttribute('data-adm-close'));
+        closeLayer(closeBtn.getAttribute('data-adm-close'), { fromBackdrop: false });
         return;
       }
 
@@ -3986,7 +4654,18 @@
 
       const tabBtn = e.target.closest('[data-adm-tab]');
       if (tabBtn) {
-        openDashboard(tabBtn.getAttribute('data-adm-tab'));
+        const nextTab = tabBtn.getAttribute('data-adm-tab');
+        if (state.activeTab === 'site' && nextTab !== 'site' && state.siteDirty) {
+          askConfirm(L().confirmDiscardChanges, () => {
+            abortActiveUploads();
+            discardPendingUploads(state.pendingSiteUploads);
+            state.pendingSiteUploads = [];
+            state.siteDirty = false;
+            openDashboard(nextTab);
+          }, L().confirmDiscardBtn);
+        } else {
+          openDashboard(nextTab);
+        }
         return;
       }
 
@@ -4051,7 +4730,7 @@
 
       const salePresetBtn = e.target.closest('[data-sale-preset]');
       if (salePresetBtn && state.saleModal) {
-        const pct = Math.max(1, Math.min(90, Number(salePresetBtn.getAttribute('data-sale-preset')) || 15));
+        const pct = Math.max(1, Math.min(95, Number(salePresetBtn.getAttribute('data-sale-preset')) || 15));
         state.saleModal.percent = pct;
         if (state.saleModal.mode === 'single') {
           state.saleModal.salePriceNum = computeDiscountedNum(state.saleModal.basePriceNum, pct, state.saleModal.roundStep);
@@ -4119,6 +4798,7 @@
         const selEl = document.getElementById('ysEdModel3d');
         if (pathEl) pathEl.value = '';
         if (selEl) selEl.value = '';
+        state.editorDirty = true;
         syncEditor3dUi();
         return;
       }
@@ -4130,6 +4810,7 @@
         const selEl = document.getElementById('ysEdModel3d');
         if (pathEl) pathEl.value = origGlb;
         if (selEl) selEl.value = origGlb ? '' : origModel;
+        state.editorDirty = true;
         syncEditor3dUi();
         return;
       }
@@ -4137,6 +4818,7 @@
       const remGalBtn = e.target.closest('[data-adm-remove-gal]');
       if (remGalBtn) {
         remGalBtn.closest('.ys-adm-gal-item')?.remove();
+        state.editorDirty = true;
         return;
       }
 
@@ -4155,6 +4837,7 @@
       const resetMediaBtn = e.target.closest('[data-adm-reset-media]');
       if (resetMediaBtn) {
         const which = resetMediaBtn.getAttribute('data-adm-reset-media');
+        state.siteDirty = true;
         if (which === 'video') {
           const def = 'assets/videos/showroom.mp4';
           document.getElementById('ysSetVideo').value = def;
@@ -4174,6 +4857,28 @@
         return;
       }
 
+      const testMailBtn = e.target.closest('[data-adm-test-mail]');
+      if (testMailBtn) {
+        runOnce('test-mail', testMailBtn, async () => {
+          const origTxt = testMailBtn.textContent;
+          testMailBtn.textContent = L().mailTesting;
+          try {
+            const res = await api('/api/admin/test-mail', { method: 'POST', json: {} });
+            if (res && res.diagnostics && state.features) state.features.mail = res.diagnostics;
+            toast(`${L().mailTestOk} (${String(res.provider || '').toUpperCase()})`, 'success');
+            rerenderAll();
+          } catch (err) {
+            if (err && err.diagnostics && state.features) state.features.mail = err.diagnostics;
+            const detail = err && err.reason ? `${errMsg(err)}: ${err.reason}` : errMsg(err);
+            toast(detail, 'error');
+            rerenderAll();
+          } finally {
+            if (testMailBtn.isConnected) testMailBtn.textContent = origTxt;
+          }
+        });
+        return;
+      }
+
       // 3 Admin Bölmesi ve Bekleyen Cihaz Onayları (Müdür)
       const assignSlotBtn = e.target.closest('[data-adm-assign-slot]');
       if (assignSlotBtn) {
@@ -4188,12 +4893,14 @@
         const slotNum = Number(freezeSlotBtn.getAttribute('data-adm-freeze-slot'));
         const nextFrozen = freezeSlotBtn.getAttribute('data-frozen') === '1';
         const doFreeze = () => {
-          api(`/api/admin/slots/${slotNum}/freeze`, { method: 'POST', json: { frozen: nextFrozen } })
-            .then(() => {
-              toast(nextFrozen ? L().frozenOk : L().unfrozenOk, 'success');
-              return loadTabData('slots');
-            })
-            .catch((err) => toast(errMsg(err), 'error'));
+          runOnce(`freeze-slot:${slotNum}`, freezeSlotBtn, () =>
+            api(`/api/admin/slots/${slotNum}/freeze`, { method: 'POST', json: { frozen: nextFrozen } })
+              .then(() => {
+                toast(nextFrozen ? L().frozenOk : L().unfrozenOk, 'success');
+                return loadTabData('slots');
+              })
+              .catch((err) => toast(errMsg(err), 'error'))
+          );
         };
         if (nextFrozen) {
           askConfirm(L().confirmFreezeSlot, doFreeze, L().freezeBtn);
@@ -4218,12 +4925,14 @@
       if (fireSlotBtn) {
         const slotNum = Number(fireSlotBtn.getAttribute('data-adm-fire-slot'));
         askConfirm(L().confirmFireSlot, () => {
-          api(`/api/admin/slots/${slotNum}/fire`, { method: 'POST' })
-            .then(() => {
-              toast(L().firedOk, 'success');
-              return loadTabData('slots');
-            })
-            .catch((err) => toast(errMsg(err), 'error'));
+          runOnce(`fire-slot:${slotNum}`, null, () =>
+            api(`/api/admin/slots/${slotNum}/fire`, { method: 'POST' })
+              .then(() => {
+                toast(L().firedOk, 'success');
+                return loadTabData('slots');
+              })
+              .catch((err) => toast(errMsg(err), 'error'))
+          );
         }, L().fireBtn);
         return;
       }
@@ -4233,20 +4942,18 @@
         const reqId = approveReqBtn.getAttribute('data-adm-approve-req');
         const selEl = rootEl.querySelector(`[data-adm-req-slot="${CSS.escape(reqId)}"]`);
         const slotNumber = selEl ? Number(selEl.value) : null;
-        approveReqBtn.disabled = true;
-        api(`/api/admin/requests/${encodeURIComponent(reqId)}/approve`, {
-          method: 'POST',
-          json: slotNumber ? { slot_number: slotNumber } : {},
-        })
-          .then(() => {
-            delete state.pendingSlotChoices[reqId];
-            toast(L().approvedOk, 'success');
-            return loadTabData('slots');
+        runOnce(`approve-req:${reqId}`, approveReqBtn, () =>
+          api(`/api/admin/requests/${encodeURIComponent(reqId)}/approve`, {
+            method: 'POST',
+            json: slotNumber ? { slot_number: slotNumber } : {},
           })
-          .catch((err) => {
-            approveReqBtn.disabled = false;
-            toast(errMsg(err), 'error');
-          });
+            .then(() => {
+              delete state.pendingSlotChoices[reqId];
+              toast(L().approvedOk, 'success');
+              return loadTabData('slots');
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
         return;
       }
 
@@ -4254,41 +4961,49 @@
       if (rejectReqBtn) {
         const reqId = rejectReqBtn.getAttribute('data-adm-reject-req');
         askConfirm(L().confirmRejectRequest, () => {
-          api(`/api/admin/requests/${encodeURIComponent(reqId)}/reject`, { method: 'POST' })
-            .then(() => {
-              delete state.pendingSlotChoices[reqId];
-              toast(L().rejectedOk, 'info');
-              return loadTabData('slots');
-            })
-            .catch((err) => toast(errMsg(err), 'error'));
+          runOnce(`reject-req:${reqId}`, null, () =>
+            api(`/api/admin/requests/${encodeURIComponent(reqId)}/reject`, { method: 'POST' })
+              .then(() => {
+                delete state.pendingSlotChoices[reqId];
+                toast(L().rejectedOk, 'info');
+                return loadTabData('slots');
+              })
+              .catch((err) => toast(errMsg(err), 'error'))
+          );
         }, L().rejectBtn);
         return;
       }
 
       // Müdür cihaz kilitleme (ilk kurulumda gerekirse)
-      if (e.target.closest('[data-adm-trust-now]')) {
-        api('/api/admin/devices/trust-current', { method: 'POST' })
-          .then(() => {
-            state.trustedDevice = true;
-            toast(L().deviceTrustedOk, 'success');
-            return loadTabData('account');
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
+      const trustNowBtn = e.target.closest('[data-adm-trust-now]');
+      if (trustNowBtn) {
+        runOnce('trust-now', trustNowBtn, () =>
+          api('/api/admin/devices/trust-current', { method: 'POST' })
+            .then(() => {
+              state.trustedDevice = true;
+              toast(L().deviceTrustedOk, 'success');
+              return loadTabData('account');
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
         return;
       }
 
       // İşlem kaydı daha fazla yükle
-      if (e.target.closest('[data-adm-audit-more]')) {
+      const auditMoreBtn = e.target.closest('[data-adm-audit-more]');
+      if (auditMoreBtn) {
         const last = state.audit[state.audit.length - 1];
         if (!last) return;
-        api(`/api/admin/audit?limit=50&before=${last.id}`)
-          .then((res) => {
-            const more = res.items || [];
-            state.audit = state.audit.concat(more);
-            state.auditHasMore = more.length >= 50;
-            rerenderAll();
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
+        runOnce('audit-more', auditMoreBtn, () =>
+          api(`/api/admin/audit?limit=50&before=${last.id}`)
+            .then((res) => {
+              const more = res.items || [];
+              state.audit = state.audit.concat(more);
+              state.auditHasMore = more.length >= 50;
+              rerenderAll();
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
         return;
       }
 
@@ -4332,13 +5047,16 @@
         const username = document.getElementById('ysSlotUName')?.value.trim() || '';
         const display_name = document.getElementById('ysSlotUDisp')?.value.trim() || '';
         const password = document.getElementById('ysSlotUPw')?.value || '';
-        api(`/api/admin/slots/${slotNum}/assign`, { method: 'POST', json: { username, display_name, password } })
-          .then(() => {
-            state.assignSlotNumber = null;
-            toast(L().savedOk, 'success');
-            return loadTabData('slots');
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        runOnce(`assign-slot:${slotNum}`, submitBtn, () =>
+          api(`/api/admin/slots/${slotNum}/assign`, { method: 'POST', json: { username, display_name, password } })
+            .then(() => {
+              state.assignSlotNumber = null;
+              toast(L().savedOk, 'success');
+              return loadTabData('slots');
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
       } else if (id === 'ysAdmEditUserForm' && state.editSlotData) {
         e.preventDefault();
         const slotNum = state.editSlotData.slot_number;
@@ -4346,13 +5064,16 @@
         const password = document.getElementById('ysEditUPw')?.value || '';
         const body = { display_name };
         if (password) body.password = password;
-        api(`/api/admin/slots/${slotNum}`, { method: 'PATCH', json: body })
-          .then(() => {
-            state.editSlotData = null;
-            toast(L().savedOk, 'success');
-            return loadTabData('slots');
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        runOnce(`edit-slot:${slotNum}`, submitBtn, () =>
+          api(`/api/admin/slots/${slotNum}`, { method: 'PATCH', json: body })
+            .then(() => {
+              state.editSlotData = null;
+              toast(L().savedOk, 'success');
+              return loadTabData('slots');
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
       } else if (id === 'ysAdmPwForm') {
         e.preventDefault();
         const cur = document.getElementById('ysPwCur')?.value || '';
@@ -4362,18 +5083,23 @@
           toast(L().err.pw_mismatch, 'error');
           return;
         }
-        api('/api/admin/password', { method: 'POST', json: { current: cur, new: nw } })
-          .then(() => {
-            e.target.reset();
-            toast(L().pwChangedOk, 'success');
-          })
-          .catch((err) => toast(errMsg(err), 'error'));
+        const submitBtn = document.getElementById('ysPwSubmit');
+        runOnce('change-pw', submitBtn, () =>
+          api('/api/admin/password', { method: 'POST', json: { current: cur, new: nw } })
+            .then(() => {
+              e.target.reset();
+              toast(L().pwChangedOk, 'success');
+            })
+            .catch((err) => toast(errMsg(err), 'error'))
+        );
       }
     });
 
     // Dosya seçimi & filtre değişiklikleri
     document.addEventListener('change', (e) => {
       if (!rootEl || !rootEl.contains(e.target)) return;
+      if (e.target.closest('#ysAdmProdForm')) state.editorDirty = true;
+      if (e.target.closest('#ysAdmSiteForm')) state.siteDirty = true;
       if (e.target.matches('[data-adm-upload-target]')) {
         handleFileUpload(e.target);
         return;
@@ -4430,6 +5156,8 @@
 
     document.addEventListener('input', (e) => {
       if (!rootEl || !rootEl.contains(e.target)) return;
+      if (e.target.closest('#ysAdmProdForm')) state.editorDirty = true;
+      if (e.target.closest('#ysAdmSiteForm')) state.siteDirty = true;
       if (e.target.id === 'ysAdmProdSearch') {
         state.productFilter.q = e.target.value;
         const pos = e.target.selectionStart;
@@ -4451,7 +5179,7 @@
       } else if ((e.target.id === 'ysSalePctSlider' || e.target.id === 'ysSalePctInput') && state.saleModal) {
         const raw = parseInt(e.target.value, 10);
         if (!Number.isFinite(raw)) return;
-        const pct = Math.max(1, Math.min(90, raw));
+        const pct = Math.max(1, Math.min(95, raw));
         state.saleModal.percent = pct;
         if (state.saleModal.mode === 'single') {
           state.saleModal.salePriceNum = computeDiscountedNum(state.saleModal.basePriceNum, pct, state.saleModal.roundStep);
@@ -4466,7 +5194,7 @@
         const cur = Math.max(0, parseInt(e.target.value, 10) || 0);
         state.saleModal.salePriceNum = cur;
         if (state.saleModal.basePriceNum > cur && cur > 0) {
-          state.saleModal.percent = Math.max(1, Math.min(90, Math.round(((state.saleModal.basePriceNum - cur) / state.saleModal.basePriceNum) * 100)));
+          state.saleModal.percent = Math.max(1, Math.min(95, Math.round(((state.saleModal.basePriceNum - cur) / state.saleModal.basePriceNum) * 100)));
         }
         syncSaleModalDom();
       } else if (e.target.id === 'ysEdSalePctRange' || e.target.id === 'ysEdSalePctNum') {
@@ -4505,18 +5233,63 @@
     });
   }
 
-  function closeLayer(layer) {
-    if (layer === 'confirm') state.confirmData = null;
-    else if (layer === 'sale') state.saleModal = null;
-    else if (layer === 'assignSlot') state.assignSlotNumber = null;
-    else if (layer === 'editAdmin') state.editSlotData = null;
-    else if (layer === 'editor') state.editorProduct = null;
-    else if (layer === 'login') {
+  function closeLayer(layer, opts) {
+    const fromBackdrop = Boolean(opts && opts.fromBackdrop);
+    if (layer === 'confirm') {
+      state.confirmData = null;
+    } else if (layer === 'sale') {
+      state.saleModal = null;
+    } else if (layer === 'assignSlot') {
+      state.assignSlotNumber = null;
+    } else if (layer === 'editAdmin') {
+      state.editSlotData = null;
+    } else if (layer === 'editor') {
+      if (state.editorDirty) {
+        askConfirm(L().confirmDiscardChanges, () => {
+          abortActiveUploads();
+          discardPendingUploads(state.pendingEditorUploads);
+          state.pendingEditorUploads = [];
+          state.editorDirty = false;
+          state.editorProduct = null;
+          rerenderAll();
+        }, L().confirmDiscardBtn);
+        return;
+      }
+      abortActiveUploads();
+      discardPendingUploads(state.pendingEditorUploads);
+      state.pendingEditorUploads = [];
+      state.editorProduct = null;
+    } else if (layer === 'login') {
+      if (state.loginStep === 'approval' && state.pendingReq) {
+        if (fromBackdrop) return;
+        askConfirm(L().confirmCancelApproval, () => {
+          cancelPendingRequest();
+          state.loginStep = 'creds';
+          state.challenge = null;
+          state.openModal = null;
+          rerenderAll();
+        }, L().cancel);
+        return;
+      }
       cancelPendingRequest();
       state.loginStep = 'creds';
       state.challenge = null;
       state.openModal = null;
     } else if (layer === 'dashboard') {
+      if (state.activeTab === 'site' && state.siteDirty) {
+        askConfirm(L().confirmDiscardChanges, () => {
+          abortActiveUploads();
+          discardPendingUploads(state.pendingSiteUploads);
+          state.pendingSiteUploads = [];
+          state.siteDirty = false;
+          state.openModal = null;
+          rerenderAll();
+        }, L().confirmDiscardBtn);
+        return;
+      }
+      abortActiveUploads();
+      discardPendingUploads(state.pendingSiteUploads);
+      state.pendingSiteUploads = [];
       state.openModal = null;
     }
     rerenderAll();

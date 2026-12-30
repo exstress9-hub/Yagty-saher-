@@ -7,7 +7,7 @@
   <meta name="description" content="Ýagty Şäher — Aşgabatda K9 optik kristal lýustralar, şampan altyny karkaslar, belent potolokly dubleks modeller we 3D interaktiw sergi." />
   <meta name="theme-color" content="#0c0b0a" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <script src="js/theme-init.js?v=20261228d"></script>
+  <script src="js/theme-init.js?v=20261230b"></script>
 
   <!-- Inline SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='12' fill='%230c0b0a'/%3E%3Ccircle cx='18' cy='18' r='14.5' stroke='%23D9BE89' stroke-opacity='0.45' stroke-width='1' fill='none'/%3E%3Cpath d='M18 7V11.5M12 14.5C12 12.8 14.5 11.5 18 11.5C21.5 11.5 24 12.8 24 14.5' stroke='%23EFE0C2' stroke-width='1.2' stroke-linecap='round' fill='none'/%3E%3Cpath d='M11.5 14.5H24.5L22.2 20H13.8L11.5 14.5Z' stroke='%23D9BE89' stroke-width='1.15' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M14.8 20L18 27.5L21.2 20' stroke='%23EFE0C2' stroke-width='1.15' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
@@ -57,16 +57,11 @@
     }
   </script>
 
-  <!-- Fonts: Editorial Display Serif (Instrument Serif + Cormorant Light) & Architectural Geometric Sans (DM Sans + Jost) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Self-hosted Fonts: Editorial Display Serif (Instrument Serif + Cormorant) & Architectural Geometric Sans (DM Sans + Jost) -->
+  <link rel="stylesheet" href="css/fonts.css?v=20261230b" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261230a" />
-  <link rel="stylesheet" href="css/admin-panel.css?v=20261230a" />
+  <link rel="stylesheet" href="css/style.css?v=20261230b" />
+  <link rel="stylesheet" href="css/admin-panel.css?v=20261230b" />
 
   <!-- Local Vendor Scripts -->
   <script defer src="js/vendor/three.min.js"></script>
@@ -77,10 +72,10 @@
   <script defer src="js/vendor/lucide.min.js"></script>
 
   <!-- Application Scripts -->
-  <script defer src="js/showroom-postfx.js"></script>
-  <script defer src="js/translations.js?v=20261230a"></script>
-  <script defer src="js/main.js?v=20261230a"></script>
-  <script defer src="js/admin-panel.js?v=20261230a"></script>
+  <script defer src="js/showroom-postfx.js?v=20261230b"></script>
+  <script defer src="js/translations.js?v=20261230b"></script>
+  <script defer src="js/main.js?v=20261230b"></script>
+  <script defer src="js/admin-panel.js?v=20261230c"></script>
 </head>
 <body>
   <!-- Zarif Mevsimsel Atmosfer Efekti (Kış: Seyrek Kristal Kar / Yaz: Sakin Altın Parıltı) -->
@@ -89,7 +84,9 @@
   <a href="#mainContent" class="skip-link" data-i18n="a11y.skipToContent">Mazmuna geçmek</a>
   <noscript>
     <div class="noscript-banner" role="status">
-      3D sergi we katalog süzgüçleri üçin brauzeriňizde JavaScript-i işlediň.
+      3D sergi we katalog süzgüçleri üçin brauzeriňizde JavaScript-i işlediň. ·
+      Включите JavaScript в браузере для 3D-шоурума и фильтров каталога. ·
+      Please enable JavaScript for the 3D showroom and catalog filters.
     </div>
   </noscript>
 
@@ -441,33 +438,33 @@
           <div class="catalog-filters" id="catalogFilters" role="tablist" aria-label="Kolleksiýa" data-i18n-aria="catalog.kicker">
             <button type="button" class="filter-pill is-active" data-category="all" role="tab" aria-selected="true">
               <span data-i18n="catalog.catAll">Hemmesi</span>
-              <span class="filter-pill__count" data-count-for="all">9</span>
+              <span class="filter-pill__count" data-count-for="all">—</span>
             </button>
             <button type="button" class="filter-pill filter-pill--highlight" data-category="3d" id="filterPill3d" role="tab" aria-selected="false">
               <i data-lucide="box"></i>
               <span data-i18n="catalog.cat3d">3D Modeller</span>
-              <span class="filter-pill__count" data-count-for="3d">9</span>
+              <span class="filter-pill__count" data-count-for="3d">—</span>
             </button>
             <button type="button" class="filter-pill filter-pill--sale" data-category="sale" id="filterPillSale" role="tab" aria-selected="false">
               <i data-lucide="percent"></i>
               <span data-i18n="catalog.catSale">Aksiýa</span>
-              <span class="filter-pill__count" data-count-for="sale">0</span>
+              <span class="filter-pill__count" data-count-for="sale">—</span>
             </button>
             <button type="button" class="filter-pill" data-category="crystal" role="tab" aria-selected="false">
               <span data-i18n="catalog.catCrystal">Kristal Lýustralar</span>
-              <span class="filter-pill__count" data-count-for="crystal">4</span>
+              <span class="filter-pill__count" data-count-for="crystal">—</span>
             </button>
             <button type="button" class="filter-pill" data-category="modern" role="tab" aria-selected="false">
               <span data-i18n="catalog.catModern">Döwrebap LED</span>
-              <span class="filter-pill__count" data-count-for="modern">1</span>
+              <span class="filter-pill__count" data-count-for="modern">—</span>
             </button>
             <button type="button" class="filter-pill" data-category="duplex" role="tab" aria-selected="false">
               <span data-i18n="catalog.catDuplex">Dubleks / Belent Potolok</span>
-              <span class="filter-pill__count" data-count-for="duplex">2</span>
+              <span class="filter-pill__count" data-count-for="duplex">—</span>
             </button>
             <button type="button" class="filter-pill" data-category="sconce" role="tab" aria-selected="false">
               <span data-i18n="catalog.catSconce">Diwar üçin BRA çyralar</span>
-              <span class="filter-pill__count" data-count-for="sconce">2</span>
+              <span class="filter-pill__count" data-count-for="sconce">—</span>
             </button>
           </div>
 
@@ -549,7 +546,7 @@
                 <span data-i18n="catalog.inStockOnly">Diňe stokda barlar</span>
               </label>
 
-              <span class="catalog-result-count" id="catalogResultCount" aria-live="polite">9 / 9</span>
+              <span class="catalog-result-count" id="catalogResultCount" aria-live="polite">—</span>
             </div>
           </div>
         </div>
@@ -992,8 +989,8 @@
                   <!-- Main Avenue: Halkalaýyn Street -->
                   <path id="ysHalkalayynPath" d="M-24 226 C96 196, 206 142, 320 124 C434 106, 538 122, 664 78" fill="none" stroke="url(#ysRoadGold)" stroke-width="4.5" stroke-linecap="round" />
                   <!-- Subtle cartography street & mall labels -->
-                  <text class="ys-map-label" x="62" y="192" transform="rotate(-17 62 192)">HALKALAÝYN KÖÇESI</text>
-                  <text class="ys-map-label ys-map-label--mall" x="320" y="176" text-anchor="middle">AÝDYŇ MEKAN BAZARY</text>
+                  <text class="ys-map-label" x="62" y="192" transform="rotate(-17 62 192)" data-ys-i18n="mapStreetLabel">HALKALAÝYN KÖÇESI</text>
+                  <text class="ys-map-label ys-map-label--mall" x="320" y="176" text-anchor="middle" data-ys-i18n="mapMallLabel">AÝDYŇ MEKAN BAZARY</text>
                   <!-- Ambient radial spotlight -->
                   <rect width="640" height="280" fill="url(#ysMapGlow)" />
                   <!-- Beacon rings centered on showroom -->
@@ -1560,6 +1557,6 @@
   </div>
 
   <!-- Core Scripts: Zarif Mevsimsel Efekt, Çok Dilli Metinler & Sade Kuyruk -->
-  <script defer src="js/atmosphere-and-faq.js?v=20261230a"></script>
+  <script defer src="js/atmosphere-and-faq.js?v=20261230b"></script>
 </body>
 </html>

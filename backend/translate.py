@@ -31,7 +31,8 @@ def _get_client():
         try:
             from google import genai  # type: ignore
         except ImportError as exc:
-            raise TranslateError("google-genai package is not installed") from exc
+            log.error("google-genai paketi kurulu değil.")
+            raise TranslateError("translation_disabled") from exc
         _client = genai.Client(api_key=config.GEMINI_API_KEY)
     return _client
 
