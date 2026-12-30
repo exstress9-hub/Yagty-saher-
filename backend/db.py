@@ -166,6 +166,74 @@ CREATE INDEX IF NOT EXISTS inquiries_created ON inquiries(created_at DESC);
 CREATE INDEX IF NOT EXISTS inquiries_status ON inquiries(status, created_at DESC);
 """
 
+DEFAULT_LED_WARRANTY: dict[str, str] = {
+    "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
+    "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
+    "en": "1-year official LED warranty · spare drivers in stock",
+}
+
+_BULB_SOCKET_RE = re.compile(
+    r"(?:\b(?:E14|E27|E12|E40|G9|G4|GU10|GU5\.3|MR16|B22|R7S)\b|patron|duy|ampul|lampaly|под\s*ламп|bulb)",
+    re.IGNORECASE,
+)
+_BUILTIN_LED_POWER_RE = re.compile(
+    r"(?:\bLED\b|\b(?:3000|4000|5700|6000)\s*K\b|\b(?:tricolor|3\s*color)\b|\b\d+\s*W\b)",
+    re.IGNORECASE,
+)
+_LED_WARRANTY_COPY_RE = re.compile(
+    r"(?:\bLED\b|kepillik|kepilligi|garanti|гарант|warrant|1\s*(?:ýyl|yıl|год|yr|year))",
+    re.IGNORECASE,
+)
+
+
+def is_builtin_led_product(pdata: dict[str, Any]) -> bool:
+    """Yalnızca dahili LED sistemli ürünleri True döndürür; E14/E27/G9/G4/GU10 duylu ürünler her zaman False."""
+    if not isinstance(pdata, dict):
+        return False
+    power = str(pdata.get("power") or "").strip()
+    name_obj = pdata.get("name") if isinstance(pdata.get("name"), dict) else {}
+    desc_obj = pdata.get("desc") if isinstance(pdata.get("desc"), dict) else {}
+    name_joined = " ".join(str(name_obj.get(k) or "") for k in ("tm", "ru", "en"))
+    desc_joined = " ".join(str(desc_obj.get(k) or "") for k in ("tm", "ru", "en"))
+    if (
+        _BULB_SOCKET_RE.search(power)
+        or _BULB_SOCKET_RE.search(name_joined)
+        or _BULB_SOCKET_RE.search(desc_joined)
+    ):
+        return False
+    if _BUILTIN_LED_POWER_RE.search(power):
+        return True
+    if re.search(r"\bLED\b", name_joined, re.IGNORECASE):
+        return True
+    return False
+
+
+def sanitize_product_warranty(pdata: dict[str, Any]) -> bool:
+    """LED garanti bilgisini yalnızca dahili LED ürünlerde tutar; ampullü ürünlerden kesin olarak temizler."""
+    if not isinstance(pdata, dict):
+        return False
+    warr = pdata.get("warranty")
+    cur = (
+        {k: str(warr.get(k) or "").strip() for k in ("tm", "ru", "en")}
+        if isinstance(warr, dict)
+        else {"tm": "", "ru": "", "en": ""}
+    )
+    if is_builtin_led_product(pdata):
+        if not any(cur.values()):
+            pdata["warranty"] = dict(DEFAULT_LED_WARRANTY)
+            return True
+        return False
+    # Ampullü ürün: LED/1 yıl garanti içeren her metni temizle
+    new_warr = {
+        k: ("" if (v and _LED_WARRANTY_COPY_RE.search(v)) else v)
+        for k, v in cur.items()
+    }
+    if new_warr != cur or not isinstance(warr, dict):
+        pdata["warranty"] = new_warr
+        return True
+    return False
+
+
 DEFAULT_SETTINGS: dict[str, Any] = {
     "phone": "+993 63 75 29 49",
     "whatsapp": "99363752949",
@@ -361,11 +429,12 @@ def init_db() -> None:
                     pdata = json.loads(row["data"])
                 except json.JSONDecodeError:
                     continue
-                # Kaldırılan "Ýyldyzly Şa Kaskady" (avize3 / ys-08) üretim DB'sinde kaldıysa temizle
+                # Kaldırılan 3D modelleri (avize3/ys-08, avize9/ys-10 Solis Halo, avize10/ys-09 Royal Kristal, avize11/ys-11 Kristal Damjalar) üretim DB'sinden temizle
+                glb_lower = pdata.get("glbPath").lower() if isinstance(pdata.get("glbPath"), str) else ""
                 if (
-                    str(row["id"]) == "ys-08"
-                    or str(pdata.get("model3d") or "") == "3"
-                    or (isinstance(pdata.get("glbPath"), str) and "avize3.glb" in pdata["glbPath"].lower())
+                    str(row["id"]) in ("ys-08", "ys-09", "ys-10", "ys-11")
+                    or str(pdata.get("model3d") or "") in ("3", "9", "10", "11")
+                    or any(tok in glb_lower for tok in ("avize3.glb", "avize9.glb", "avize10.glb", "avize11.glb"))
                 ):
                     conn.execute("DELETE FROM products WHERE id = ?", (row["id"],))
                     continue
@@ -377,7 +446,8 @@ def init_db() -> None:
                         pdata["glbPath"] = normalized
                         dirty = True
                 # Üretim DB'sinde (ör. Render) henüz glbPath atanmamış stok ürünlerini models_3d_new/*.glb ile eşleştir
-                if not pdata.get("model3d") and not pdata.get("glbPath"):
+                # (Admin tarafından bilinçli olarak silinen 3D modeller yeniden bağlanmaz)
+                if not pdata.get("model3d") and not pdata.get("glbPath") and not pdata.get("model3d_removed"):
                     sku_digits = re.sub(r"\D+", "", str(pdata.get("sku") or ""))
                     if sku_digits and sku_digits in models_new_by_sku:
                         pdata["glbPath"] = models_new_by_sku[sku_digits]
@@ -388,6 +458,8 @@ def init_db() -> None:
                         if key not in pdata and key in seed_match:
                             pdata[key] = seed_match[key]
                             dirty = True
+                if sanitize_product_warranty(pdata):
+                    dirty = True
                 if dirty:
                     conn.execute(
                         "UPDATE products SET data = ? WHERE id = ?",
@@ -395,6 +467,7 @@ def init_db() -> None:
                     )
     seed_products_if_empty()
     sync_stock_models_once()
+    sync_catalog_139_and_studio_once()
     bootstrap_director_from_env()
 
 
@@ -515,6 +588,97 @@ def sync_stock_models_once() -> int:
         if inserted:
             log.info("53 stok 3D modeli tek seferlik senkronize edildi (%d yeni ürün).", inserted)
         return inserted
+
+
+_STUDIO_13_SKUS = frozenset({
+    "2821", "2820", "3462", "1177", "3039", "3086", "3036",
+    "1178", "1233", "1164", "3089", "3035", "783",
+})
+
+
+def sync_catalog_139_and_studio_once() -> int:
+    """Bulut dağıtımlarında (Render) tam 139 stok ürününü, rakamsız Excel adlarını ve 13 yeni stüdyo fotoğrafını tek seferlik güvenle senkronize eder."""
+    stock_file = config.BASE_DIR / "backend" / "seed_stock_models.json"
+    if not stock_file.is_file():
+        return 0
+    flag_key = "migration_catalog_139_studio13_v1"
+    with get_db() as conn:
+        if conn.execute("SELECT 1 FROM settings WHERE key = ?", (flag_key,)).fetchone():
+            return 0
+        try:
+            items = json.loads(stock_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return 0
+        if not isinstance(items, list):
+            return 0
+
+        existing_by_id: dict[str, sqlite3.Row] = {}
+        existing_by_sku: dict[str, sqlite3.Row] = {}
+        for row in conn.execute("SELECT id, sort_order, in_stock, data FROM products"):
+            existing_by_id[str(row["id"])] = row
+            try:
+                pdata = json.loads(row["data"])
+                sku_k = str(pdata.get("sku") or "").strip().lower()
+                if sku_k:
+                    existing_by_sku[sku_k] = row
+            except json.JSONDecodeError:
+                continue
+
+        now = time.time()
+        changed = 0
+        with transaction(conn):
+            for idx, raw_item in enumerate(items):
+                if not isinstance(raw_item, dict) or not raw_item.get("id"):
+                    continue
+                item = dict(raw_item)
+                pid = str(item.pop("id"))
+                sort_order = int(item.pop("sort_order", -2000 + idx * 10))
+                in_stock = 1 if item.pop("in_stock", True) is not False else 0
+                sku = str(item.get("sku") or "").strip()
+                sku_key = sku.lower()
+                sanitize_product_warranty(item)
+
+                match_row = existing_by_id.get(pid) or (existing_by_sku.get(sku_key) if sku_key else None)
+                if match_row is None:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO products(id, sort_order, in_stock, data, created_at, updated_at, updated_by)"
+                        " VALUES (?, ?, ?, ?, ?, ?, 'catalog_sync')",
+                        (pid, sort_order, in_stock, json.dumps(item, ensure_ascii=False), now, now),
+                    )
+                    changed += 1
+                else:
+                    try:
+                        cur_data = json.loads(match_row["data"])
+                    except json.JSONDecodeError:
+                        continue
+                    dirty = False
+                    # Rakamsız Excel adını senkronize et
+                    if item.get("name") and cur_data.get("name") != item["name"]:
+                        cur_data["name"] = item["name"]
+                        dirty = True
+                    # 13 yeni stüdyo görselini veya diskte eksik olan /uploads/ görselini assets/images/stock/ yoluna geçir
+                    seed_img = str(item.get("image") or "")
+                    cur_img = str(cur_data.get("image") or "")
+                    missing_upload = cur_img.startswith("/uploads/") and not (config.UPLOAD_DIR / cur_img[len("/uploads/"):]).is_file()
+                    if seed_img and (sku in _STUDIO_13_SKUS or missing_upload) and cur_img != seed_img:
+                        cur_data["image"] = seed_img
+                        dirty = True
+                    if sanitize_product_warranty(cur_data):
+                        dirty = True
+                    if dirty:
+                        conn.execute(
+                            "UPDATE products SET data = ?, updated_at = ? WHERE id = ?",
+                            (json.dumps(cur_data, ensure_ascii=False), now, match_row["id"]),
+                        )
+                        changed += 1
+
+            conn.execute(
+                "INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)",
+                (flag_key, json.dumps(True)),
+            )
+        if changed:
+            log.info("139 stok ürünü ve 13 stüdyo görseli senkronize edildi (%d kayıt).", changed)
+        return changed
 
 
 def get_settings(conn: sqlite3.Connection) -> dict[str, Any]:

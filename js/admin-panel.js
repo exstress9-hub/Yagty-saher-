@@ -43,6 +43,7 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Dolandyryş paneli diňe serwer üstünden işleýär (python server.py).',
       tabProducts: 'Önümler',
+      tabSales: 'Aksiýa',
       tabSite: 'Saýt we Banner',
       tabSlots: 'Bölmeler (1+3)',
       tabAdmins: 'Adminler',
@@ -84,6 +85,35 @@
       onSale: 'Aksiýa (Arzanladyş)',
       saleTag: 'Aksiýa',
       oldPrice: 'Öňki bahasy (Aksiýa)',
+      addSaleBtn: 'Aksiýa goş',
+      saleCardAddBtn: '+ Aksiýa goş',
+      saleModalTitle: 'Aksiýa goş (% saýla)',
+      saleModalEditTitle: 'Aksiýa sazla (%)',
+      salePctLabel: 'Arzanladyş göterimi (%)',
+      saleBasePriceLabel: 'Adaty bahasy (Öňki)',
+      saleNewPriceLabel: 'Aksiýa bahasy (Täze)',
+      saleRoundLabel: 'Bahany tegelekle:',
+      saleRoundExact: 'Takyk',
+      salePreviewLabel: 'Steam görnüşli baha öňgörünişi',
+      saleSavingsLabel: 'Müşderi tygşydy:',
+      saleRemoveBtn: 'Aksiýany aýyr (Öňki bahany gaýtar)',
+      saleRemoveShort: 'Aýyr',
+      saleRemoveBulkBtn: 'Aksiýany aýyr',
+      saleApplyBtn: 'Aksiýany tassykla',
+      salePickHint: 'Aksiýa goşjak lýustralaryňyzy saýlaň we göterimini (%) belgiläň:',
+      saleFilterNotSale: 'Aksiýada däller',
+      saleFilterOnSale: 'Aksiýadakylar',
+      saleSelectAll: 'Ählisini saýla',
+      saleClearSel: 'Saýlawy arassala',
+      saleSelectedWord: 'önüm saýlandy',
+      saleNoActive: 'Häzirlikçe aksiýada önüm ýok. «+ Aksiýa goş» düwmesine basyp arzanladyş (%) goşuň.',
+      saleClearAllBtn: 'Ähli aksiýalary aýyr',
+      confirmClearAllSales: 'Ähli aksiýalary aýyryp, önümleriň öňki bahalaryny yzyna gaýtarmak isleýärsiňizmi?',
+      saleAppliedOk: 'Aksiýa üstünlikli goşuldy!',
+      saleRemovedOk: 'Aksiýa aýryldy we öňki baha gaýtaryldy.',
+      saleBalancerTitle: 'Aksiýa % denkleme kontrolçysy',
+      saleActiveSummary: 'işjeň aksiýa',
+      saleMaxPctLabel: 'Iň uly:',
       editorAddTitle: 'Täze önüm goşmak',
       editorEditTitle: 'Önümi üýtgetmek',
       imageLabel: 'Önüm suraty *',
@@ -95,11 +125,18 @@
       modelBuilt4: 'Taýyn 3D #4 (Lotus Dubleks)',
       modelBuilt7: 'Taýyn 3D #7 (Grand Versailles)',
       modelBuilt8: 'Taýyn 3D #8 (Aura Halo Halka)',
-      modelBuilt9: 'Taýyn 3D #9 (Solis Halo Aplik)',
-      modelBuilt10: 'Taýyn 3D #10 (Royal Kristal Aplik)',
-      modelBuilt11: 'Taýyn 3D #11 (Kristal Damjalar)',
+      cat3d: '3D Modeller',
       uploadGlb: '.GLB ýükle',
+      replaceGlb: '3D modeli çalyş (.GLB)',
+      deleteGlb: '3D modeli poz',
       clearGlb: 'Aýyr',
+      row3dReplace: '3D çalyş',
+      row3dAdd: '+ 3D',
+      row3dDelete: '3D poz',
+      confirmDelete3d: 'Bu önümiň 3D modelini pozmak isleýärsiňizmi?',
+      modelReplacedOk: '3D model üstünlikli täzelendi.',
+      modelRemovedOk: '3D model üstünlikli pozuldy.',
+      modelRestorePrev: 'Öňküsine gaýtar',
       sku: 'SKU / Kod',
       category: 'Kategoriýa *',
       price: 'Bahasy (mys. 16 800 TMT)',
@@ -264,6 +301,8 @@
         invalid_email: 'E-poçta salgysy nädogry.',
         translation_disabled: 'GEMINI_API_KEY girizilmedik.',
         translation_failed: 'Terjime şowsuz boldy.',
+        invalid_discount_percent: 'Arzanladyş göterimi 1% – 95% aralygynda bolmaly.',
+        no_products_selected: 'Azyndan 1 önüm saýlaň.',
         network: 'Serwere baglanyp bolmady.',
       },
       attemptsLeft: 'Galan synanyşyk:',
@@ -279,6 +318,7 @@
         product_updated: 'Önümi üýtgetdi',
         stock_changed: 'Stok ýagdaýyny üýtgetdi',
         sale_changed: 'Aksiýa ýagdaýyny üýtgetdi',
+        sale_bulk_changed: 'Köpçülikleýin aksiýa täzeledi',
         product_deleted: 'Önümi pozdy',
         file_uploaded: 'Faýl ýükledi',
         settings_updated: 'Saýt sazlamalaryny üýtgetdi',
@@ -335,6 +375,7 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Панель управления работает только через сервер (python server.py).',
       tabProducts: 'Товары',
+      tabSales: 'Акции',
       tabSite: 'Сайт и Баннер',
       tabSlots: 'Слоты (1+3)',
       tabAdmins: 'Админы',
@@ -376,6 +417,35 @@
       onSale: 'Акция (Скидка)',
       saleTag: 'Акция',
       oldPrice: 'Старая цена (Акция)',
+      addSaleBtn: 'Добавить акцию',
+      saleCardAddBtn: '+ В акцию',
+      saleModalTitle: 'Добавить акцию (выбор %)',
+      saleModalEditTitle: 'Настройка акции (%)',
+      salePctLabel: 'Процент скидки (%)',
+      saleBasePriceLabel: 'Обычная цена (Старая)',
+      saleNewPriceLabel: 'Цена по акции (Новая)',
+      saleRoundLabel: 'Округлять цену:',
+      saleRoundExact: 'Точно',
+      salePreviewLabel: 'Предпросмотр цены (стиль Steam)',
+      saleSavingsLabel: 'Выгода клиента:',
+      saleRemoveBtn: 'Убрать акцию (вернуть старую цену)',
+      saleRemoveShort: 'Убрать',
+      saleRemoveBulkBtn: 'Убрать из акции',
+      saleApplyBtn: 'Применить акцию',
+      salePickHint: 'Выберите люстры для акции и укажите процент скидки (%):',
+      saleFilterNotSale: 'Без акции',
+      saleFilterOnSale: 'В акции',
+      saleSelectAll: 'Выбрать все',
+      saleClearSel: 'Снять выбор',
+      saleSelectedWord: 'товаров выбрано',
+      saleNoActive: 'Сейчас нет акционных товаров. Нажмите «+ Добавить акцию», чтобы задать скидку (%).',
+      saleClearAllBtn: 'Снять все акции',
+      confirmClearAllSales: 'Снять все акции и вернуть прежние цены всем товарам?',
+      saleAppliedOk: 'Акция успешно применена!',
+      saleRemovedOk: 'Акция снята, прежняя цена восстановлена.',
+      saleBalancerTitle: 'Балансировка цены и скидки (%)',
+      saleActiveSummary: 'активных акций',
+      saleMaxPctLabel: 'Макс.:',
       editorAddTitle: 'Добавить товар',
       editorEditTitle: 'Редактировать товар',
       imageLabel: 'Фотография товара *',
@@ -387,11 +457,18 @@
       modelBuilt4: 'Встроенная 3D #4 (Лотос Дуплекс)',
       modelBuilt7: 'Встроенная 3D #7 (Гранд Версаль)',
       modelBuilt8: 'Встроенная 3D #8 (Кольцо Aura Halo)',
-      modelBuilt9: 'Встроенная 3D #9 (Бра Solis Halo)',
-      modelBuilt10: 'Встроенная 3D #10 (Бра Золотая Призма)',
-      modelBuilt11: 'Встроенная 3D #11 (Хрустальные Капли)',
+      cat3d: '3D Модели',
       uploadGlb: 'Загрузить .GLB',
+      replaceGlb: 'Заменить 3D (.GLB)',
+      deleteGlb: 'Удалить 3D-модель',
       clearGlb: 'Убрать',
+      row3dReplace: 'Заменить 3D',
+      row3dAdd: '+ 3D',
+      row3dDelete: 'Удалить 3D',
+      confirmDelete3d: 'Удалить 3D-модель этого товара?',
+      modelReplacedOk: '3D-модель успешно обновлена.',
+      modelRemovedOk: '3D-модель успешно удалена.',
+      modelRestorePrev: 'Вернуть прежнюю',
       sku: 'Артикул (SKU)',
       category: 'Категория *',
       price: 'Цена (напр. 16 800 TMT)',
@@ -556,6 +633,8 @@
         invalid_email: 'Неверный адрес электронной почты.',
         translation_disabled: 'GEMINI_API_KEY не настроен.',
         translation_failed: 'Ошибка перевода.',
+        invalid_discount_percent: 'Скидка должна быть от 1% до 95%.',
+        no_products_selected: 'Выберите хотя бы 1 товар.',
         network: 'Нет связи с сервером.',
       },
       attemptsLeft: 'Осталось попыток:',
@@ -571,6 +650,7 @@
         product_updated: 'Изменил товар',
         stock_changed: 'Изменил наличие',
         sale_changed: 'Изменил статус акции',
+        sale_bulk_changed: 'Массово обновил акции',
         product_deleted: 'Удалил товар',
         file_uploaded: 'Загрузил файл',
         settings_updated: 'Обновил настройки сайта',
@@ -627,6 +707,7 @@
       codePlaceholder: '000000',
       fileProtocolErr: 'Admin panel requires running the server (python server.py).',
       tabProducts: 'Products',
+      tabSales: 'Sales',
       tabSite: 'Site & Banner',
       tabSlots: 'Slots (1+3)',
       tabAdmins: 'Admins',
@@ -668,6 +749,35 @@
       onSale: 'On Sale (Promo)',
       saleTag: 'Sale',
       oldPrice: 'Old Price (Sale)',
+      addSaleBtn: 'Add to Sale',
+      saleCardAddBtn: '+ Add Sale',
+      saleModalTitle: 'Add to Sale (Choose %)',
+      saleModalEditTitle: 'Edit Sale Discount (%)',
+      salePctLabel: 'Discount Percentage (%)',
+      saleBasePriceLabel: 'Regular Price (Old)',
+      saleNewPriceLabel: 'Sale Price (New)',
+      saleRoundLabel: 'Round price:',
+      saleRoundExact: 'Exact',
+      salePreviewLabel: 'Steam-style Price Preview',
+      saleSavingsLabel: 'Customer saves:',
+      saleRemoveBtn: 'Remove Sale (Restore Old Price)',
+      saleRemoveShort: 'Remove',
+      saleRemoveBulkBtn: 'Remove Sale',
+      saleApplyBtn: 'Apply Sale',
+      salePickHint: 'Select chandeliers for promotion and set the discount percentage (%):',
+      saleFilterNotSale: 'Not on sale',
+      saleFilterOnSale: 'On sale',
+      saleSelectAll: 'Select all',
+      saleClearSel: 'Clear',
+      saleSelectedWord: 'selected',
+      saleNoActive: 'No items are currently on sale. Click "+ Add to Sale" to set a discount (%).',
+      saleClearAllBtn: 'Remove All Sales',
+      confirmClearAllSales: 'Remove all active sales and restore original prices?',
+      saleAppliedOk: 'Sale applied successfully!',
+      saleRemovedOk: 'Sale removed and original price restored.',
+      saleBalancerTitle: 'Discount % Price Balancer',
+      saleActiveSummary: 'active sales',
+      saleMaxPctLabel: 'Up to:',
       editorAddTitle: 'Add Product',
       editorEditTitle: 'Edit Product',
       imageLabel: 'Product Photo *',
@@ -679,11 +789,18 @@
       modelBuilt4: 'Built-in 3D #4 (Duplex Lotus)',
       modelBuilt7: 'Built-in 3D #7 (Grand Versailles)',
       modelBuilt8: 'Built-in 3D #8 (Aura Halo Ring)',
-      modelBuilt9: 'Built-in 3D #9 (Solis Halo Sconce)',
-      modelBuilt10: 'Built-in 3D #10 (Royal Prism Sconce)',
-      modelBuilt11: 'Built-in 3D #11 (Crystal Drops)',
+      cat3d: '3D Models',
       uploadGlb: 'Upload .GLB',
+      replaceGlb: 'Replace 3D (.GLB)',
+      deleteGlb: 'Delete 3D Model',
       clearGlb: 'Remove',
+      row3dReplace: 'Replace 3D',
+      row3dAdd: '+ 3D',
+      row3dDelete: 'Delete 3D',
+      confirmDelete3d: 'Remove the 3D model from this product?',
+      modelReplacedOk: '3D model updated successfully.',
+      modelRemovedOk: '3D model removed successfully.',
+      modelRestorePrev: 'Restore previous',
       sku: 'SKU',
       category: 'Category *',
       price: 'Price (e.g. 16 800 TMT)',
@@ -848,6 +965,8 @@
         invalid_email: 'Invalid email address.',
         translation_disabled: 'GEMINI_API_KEY is not configured.',
         translation_failed: 'Translation failed.',
+        invalid_discount_percent: 'Discount must be between 1% and 95%.',
+        no_products_selected: 'Select at least 1 product.',
         network: 'Could not connect to server.',
       },
       attemptsLeft: 'Attempts left:',
@@ -863,6 +982,7 @@
         product_updated: 'Updated product',
         stock_changed: 'Toggled stock',
         sale_changed: 'Toggled sale status',
+        sale_bulk_changed: 'Updated bulk sale discounts',
         product_deleted: 'Deleted product',
         file_uploaded: 'Uploaded file',
         settings_updated: 'Updated site settings',
@@ -917,6 +1037,7 @@
     livePollId: null,
     openModal: null, // 'login' | 'dashboard'
     editorProduct: null, // null = closed, {} = new, product = edit
+    saleModal: null, // null = closed, { mode, productId, selectedIds, percent, ... }
     assignSlotNumber: null,
     editSlotData: null,
     confirmData: null,
@@ -939,6 +1060,55 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function parsePriceNum(raw) {
+    const digits = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  function extractPriceSuffix(raw) {
+    const m = String(raw || '').trim().match(/([A-Za-z$€₽£]+)\s*$/);
+    return m ? m[1] : 'TMT';
+  }
+
+  function formatPriceVal(num, suffix) {
+    const n = Math.max(0, Math.round(Number(num) || 0));
+    const grouped = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${grouped} ${suffix || 'TMT'}`.trim();
+  }
+
+  function computeDiscountedNum(baseNum, pct, roundStep) {
+    const b = Math.max(0, Math.round(Number(baseNum) || 0));
+    if (b <= 1) return b;
+    const p = Math.max(1, Math.min(95, Math.round(Number(pct) || 1)));
+    const raw = Math.round((b * (100 - p)) / 100);
+    let res = raw;
+    const step = Number(roundStep) || 0;
+    if (step > 1) {
+      const stepped = Math.round(raw / step) * step;
+      if (stepped >= 1 && stepped < b) res = stepped;
+    }
+    return Math.max(1, Math.min(b - 1, res));
+  }
+
+  function getProductDiscountPct(p) {
+    if (!p || !p.on_sale) return 0;
+    const oldN = parsePriceNum(p.old_price);
+    const curN = parsePriceNum(p.price);
+    if (oldN > curN && curN > 0) {
+      const pct = Math.round(((oldN - curN) / oldN) * 100);
+      if (pct >= 1 && pct <= 95) return pct;
+    }
+    const stored = Math.round(Number(p.discount_percent) || 0);
+    return stored >= 1 && stored <= 95 ? stored : 0;
+  }
+
+  function getAllKnownProducts() {
+    if (Array.isArray(state.products) && state.products.length) return state.products;
+    const app = getApp();
+    if (app && typeof app.getProducts === 'function') return app.getProducts() || [];
+    return [];
   }
 
   function getApp() {
@@ -1118,6 +1288,7 @@
     state.slotsData = null;
     state.openModal = null;
     state.editorProduct = null;
+    state.saleModal = null;
     state.assignSlotNumber = null;
     state.editSlotData = null;
     state.confirmData = null;
@@ -1227,6 +1398,7 @@
     state.slotsData = null;
     state.openModal = null;
     state.editorProduct = null;
+    state.saleModal = null;
     state.assignSlotNumber = null;
     state.editSlotData = null;
     state.confirmData = null;
@@ -1265,6 +1437,9 @@
       ${pendingHtml}
       <button type="button" class="admin-dock__panel" data-dock-panel>
         <span>${esc(t.panelBtn)}</span>
+      </button>
+      <button type="button" class="admin-dock__sale" data-dock-sale>
+        <span>+ ${esc(t.addSaleBtn)}</span>
       </button>
       <button type="button" class="admin-dock__add" data-dock-add>
         <span>+ ${esc(t.addProduct)}</span>
@@ -1338,6 +1513,9 @@
     }
     if (state.editorProduct && state.user) {
       parts.push(renderProductEditorHtml());
+    }
+    if (state.saleModal && state.user) {
+      parts.push(renderSaleModalHtml());
     }
     if (state.assignSlotNumber && isDirector()) {
       parts.push(renderAssignSlotHtml());
@@ -1774,7 +1952,7 @@
       tab = 'products';
     }
     if (tab === 'admins') tab = 'slots';
-    const validTabs = ['products', 'site', 'slots', 'account', 'audit'];
+    const validTabs = ['products', 'sales', 'site', 'slots', 'account', 'audit'];
     if (tab && !validTabs.includes(tab)) tab = 'products';
     state.activeTab = tab || state.activeTab || 'products';
     state.openModal = 'dashboard';
@@ -1784,7 +1962,7 @@
 
   async function loadTabData(tab) {
     try {
-      if (tab === 'products') {
+      if (tab === 'products' || tab === 'sales') {
         const res = await api('/api/admin/products');
         state.products = res.products || [];
       } else if (tab === 'site') {
@@ -1812,8 +1990,10 @@
   function renderDashboardHtml() {
     const t = L();
     const dir = isDirector();
+    const saleCount = getAllKnownProducts().filter((p) => Boolean(p.on_sale)).length;
     const tabs = [
       { id: 'products', label: t.tabProducts },
+      { id: 'sales', label: t.tabSales, badge: saleCount },
       { id: 'site', label: t.tabSite },
     ];
     if (dir) tabs.push({ id: 'slots', label: t.tabSlots, badge: state.pendingRequestsCount });
@@ -1822,6 +2002,7 @@
 
     let bodyHtml = '';
     if (state.activeTab === 'products') bodyHtml = renderProductsTab();
+    else if (state.activeTab === 'sales') bodyHtml = renderSalesTab();
     else if (state.activeTab === 'site') bodyHtml = renderSiteTab();
     else if (state.activeTab === 'slots' && dir) bodyHtml = renderSlotsTab();
     else if (state.activeTab === 'account') bodyHtml = renderAccountTab();
@@ -1849,7 +2030,9 @@
             ${tabs.map((tb) => {
               const pill = tb.id === 'slots'
                 ? `<span class="ys-adm-tab__pill" id="ysAdmSlotsTabPill"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
-                : '';
+                : tb.id === 'sales'
+                  ? `<span class="ys-adm-tab__pill ys-adm-tab__pill--sale"${tb.badge > 0 ? '' : ' hidden'}>${tb.badge || 0}</span>`
+                  : '';
               return `<button type="button" class="ys-adm-tab${state.activeTab === tb.id ? ' is-active' : ''}" data-adm-tab="${tb.id}" role="tab" aria-selected="${state.activeTab === tb.id}">${esc(tb.label)}${pill}</button>`;
             }).join('')}
           </div>
@@ -1870,7 +2053,8 @@
     const q = f.q.trim().toLowerCase();
     const list = state.products.filter((p) => {
       if (f.cat === 'sale' && !p.on_sale) return false;
-      if (f.cat !== 'all' && f.cat !== 'sale' && p.category !== f.cat) return false;
+      if (f.cat === 'has3d' && !(p.model3d || p.glbPath)) return false;
+      if (f.cat !== 'all' && f.cat !== 'sale' && f.cat !== 'has3d' && p.category !== f.cat) return false;
       if (f.stock === 'in' && p.in_stock === false) return false;
       if (f.stock === 'out' && p.in_stock !== false) return false;
       if (q) {
@@ -1886,6 +2070,7 @@
         <select class="ys-adm-select" style="width:auto" id="ysAdmProdCat">
           <option value="all"${f.cat === 'all' ? ' selected' : ''}>${esc(t.allCats)}</option>
           <option value="sale"${f.cat === 'sale' ? ' selected' : ''}>${esc(t.catSale)}</option>
+          <option value="has3d"${f.cat === 'has3d' ? ' selected' : ''}>${esc(t.cat3d)}</option>
           <option value="crystal"${f.cat === 'crystal' ? ' selected' : ''}>${esc(t.catCrystal)}</option>
           <option value="modern"${f.cat === 'modern' ? ' selected' : ''}>${esc(t.catModern)}</option>
           <option value="duplex"${f.cat === 'duplex' ? ' selected' : ''}>${esc(t.catDuplex)}</option>
@@ -1896,6 +2081,7 @@
           <option value="in"${f.stock === 'in' ? ' selected' : ''}>${esc(t.inStock)}</option>
           <option value="out"${f.stock === 'out' ? ' selected' : ''}>${esc(t.outStock)}</option>
         </select>
+        <button type="button" class="ys-adm-btn ys-adm-btn--sale" data-adm-open-sale-picker>+ ${esc(t.addSaleBtn)}</button>
         <button type="button" class="ys-adm-btn ys-adm-btn--primary" data-adm-new-product>+ ${esc(t.addProduct)}</button>
       </div>
       ${list.length === 0 ? `<div class="ys-adm-empty">${esc(t.noProducts)}</div>` : `
@@ -1904,6 +2090,7 @@
             const title = (p.name && (p.name[state.lang] || p.name.tm)) || p.id;
             const inStock = p.in_stock !== false;
             const onSale = Boolean(p.on_sale);
+            const pct = getProductDiscountPct(p);
             const has3d = Boolean(p.model3d || p.glbPath);
             return `
               <div class="ys-adm-row">
@@ -1915,19 +2102,71 @@
                     <span>${esc(catName(p.category))}</span>
                     ${onSale && p.old_price ? `<s style="opacity:.6">${esc(p.old_price)}</s>` : ''}
                     ${p.price ? `<b>${esc(p.price)}</b>` : ''}
-                    ${onSale ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleTag)}</span>` : ''}
+                    ${onSale ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleTag)}${pct > 0 ? ` -${pct}%` : ''}</span>` : ''}
                     ${has3d ? `<span class="ys-adm-badge">3D</span>` : ''}
                   </div>
                 </div>
                 <div class="ys-adm-row__actions">
-                  <button type="button" class="ys-adm-btn ys-adm-btn--sm ${onSale ? 'ys-adm-badge--danger' : ''}" data-adm-toggle-sale="${esc(p.id)}" data-val="${onSale ? '0' : '1'}">
-                    ${esc(t.saleTag)}${onSale ? ' ✓' : ''}
+                  <label class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--3d" title="${esc(has3d ? t.replaceGlb : t.uploadGlb)}">
+                    ${esc(has3d ? t.row3dReplace : t.row3dAdd)}
+                    <input type="file" accept=".glb" hidden data-adm-row-3d="${esc(p.id)}" />
+                  </label>
+                  ${has3d ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-del-3d="${esc(p.id)}" title="${esc(t.deleteGlb)}">${esc(t.row3dDelete)}</button>` : ''}
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm ${onSale ? 'ys-adm-badge--danger' : 'ys-adm-btn--sale-soft'}" data-adm-open-sale="${esc(p.id)}">
+                    ${onSale ? `${esc(t.saleTag)}${pct > 0 ? ` -${pct}%` : ' ✓'}` : esc(t.saleCardAddBtn)}
                   </button>
                   <button type="button" class="ys-adm-btn ys-adm-btn--sm ${inStock ? 'ys-adm-badge--ok' : 'ys-adm-badge--warn'}" data-adm-toggle-stock="${esc(p.id)}" data-val="${inStock ? '0' : '1'}">
                     ${esc(inStock ? t.inStock : t.outStock)}
                   </button>
                   <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-adm-edit-product="${esc(p.id)}">${esc(t.edit)}</button>
                   <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-del-product="${esc(p.id)}">${esc(t.del)}</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`}`;
+  }
+
+  /* --- Sekme 1B: Aksiýa Yönetimi ----------------------------------------- */
+  function renderSalesTab() {
+    const t = L();
+    const all = getAllKnownProducts();
+    const saleItems = all.filter((p) => Boolean(p.on_sale));
+    const maxPct = saleItems.reduce((m, p) => Math.max(m, getProductDiscountPct(p)), 0);
+
+    return `
+      <div class="ys-adm-sale-banner">
+        <div class="ys-adm-sale-banner__info">
+          <strong>${saleItems.length} ${esc(t.saleActiveSummary)}</strong>
+          ${maxPct > 0 ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleMaxPctLabel)} -${maxPct}%</span>` : ''}
+        </div>
+        <div class="ys-adm-sale-banner__actions">
+          ${saleItems.length > 0 ? `<button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-clear-all-sales>${esc(t.saleClearAllBtn)}</button>` : ''}
+          <button type="button" class="ys-adm-btn ys-adm-btn--sale" data-adm-open-sale-picker>+ ${esc(t.addSaleBtn)}</button>
+        </div>
+      </div>
+      ${saleItems.length === 0 ? `<div class="ys-adm-empty">${esc(t.saleNoActive)}</div>` : `
+        <div class="ys-adm-list">
+          ${saleItems.map((p) => {
+            const title = (p.name && (p.name[state.lang] || p.name.tm)) || p.id;
+            const pct = getProductDiscountPct(p);
+            const oldN = parsePriceNum(p.old_price);
+            const curN = parsePriceNum(p.price);
+            const saved = oldN > curN && curN > 0 ? oldN - curN : 0;
+            return `
+              <div class="ys-adm-row">
+                <img class="ys-adm-row__thumb" src="${esc(p.image)}" alt="" loading="lazy" />
+                <div class="ys-adm-row__info">
+                  <div class="ys-adm-row__title">${esc(title)}</div>
+                  <div class="ys-adm-row__meta">
+                    ${pct > 0 ? `<span class="ys-adm-steam-pct">-${pct}%</span>` : ''}
+                    ${p.old_price ? `<s style="opacity:.65">${esc(p.old_price)}</s>` : ''}
+                    ${p.price ? `<b style="color:#ff9c94">${esc(p.price)}</b>` : ''}
+                    ${saved > 0 ? `<span class="ys-adm-badge ys-adm-badge--ok">-${esc(formatPriceVal(saved, extractPriceSuffix(p.price)))}</span>` : ''}
+                  </div>
+                </div>
+                <div class="ys-adm-row__actions">
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--sale-soft" data-adm-open-sale="${esc(p.id)}">${esc(t.edit)} %</button>
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" data-adm-remove-sale="${esc(p.id)}">${esc(t.saleRemoveShort)}</button>
                 </div>
               </div>`;
           }).join('')}
@@ -2320,7 +2559,8 @@
               sub.push(item.details.in_stock ? t.inStock : t.outStock);
             }
             if (typeof item.details.on_sale === 'boolean') {
-              sub.push(item.details.on_sale ? `${t.saleTag} ✓` : `${t.saleTag} ×`);
+              const pctTxt = item.details.discount_percent ? ` -${item.details.discount_percent}%` : '';
+              sub.push(item.details.on_sale ? `${t.saleTag}${pctTxt} ✓` : `${t.saleTag} ×`);
             }
             if (item.details.device) sub.push(item.details.device);
           }
@@ -2379,7 +2619,14 @@
     const p = state.editorProduct;
     const isEdit = Boolean(p && p.id);
     const aiReady = Boolean(state.features.translate);
-    const customGlb = p.glbPath && !/^OPTIMIZED\/avize(?:1|2|4|7|8|9|10|11)\.glb$/.test(p.glbPath) ? p.glbPath : '';
+    const customGlb = p.glbPath && !/^OPTIMIZED\/avize(?:1|2|4|7|8)\.glb$/.test(p.glbPath) ? p.glbPath : '';
+    const hasBuiltIn3d = Boolean(p.model3d && /^[12478]$/.test(String(p.model3d)));
+    const hasAny3d = Boolean(customGlb || hasBuiltIn3d);
+    const activeModelText = customGlb
+      ? customGlb
+      : hasBuiltIn3d
+        ? (t[`modelBuilt${p.model3d}`] || `3D #${p.model3d}`)
+        : t.modelNone;
 
     return `
       <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="editor">
@@ -2412,26 +2659,28 @@
 
                 <div class="ys-adm-field">
                   <label class="ys-adm-label" for="ysEdModel3d">${esc(t.modelLabel)}</label>
-                  <select class="ys-adm-select" id="ysEdModel3d" style="margin-bottom:0.5rem">
-                    <option value=""${!p.model3d ? ' selected' : ''}>${esc(t.modelNone)}</option>
-                    <option value="1"${p.model3d === '1' ? ' selected' : ''}>${esc(t.modelBuilt1)}</option>
-                    <option value="2"${p.model3d === '2' ? ' selected' : ''}>${esc(t.modelBuilt2)}</option>
-                    <option value="4"${p.model3d === '4' ? ' selected' : ''}>${esc(t.modelBuilt4)}</option>
-                    <option value="7"${p.model3d === '7' ? ' selected' : ''}>${esc(t.modelBuilt7)}</option>
-                    <option value="8"${p.model3d === '8' ? ' selected' : ''}>${esc(t.modelBuilt8)}</option>
-                    <option value="9"${p.model3d === '9' ? ' selected' : ''}>${esc(t.modelBuilt9)}</option>
-                    <option value="10"${p.model3d === '10' ? ' selected' : ''}>${esc(t.modelBuilt10)}</option>
-                    <option value="11"${p.model3d === '11' ? ' selected' : ''}>${esc(t.modelBuilt11)}</option>
-                  </select>
-                  <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
-                    <label class="ys-adm-btn ys-adm-btn--sm">
-                      ${esc(t.uploadGlb)} (max ${state.features.limits.model_mb} MB)
-                      <input type="file" accept=".glb" hidden data-adm-upload-target="prod-model" />
-                    </label>
-                    <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysEdGlbClear" data-adm-clear-glb${customGlb ? '' : ' hidden'}>${esc(t.clearGlb)}</button>
+                  <div class="ys-adm-3d-box">
+                    <select class="ys-adm-select" id="ysEdModel3d" style="margin-bottom:0.5rem">
+                      <option value=""${!hasBuiltIn3d ? ' selected' : ''}>${esc(t.modelNone)}</option>
+                      <option value="1"${p.model3d === '1' ? ' selected' : ''}>${esc(t.modelBuilt1)}</option>
+                      <option value="2"${p.model3d === '2' ? ' selected' : ''}>${esc(t.modelBuilt2)}</option>
+                      <option value="4"${p.model3d === '4' ? ' selected' : ''}>${esc(t.modelBuilt4)}</option>
+                      <option value="7"${p.model3d === '7' ? ' selected' : ''}>${esc(t.modelBuilt7)}</option>
+                      <option value="8"${p.model3d === '8' ? ' selected' : ''}>${esc(t.modelBuilt8)}</option>
+                    </select>
+                    <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap">
+                      <label class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--3d" id="ysEdGlbUploadBtn">
+                        <span id="ysEdGlbUploadText">${esc(hasAny3d ? t.replaceGlb : t.uploadGlb)} (max ${state.features.limits.model_mb} MB)</span>
+                        <input type="file" accept=".glb" hidden data-adm-upload-target="prod-model" />
+                      </label>
+                      <button type="button" class="ys-adm-btn ys-adm-btn--sm ys-adm-btn--danger" id="ysEdGlbClear" data-adm-clear-glb${hasAny3d ? '' : ' hidden'}>${esc(t.deleteGlb)}</button>
+                      <button type="button" class="ys-adm-btn ys-adm-btn--sm" id="ysEdGlbRestore" data-adm-restore-glb hidden>${esc(t.modelRestorePrev)}</button>
+                    </div>
+                    <input type="hidden" id="ysEdGlbPath" value="${esc(customGlb)}" />
+                    <input type="hidden" id="ysEdOrigModel3d" value="${esc(hasBuiltIn3d ? String(p.model3d) : '')}" />
+                    <input type="hidden" id="ysEdOrigGlbPath" value="${esc(customGlb)}" />
+                    <span class="ys-adm-path" id="ysEdGlbLabel" title="${esc(activeModelText)}">${esc(activeModelText)}</span>
                   </div>
-                  <input type="hidden" id="ysEdGlbPath" value="${esc(customGlb)}" />
-                  <span class="ys-adm-path" id="ysEdGlbLabel">${esc(customGlb)}</span>
                 </div>
               </div>
 
@@ -2461,6 +2710,27 @@
                   <input class="ys-adm-input" id="ysEdOldPrice" value="${esc(p.old_price || '')}" maxlength="40" placeholder="19 500 TMT" />
                 </div>
               </div>
+
+              ${(() => {
+                const initPct = getProductDiscountPct(p) || (p.on_sale ? 15 : 0);
+                return `
+                  <div class="ys-adm-ed-sale-box" id="ysEdSaleBalancer"${p.on_sale ? '' : ' hidden'}>
+                    <div class="ys-adm-ed-sale-box__head">
+                      <span class="ys-adm-ed-sale-box__title">${esc(t.saleBalancerTitle)}</span>
+                      <div class="ys-adm-pct-input-wrap">
+                        <span>-</span>
+                        <input type="number" class="ys-adm-pct-num" id="ysEdSalePctNum" min="1" max="90" value="${initPct || 15}" />
+                        <span>%</span>
+                      </div>
+                    </div>
+                    <input type="range" class="ys-adm-steam-range" id="ysEdSalePctRange" min="1" max="90" step="1" value="${initPct || 15}" />
+                    <div class="ys-adm-preset-row">
+                      ${[10, 15, 20, 25, 30, 40, 50].map((val) =>
+                        `<button type="button" class="ys-adm-preset-chip${initPct === val ? ' is-active' : ''}" data-ed-sale-preset="${val}">-${val}%</button>`
+                      ).join('')}
+                    </div>
+                  </div>`;
+              })()}
 
               <div class="ys-adm-grid3">
                 <div class="ys-adm-field">
@@ -2539,6 +2809,539 @@
           </form>
         </div>
       </div>`;
+  }
+
+  /* ========================================================================
+     3B. AKSİÝA GOŞ & STEAM FIYAT DENKLEME MODALI
+     ======================================================================== */
+  async function openSaleModal(productId) {
+    if (!state.user) return;
+    let list = getAllKnownProducts();
+    if (!list.length) {
+      try {
+        const res = await api('/api/admin/products');
+        state.products = res.products || [];
+        list = state.products;
+      } catch (err) {
+        toast(errMsg(err), 'error');
+        return;
+      }
+    }
+
+    if (productId) {
+      const prod = list.find((p) => p.id === productId);
+      if (!prod) return;
+      const onSale = Boolean(prod.on_sale);
+      const oldN = parsePriceNum(prod.old_price);
+      const curN = parsePriceNum(prod.price);
+      const baseNum = onSale && oldN > 0 ? oldN : curN;
+      const suffix = extractPriceSuffix(prod.old_price || prod.price);
+      const initPct = onSale ? (getProductDiscountPct(prod) || 15) : 15;
+      const saleNum = onSale && oldN > curN && curN > 0
+        ? curN
+        : computeDiscountedNum(baseNum, initPct, 0);
+      state.saleModal = {
+        mode: 'single',
+        productId: prod.id,
+        selectedIds: [prod.id],
+        search: '',
+        catFilter: 'all',
+        percent: initPct,
+        roundStep: 0,
+        basePriceNum: baseNum,
+        salePriceNum: saleNum,
+        suffix,
+        saving: false,
+      };
+    } else {
+      state.saleModal = {
+        mode: 'picker',
+        productId: null,
+        selectedIds: [],
+        search: '',
+        catFilter: 'not_sale',
+        percent: 20,
+        roundStep: 0,
+        basePriceNum: 0,
+        salePriceNum: 0,
+        suffix: 'TMT',
+        saving: false,
+      };
+    }
+    rerenderAll();
+  }
+
+  function getFilteredSalePickerProducts(m) {
+    const all = getAllKnownProducts();
+    const q = (m.search || '').trim().toLowerCase();
+    return all.filter((p) => {
+      if (m.catFilter === 'not_sale' && p.on_sale) return false;
+      if (m.catFilter === 'on_sale' && !p.on_sale) return false;
+      if (!['all', 'not_sale', 'on_sale'].includes(m.catFilter) && p.category !== m.catFilter) return false;
+      if (q) {
+        const hay = [p.sku, p.name?.tm, p.name?.ru, p.name?.en, p.price].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderSaleModalHtml() {
+    const t = L();
+    const m = state.saleModal;
+    if (!m) return '';
+    const all = getAllKnownProducts();
+    const presets = [5, 10, 15, 20, 25, 30, 40, 50];
+    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 89) * 100));
+
+    if (m.mode === 'single') {
+      const prod = all.find((p) => p.id === m.productId);
+      if (!prod) return '';
+      const title = (prod.name && (prod.name[state.lang] || prod.name.tm)) || prod.id;
+      const isAlreadySale = Boolean(prod.on_sale);
+      const savedAmt = Math.max(0, m.basePriceNum - m.salePriceNum);
+      const actualPct = m.basePriceNum > m.salePriceNum && m.salePriceNum > 0
+        ? Math.max(1, Math.min(95, Math.round(((m.basePriceNum - m.salePriceNum) / m.basePriceNum) * 100)))
+        : m.percent;
+
+      return `
+        <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="sale">
+          <div class="ys-adm-modal ys-adm-modal--md" role="dialog" aria-modal="true" aria-label="${esc(isAlreadySale ? t.saleModalEditTitle : t.saleModalTitle)}">
+            <div class="ys-adm-head">
+              <div class="ys-adm-head__left">
+                <h2 class="ys-adm-head__title">${esc(isAlreadySale ? t.saleModalEditTitle : t.saleModalTitle)}</h2>
+              </div>
+              <div class="ys-adm-head__actions">
+                <button type="button" class="ys-adm-close" data-adm-close="sale" aria-label="${esc(t.close)}">&times;</button>
+              </div>
+            </div>
+            <form id="ysAdmSaleForm" style="display:flex;flex-direction:column;flex:1;min-height:0">
+              <div class="ys-adm-body">
+                <div class="ys-adm-sale-prod-head">
+                  <img class="ys-adm-row__thumb" src="${esc(prod.image)}" alt="" />
+                  <div class="ys-adm-row__info">
+                    <div class="ys-adm-row__title">${esc(title)}</div>
+                    <div class="ys-adm-row__meta">
+                      ${prod.sku ? `<span>${esc(prod.sku)}</span>` : ''}
+                      <span>${esc(catName(prod.category))}</span>
+                      ${isAlreadySale ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleTag)}</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Steam-Style Discount % Controller -->
+                <div class="ys-adm-steam-box">
+                  <div class="ys-adm-steam-box__top">
+                    <label class="ys-adm-label" style="margin:0" for="ysSalePctSlider">${esc(t.salePctLabel)}</label>
+                    <div class="ys-adm-pct-input-wrap ys-adm-pct-input-wrap--lg">
+                      <span>-</span>
+                      <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="90" value="${m.percent}" />
+                      <span>%</span>
+                    </div>
+                  </div>
+                  <div class="ys-adm-steam-track-wrap">
+                    <div class="ys-adm-steam-track"></div>
+                    <div class="ys-adm-steam-fill" id="ysSalePctFill" style="width:${fillPct}%"></div>
+                    <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="90" step="1" value="${m.percent}" />
+                  </div>
+                  <div class="ys-adm-preset-row">
+                    ${presets.map((val) =>
+                      `<button type="button" class="ys-adm-preset-chip${m.percent === val ? ' is-active' : ''}" data-sale-preset="${val}">-${val}%</button>`
+                    ).join('')}
+                  </div>
+                </div>
+
+                <!-- 3-Way Synchronized Price Balancer -->
+                <div class="ys-adm-grid2" style="margin-top:0.9rem">
+                  <div class="ys-adm-field">
+                    <label class="ys-adm-label" for="ysSaleBasePrice">${esc(t.saleBasePriceLabel)} (${esc(m.suffix)})</label>
+                    <input type="number" class="ys-adm-input ys-adm-price-num" id="ysSaleBasePrice" min="0" step="50" value="${m.basePriceNum}" />
+                  </div>
+                  <div class="ys-adm-field">
+                    <label class="ys-adm-label" for="ysSaleNewPrice">${esc(t.saleNewPriceLabel)} (${esc(m.suffix)})</label>
+                    <input type="number" class="ys-adm-input ys-adm-price-num ys-adm-price-num--sale" id="ysSaleNewPrice" min="0" step="50" value="${m.salePriceNum}" />
+                  </div>
+                </div>
+
+                <div class="ys-adm-round-row">
+                  <span class="ys-adm-round-row__label">${esc(t.saleRoundLabel)}</span>
+                  <div class="ys-adm-round-group">
+                    ${[
+                      { v: 0, lbl: t.saleRoundExact },
+                      { v: 50, lbl: '50 TMT' },
+                      { v: 100, lbl: '100 TMT' },
+                    ].map((opt) =>
+                      `<button type="button" class="ys-adm-preset-chip${m.roundStep === opt.v ? ' is-active' : ''}" data-sale-round="${opt.v}">${esc(opt.lbl)}</button>`
+                    ).join('')}
+                  </div>
+                </div>
+
+                <!-- Live Steam-Style Preview Card -->
+                <div class="ys-adm-steam-preview">
+                  <div class="ys-adm-steam-preview__label">${esc(t.salePreviewLabel)}</div>
+                  <div class="ys-adm-steam-preview__body">
+                    <div class="ys-adm-steam-tag">
+                      <span class="ys-adm-steam-tag__pct" id="ysSalePreviewPct">-${actualPct}%</span>
+                      <div class="ys-adm-steam-tag__prices">
+                        <s id="ysSalePreviewOld">${esc(formatPriceVal(m.basePriceNum, m.suffix))}</s>
+                        <strong id="ysSalePreviewNew">${esc(formatPriceVal(m.salePriceNum, m.suffix))}</strong>
+                      </div>
+                    </div>
+                    <div class="ys-adm-steam-preview__save">
+                      <span>${esc(t.saleSavingsLabel)}</span>
+                      <strong id="ysSalePreviewSavings">${esc(formatPriceVal(savedAmt, m.suffix))}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="ys-adm-foot" style="justify-content:space-between;flex-wrap:wrap">
+                <div>
+                  ${isAlreadySale
+                    ? `<button type="button" class="ys-adm-btn ys-adm-btn--danger" id="ysSaleRemoveBtn" data-sale-remove-single>${esc(t.saleRemoveBtn)}</button>`
+                    : `<button type="button" class="ys-adm-btn" data-adm-close="sale">${esc(t.cancel)}</button>`}
+                </div>
+                <div style="display:flex;gap:0.55rem">
+                  ${isAlreadySale ? `<button type="button" class="ys-adm-btn" data-adm-close="sale">${esc(t.cancel)}</button>` : ''}
+                  <button type="submit" class="ys-adm-btn ys-adm-btn--sale" id="ysSaleSaveBtn" ${m.saving ? 'disabled' : ''}>
+                    ${m.saving ? esc(t.saving) : `${esc(t.saleApplyBtn)} (-${actualPct}%)`}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    // Picker / Bulk Campaign Mode ("+ Aksiýa goş")
+    const filtered = getFilteredSalePickerProducts(m);
+    const selectedSet = new Set(m.selectedIds || []);
+    const selectedCount = selectedSet.size;
+    const anySelectedOnSale = all.some((p) => selectedSet.has(p.id) && p.on_sale);
+
+    return `
+      <div class="ys-adm-backdrop ys-adm-backdrop--top" data-adm-close="sale">
+        <div class="ys-adm-modal" role="dialog" aria-modal="true" aria-label="${esc(t.saleModalTitle)}">
+          <div class="ys-adm-head">
+            <div class="ys-adm-head__left">
+              <h2 class="ys-adm-head__title">${esc(t.saleModalTitle)}</h2>
+              <span class="ys-adm-badge ys-adm-badge--danger" id="ysSaleSelectedBadge">${selectedCount} ${esc(t.saleSelectedWord)}</span>
+            </div>
+            <div class="ys-adm-head__actions">
+              <button type="button" class="ys-adm-close" data-adm-close="sale" aria-label="${esc(t.close)}">&times;</button>
+            </div>
+          </div>
+          <form id="ysAdmSaleForm" style="display:flex;flex-direction:column;flex:1;min-height:0">
+            <div class="ys-adm-body">
+              <p style="margin:0 0 0.85rem;font-size:0.84rem;color:#c2b7a6">${esc(t.salePickHint)}</p>
+
+              <!-- Steam-Style Discount % Controller -->
+              <div class="ys-adm-steam-box">
+                <div class="ys-adm-steam-box__top">
+                  <label class="ys-adm-label" style="margin:0" for="ysSalePctSlider">${esc(t.salePctLabel)}</label>
+                  <div class="ys-adm-pct-input-wrap ys-adm-pct-input-wrap--lg">
+                    <span>-</span>
+                    <input type="number" class="ys-adm-pct-num" id="ysSalePctInput" min="1" max="90" value="${m.percent}" />
+                    <span>%</span>
+                  </div>
+                </div>
+                <div class="ys-adm-steam-track-wrap">
+                  <div class="ys-adm-steam-track"></div>
+                  <div class="ys-adm-steam-fill" id="ysSalePctFill" style="width:${fillPct}%"></div>
+                  <input type="range" class="ys-adm-steam-range" id="ysSalePctSlider" min="1" max="90" step="1" value="${m.percent}" />
+                </div>
+                <div class="ys-adm-steam-box__bottom">
+                  <div class="ys-adm-preset-row">
+                    ${presets.map((val) =>
+                      `<button type="button" class="ys-adm-preset-chip${m.percent === val ? ' is-active' : ''}" data-sale-preset="${val}">-${val}%</button>`
+                    ).join('')}
+                  </div>
+                  <div class="ys-adm-round-group">
+                    ${[
+                      { v: 0, lbl: t.saleRoundExact },
+                      { v: 50, lbl: '50 TMT' },
+                      { v: 100, lbl: '100 TMT' },
+                    ].map((opt) =>
+                      `<button type="button" class="ys-adm-preset-chip${m.roundStep === opt.v ? ' is-active' : ''}" data-sale-round="${opt.v}">${esc(opt.lbl)}</button>`
+                    ).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Filter & Quick Category Selection -->
+              <div class="ys-adm-sale-picker-bar">
+                <input type="search" class="ys-adm-input" id="ysSaleSearch" value="${esc(m.search)}" placeholder="${esc(t.searchPlaceholder)}" />
+                <div class="ys-adm-sale-picker-cats">
+                  ${[
+                    { id: 'not_sale', lbl: t.saleFilterNotSale },
+                    { id: 'all', lbl: t.allCats },
+                    { id: 'on_sale', lbl: t.saleFilterOnSale },
+                    { id: 'crystal', lbl: t.catCrystal },
+                    { id: 'modern', lbl: t.catModern },
+                    { id: 'duplex', lbl: t.catDuplex },
+                    { id: 'sconce', lbl: t.catSconce },
+                  ].map((c) =>
+                    `<button type="button" class="ys-adm-preset-chip${m.catFilter === c.id ? ' is-active' : ''}" data-sale-cat="${c.id}">${esc(c.lbl)}</button>`
+                  ).join('')}
+                </div>
+                <div class="ys-adm-sale-picker-bulk">
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-sale-select-all>${esc(t.saleSelectAll)} (${filtered.length})</button>
+                  <button type="button" class="ys-adm-btn ys-adm-btn--sm" data-sale-clear-sel>${esc(t.saleClearSel)}</button>
+                </div>
+              </div>
+
+              <!-- Product Checklist with Live Discount Preview -->
+              <div class="ys-adm-sale-picker-list">
+                ${filtered.length === 0 ? `<div class="ys-adm-empty">${esc(t.noProducts)}</div>` : filtered.map((p) => {
+                  const title = (p.name && (p.name[state.lang] || p.name.tm)) || p.id;
+                  const checked = selectedSet.has(p.id);
+                  const baseN = parsePriceNum(p.old_price) > 0 && p.on_sale ? parsePriceNum(p.old_price) : parsePriceNum(p.price);
+                  const suf = extractPriceSuffix(p.old_price || p.price);
+                  const newN = computeDiscountedNum(baseN, m.percent, m.roundStep);
+                  const curPct = getProductDiscountPct(p);
+                  return `
+                    <label class="ys-adm-sale-pick-row${checked ? ' is-selected' : ''}" data-sale-row-id="${esc(p.id)}">
+                      <input type="checkbox" class="ys-adm-sale-pick-chk" data-sale-pick-id="${esc(p.id)}"${checked ? ' checked' : ''} />
+                      <img class="ys-adm-sale-pick-thumb" src="${esc(p.image)}" alt="" loading="lazy" />
+                      <div class="ys-adm-sale-pick-info">
+                        <div class="ys-adm-row__title">${esc(title)}</div>
+                        <div class="ys-adm-row__meta">
+                          ${p.sku ? `<span>${esc(p.sku)}</span>` : ''}
+                          <span>${esc(catName(p.category))}</span>
+                          ${p.on_sale ? `<span class="ys-adm-badge ys-adm-badge--danger">${esc(t.saleTag)}${curPct > 0 ? ` -${curPct}%` : ''}</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="ys-adm-sale-pick-preview" data-sale-preview-id="${esc(p.id)}" data-base-num="${baseN}" data-suffix="${esc(suf)}">
+                        ${baseN > 1
+                          ? `<span class="ys-adm-sale-pick-old">${esc(formatPriceVal(baseN, suf))}</span>
+                             <span class="ys-adm-sale-pick-arrow">→</span>
+                             <strong class="ys-adm-sale-pick-new">${esc(formatPriceVal(newN, suf))}</strong>`
+                          : `<span>${esc(p.price || '—')}</span>`}
+                      </div>
+                    </label>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="ys-adm-foot" style="justify-content:space-between;flex-wrap:wrap">
+              <div>
+                ${anySelectedOnSale
+                  ? `<button type="button" class="ys-adm-btn ys-adm-btn--danger" id="ysSaleRemoveBulkBtn" data-sale-remove-bulk>${esc(t.saleRemoveBulkBtn)} (${selectedCount})</button>`
+                  : `<button type="button" class="ys-adm-btn" data-adm-close="sale">${esc(t.cancel)}</button>`}
+              </div>
+              <div style="display:flex;gap:0.55rem">
+                ${anySelectedOnSale ? `<button type="button" class="ys-adm-btn" data-adm-close="sale">${esc(t.cancel)}</button>` : ''}
+                <button type="submit" class="ys-adm-btn ys-adm-btn--sale" id="ysSaleSaveBtn" ${selectedCount === 0 || m.saving ? 'disabled' : ''}>
+                  ${m.saving ? esc(t.saving) : `${esc(t.addSaleBtn)} (${selectedCount} · -${m.percent}%)`}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>`;
+  }
+
+  function syncSaleModalDom() {
+    const m = state.saleModal;
+    if (!m || !rootEl) return;
+    const t = L();
+    const fillPct = Math.max(0, Math.min(100, ((m.percent - 1) / 89) * 100));
+    const fillEl = document.getElementById('ysSalePctFill');
+    if (fillEl) fillEl.style.width = `${fillPct}%`;
+
+    const sliderEl = document.getElementById('ysSalePctSlider');
+    if (sliderEl && Number(sliderEl.value) !== m.percent) sliderEl.value = String(m.percent);
+    const numEl = document.getElementById('ysSalePctInput');
+    if (numEl && document.activeElement !== numEl) numEl.value = String(m.percent);
+
+    rootEl.querySelectorAll('[data-sale-preset]').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.getAttribute('data-sale-preset')) === m.percent);
+    });
+    rootEl.querySelectorAll('[data-sale-round]').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.getAttribute('data-sale-round')) === m.roundStep);
+    });
+
+    if (m.mode === 'single') {
+      const baseEl = document.getElementById('ysSaleBasePrice');
+      const newEl = document.getElementById('ysSaleNewPrice');
+      if (baseEl && document.activeElement !== baseEl) baseEl.value = String(m.basePriceNum);
+      if (newEl && document.activeElement !== newEl) newEl.value = String(m.salePriceNum);
+
+      const savedAmt = Math.max(0, m.basePriceNum - m.salePriceNum);
+      const actualPct = m.basePriceNum > m.salePriceNum && m.salePriceNum > 0
+        ? Math.max(1, Math.min(95, Math.round(((m.basePriceNum - m.salePriceNum) / m.basePriceNum) * 100)))
+        : m.percent;
+      const pPct = document.getElementById('ysSalePreviewPct');
+      const pOld = document.getElementById('ysSalePreviewOld');
+      const pNew = document.getElementById('ysSalePreviewNew');
+      const pSav = document.getElementById('ysSalePreviewSavings');
+      const saveBtn = document.getElementById('ysSaleSaveBtn');
+      if (pPct) pPct.textContent = `-${actualPct}%`;
+      if (pOld) pOld.textContent = formatPriceVal(m.basePriceNum, m.suffix);
+      if (pNew) pNew.textContent = formatPriceVal(m.salePriceNum, m.suffix);
+      if (pSav) pSav.textContent = formatPriceVal(savedAmt, m.suffix);
+      if (saveBtn && !m.saving) saveBtn.textContent = `${t.saleApplyBtn} (-${actualPct}%)`;
+    } else {
+      rootEl.querySelectorAll('[data-sale-preview-id]').forEach((el) => {
+        const baseN = Number(el.getAttribute('data-base-num')) || 0;
+        const suf = el.getAttribute('data-suffix') || 'TMT';
+        if (baseN > 1) {
+          const newN = computeDiscountedNum(baseN, m.percent, m.roundStep);
+          const newStrong = el.querySelector('.ys-adm-sale-pick-new');
+          if (newStrong) newStrong.textContent = formatPriceVal(newN, suf);
+        }
+      });
+      const selectedCount = (m.selectedIds || []).length;
+      const badgeEl = document.getElementById('ysSaleSelectedBadge');
+      if (badgeEl) badgeEl.textContent = `${selectedCount} ${t.saleSelectedWord}`;
+      const saveBtn = document.getElementById('ysSaleSaveBtn');
+      if (saveBtn && !m.saving) {
+        saveBtn.disabled = selectedCount === 0;
+        saveBtn.textContent = `${t.addSaleBtn} (${selectedCount} · -${m.percent}%)`;
+      }
+    }
+  }
+
+  function applyLocalProductsUpdate(updatedList) {
+    const app = getApp();
+    (updatedList || []).forEach((prod) => {
+      const idx = state.products.findIndex((p) => p.id === prod.id);
+      if (idx !== -1) state.products[idx] = prod;
+      if (app && typeof app.upsertProduct === 'function') app.upsertProduct(prod);
+    });
+  }
+
+  async function applySaleModalSubmit() {
+    const m = state.saleModal;
+    if (!m || m.saving) return;
+    m.saving = true;
+    const btn = document.getElementById('ysSaleSaveBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = L().saving;
+    }
+    try {
+      if (m.mode === 'single') {
+        const payload = {
+          on_sale: true,
+          discount_percent: m.percent,
+          round_step: m.roundStep,
+        };
+        if (m.basePriceNum > 0) payload.old_price = formatPriceVal(m.basePriceNum, m.suffix);
+        if (m.salePriceNum > 0) payload.price = formatPriceVal(m.salePriceNum, m.suffix);
+        const res = await api(`/api/admin/products/${encodeURIComponent(m.productId)}/sale`, {
+          method: 'PATCH',
+          json: payload,
+        });
+        if (res && res.product) applyLocalProductsUpdate([res.product]);
+        state.saleModal = null;
+        rerenderAll();
+        toast(L().saleAppliedOk, 'success');
+      } else {
+        const ids = Array.from(new Set(m.selectedIds || []));
+        if (!ids.length) {
+          m.saving = false;
+          toast(L().err.no_products_selected, 'error');
+          syncSaleModalDom();
+          return;
+        }
+        const res = await api('/api/admin/products/sale-bulk', {
+          method: 'POST',
+          json: {
+            product_ids: ids,
+            on_sale: true,
+            discount_percent: m.percent,
+            round_step: m.roundStep,
+          },
+        });
+        if (res && Array.isArray(res.products)) applyLocalProductsUpdate(res.products);
+        state.saleModal = null;
+        rerenderAll();
+        toast(L().saleAppliedOk, 'success');
+      }
+    } catch (err) {
+      m.saving = false;
+      toast(errMsg(err), 'error');
+      rerenderAll();
+    }
+  }
+
+  async function removeProductSale(productId) {
+    try {
+      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/sale`, {
+        method: 'PATCH',
+        json: { on_sale: false, restore_price: true },
+      });
+      if (res && res.product) applyLocalProductsUpdate([res.product]);
+      if (state.saleModal && state.saleModal.productId === productId) {
+        state.saleModal = null;
+      }
+      rerenderAll();
+      toast(L().saleRemovedOk, 'success');
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+  }
+
+  async function removeBulkSales(ids) {
+    const clean = Array.from(new Set((ids || []).filter(Boolean)));
+    if (!clean.length) return;
+    try {
+      const res = await api('/api/admin/products/sale-bulk', {
+        method: 'POST',
+        json: { product_ids: clean, on_sale: false, restore_price: true },
+      });
+      if (res && Array.isArray(res.products)) applyLocalProductsUpdate(res.products);
+      state.saleModal = null;
+      rerenderAll();
+      toast(L().saleRemovedOk, 'success');
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    }
+  }
+
+  function syncEditorSaleFromPercent(pct) {
+    const cleanPct = Math.max(1, Math.min(90, Math.round(Number(pct) || 15)));
+    const priceEl = document.getElementById('ysEdPrice');
+    const oldEl = document.getElementById('ysEdOldPrice');
+    const rangeEl = document.getElementById('ysEdSalePctRange');
+    const numEl = document.getElementById('ysEdSalePctNum');
+    if (rangeEl) rangeEl.value = String(cleanPct);
+    if (numEl && document.activeElement !== numEl) numEl.value = String(cleanPct);
+    if (rootEl) {
+      rootEl.querySelectorAll('[data-ed-sale-preset]').forEach((b) => {
+        b.classList.toggle('is-active', Number(b.getAttribute('data-ed-sale-preset')) === cleanPct);
+      });
+    }
+    if (!priceEl || !oldEl) return;
+    let baseNum = parsePriceNum(oldEl.value);
+    const suffix = extractPriceSuffix(oldEl.value || priceEl.value);
+    if (baseNum <= 0) {
+      baseNum = parsePriceNum(priceEl.value);
+      if (baseNum > 0) oldEl.value = formatPriceVal(baseNum, suffix);
+    }
+    if (baseNum > 1) {
+      const newNum = computeDiscountedNum(baseNum, cleanPct, 0);
+      priceEl.value = formatPriceVal(newNum, suffix);
+    }
+  }
+
+  function syncEditorPercentFromPrices() {
+    const priceEl = document.getElementById('ysEdPrice');
+    const oldEl = document.getElementById('ysEdOldPrice');
+    const rangeEl = document.getElementById('ysEdSalePctRange');
+    const numEl = document.getElementById('ysEdSalePctNum');
+    if (!priceEl || !oldEl) return;
+    const oldN = parsePriceNum(oldEl.value);
+    const curN = parsePriceNum(priceEl.value);
+    if (oldN > curN && curN > 0) {
+      const pct = Math.max(1, Math.min(90, Math.round(((oldN - curN) / oldN) * 100)));
+      if (rangeEl) rangeEl.value = String(pct);
+      if (numEl) numEl.value = String(pct);
+      if (rootEl) {
+        rootEl.querySelectorAll('[data-ed-sale-preset]').forEach((b) => {
+          b.classList.toggle('is-active', Number(b.getAttribute('data-ed-sale-preset')) === pct);
+        });
+      }
+    }
   }
 
   /* ========================================================================
@@ -2692,6 +3495,9 @@
       price: document.getElementById('ysEdPrice')?.value || '',
       old_price: document.getElementById('ysEdOldPrice')?.value || '',
       on_sale: Boolean(document.getElementById('ysEdOnSale')?.checked),
+      discount_percent: Boolean(document.getElementById('ysEdOnSale')?.checked)
+        ? (parseInt(document.getElementById('ysEdSalePctNum')?.value || '0', 10) || 0)
+        : 0,
       power: document.getElementById('ysEdPower')?.value || '',
       dimensions: document.getElementById('ysEdDim')?.value || '',
       area: document.getElementById('ysEdArea')?.value || '',
@@ -2744,6 +3550,93 @@
         btn.disabled = false;
         btn.textContent = L().save;
       }
+    }
+  }
+
+  function syncEditor3dUi() {
+    const t = L();
+    const sel = document.getElementById('ysEdModel3d');
+    const pathEl = document.getElementById('ysEdGlbPath');
+    const labelEl = document.getElementById('ysEdGlbLabel');
+    const clearBtn = document.getElementById('ysEdGlbClear');
+    const uploadText = document.getElementById('ysEdGlbUploadText');
+    const restoreBtn = document.getElementById('ysEdGlbRestore');
+    const origModel = document.getElementById('ysEdOrigModel3d')?.value || '';
+    const origGlb = document.getElementById('ysEdOrigGlbPath')?.value || '';
+    const curModel = sel ? (sel.value || '') : '';
+    const curGlb = pathEl ? (pathEl.value || '') : '';
+    const hasAny = Boolean(curModel || curGlb);
+    const activeText = curGlb
+      ? curGlb
+      : curModel
+        ? (t[`modelBuilt${curModel}`] || `3D #${curModel}`)
+        : t.modelNone;
+    if (labelEl) {
+      labelEl.textContent = activeText;
+      labelEl.title = activeText;
+    }
+    if (clearBtn) clearBtn.hidden = !hasAny;
+    if (uploadText) {
+      const limitMb = (state.features.limits && state.features.limits.model_mb) || 50;
+      uploadText.textContent = `${hasAny ? t.replaceGlb : t.uploadGlb} (max ${limitMb} MB)`;
+    }
+    if (restoreBtn) {
+      const hadOrig = Boolean(origModel || origGlb);
+      const changedFromOrig = curModel !== origModel || curGlb !== origGlb;
+      restoreBtn.hidden = !(hadOrig && changedFromOrig);
+    }
+  }
+
+  async function replaceProduct3dFromRow(input) {
+    const productId = input.getAttribute('data-adm-row-3d');
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!productId || !file) return;
+    const limits = state.features.limits || { model_mb: 50 };
+    const limitMb = limits.model_mb || 50;
+    if (file.size > limitMb * 1024 * 1024) {
+      toast(errMsg({ error: 'file_too_large', max_mb: limitMb }), 'error');
+      return;
+    }
+    const labelEl = input.closest('label');
+    if (labelEl) {
+      labelEl.style.pointerEvents = 'none';
+      labelEl.style.opacity = '0.6';
+    }
+    try {
+      const up = await uploadFile('model', file);
+      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
+        method: 'PATCH',
+        json: { model3d: null, glbPath: up.url },
+      });
+      if (res && res.product) {
+        applyLocalProductsUpdate([res.product]);
+        rerenderAll();
+        toast(L().modelReplacedOk, 'success');
+      }
+    } catch (err) {
+      toast(errMsg(err), 'error');
+    } finally {
+      if (labelEl && labelEl.isConnected) {
+        labelEl.style.pointerEvents = '';
+        labelEl.style.opacity = '';
+      }
+    }
+  }
+
+  async function deleteProduct3dConfirmed(productId) {
+    try {
+      const res = await api(`/api/admin/products/${encodeURIComponent(productId)}/model3d`, {
+        method: 'PATCH',
+        json: { model3d: null, glbPath: null },
+      });
+      if (res && res.product) {
+        applyLocalProductsUpdate([res.product]);
+        rerenderAll();
+        toast(L().modelRemovedOk, 'success');
+      }
+    } catch (err) {
+      toast(errMsg(err), 'error');
     }
   }
 
@@ -2923,13 +3816,10 @@
         }
       } else if (target === 'prod-model') {
         const pathValEl = document.getElementById('ysEdGlbPath');
-        const labelPathEl = document.getElementById('ysEdGlbLabel');
         if (pathValEl) pathValEl.value = url;
-        if (labelPathEl) labelPathEl.textContent = url;
         const sel = document.getElementById('ysEdModel3d');
         if (sel) sel.value = '';
-        const clr = document.getElementById('ysEdGlbClear');
-        if (clr) clr.hidden = false;
+        syncEditor3dUi();
       } else if (target === 'video') {
         const valEl = document.getElementById('ysSetVideo');
         const pathEl = document.getElementById('ysSetVideoPath');
@@ -2985,12 +3875,25 @@
         openDashboard('products');
         return;
       }
+      if (e.target.closest('[data-dock-sale]')) {
+        openSaleModal(null);
+        return;
+      }
       if (e.target.closest('[data-dock-add]')) {
         openProductEditor(null);
         return;
       }
       if (e.target.closest('[data-dock-logout]')) {
         signOut();
+        return;
+      }
+
+      // Aksiýa bölümündeki "+ Aksiýa goş" butonu (Müdür / Admin)
+      const openSaleMgr = e.target.closest('[data-open-sale-manager]');
+      if (openSaleMgr && state.user) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSaleModal(null);
         return;
       }
 
@@ -3007,8 +3910,7 @@
       if (cardSale && state.user) {
         e.stopPropagation();
         const pid = cardSale.getAttribute('data-admin-toggle-sale');
-        const cur = cardSale.getAttribute('data-current-sale') === '1';
-        toggleProductSale(pid, !cur);
+        openSaleModal(pid);
         return;
       }
       const cardEdit = e.target.closest('[data-admin-edit]');
@@ -3101,6 +4003,13 @@
         return;
       }
 
+      const del3dBtn = e.target.closest('[data-adm-del-3d]');
+      if (del3dBtn) {
+        const pid = del3dBtn.getAttribute('data-adm-del-3d');
+        askConfirm(L().confirmDelete3d, () => deleteProduct3dConfirmed(pid), L().row3dDelete);
+        return;
+      }
+
       const delProdBtn = e.target.closest('[data-adm-del-product]');
       if (delProdBtn) {
         const pid = delProdBtn.getAttribute('data-adm-del-product');
@@ -3114,16 +4023,114 @@
         return;
       }
 
+      const saleOpenPicker = e.target.closest('[data-adm-open-sale-picker]');
+      if (saleOpenPicker) {
+        openSaleModal(null);
+        return;
+      }
+
+      const saleOpenSingle = e.target.closest('[data-adm-open-sale]');
+      if (saleOpenSingle) {
+        openSaleModal(saleOpenSingle.getAttribute('data-adm-open-sale'));
+        return;
+      }
+
+      const saleRemoveRow = e.target.closest('[data-adm-remove-sale]');
+      if (saleRemoveRow) {
+        removeProductSale(saleRemoveRow.getAttribute('data-adm-remove-sale'));
+        return;
+      }
+
+      if (e.target.closest('[data-adm-clear-all-sales]')) {
+        const activeIds = getAllKnownProducts().filter((p) => Boolean(p.on_sale)).map((p) => p.id);
+        if (activeIds.length) {
+          askConfirm(L().confirmClearAllSales, () => removeBulkSales(activeIds), L().saleRemoveShort);
+        }
+        return;
+      }
+
+      const salePresetBtn = e.target.closest('[data-sale-preset]');
+      if (salePresetBtn && state.saleModal) {
+        const pct = Math.max(1, Math.min(90, Number(salePresetBtn.getAttribute('data-sale-preset')) || 15));
+        state.saleModal.percent = pct;
+        if (state.saleModal.mode === 'single') {
+          state.saleModal.salePriceNum = computeDiscountedNum(state.saleModal.basePriceNum, pct, state.saleModal.roundStep);
+        }
+        syncSaleModalDom();
+        return;
+      }
+
+      const saleRoundBtn = e.target.closest('[data-sale-round]');
+      if (saleRoundBtn && state.saleModal) {
+        state.saleModal.roundStep = Number(saleRoundBtn.getAttribute('data-sale-round')) || 0;
+        if (state.saleModal.mode === 'single') {
+          state.saleModal.salePriceNum = computeDiscountedNum(state.saleModal.basePriceNum, state.saleModal.percent, state.saleModal.roundStep);
+        }
+        syncSaleModalDom();
+        return;
+      }
+
+      const saleCatBtn = e.target.closest('[data-sale-cat]');
+      if (saleCatBtn && state.saleModal) {
+        state.saleModal.catFilter = saleCatBtn.getAttribute('data-sale-cat') || 'all';
+        rerenderAll();
+        return;
+      }
+
+      if (e.target.closest('[data-sale-select-all]') && state.saleModal) {
+        const visible = getFilteredSalePickerProducts(state.saleModal);
+        const set = new Set(state.saleModal.selectedIds || []);
+        visible.forEach((p) => set.add(p.id));
+        state.saleModal.selectedIds = Array.from(set);
+        rerenderAll();
+        return;
+      }
+
+      if (e.target.closest('[data-sale-clear-sel]') && state.saleModal) {
+        state.saleModal.selectedIds = [];
+        rerenderAll();
+        return;
+      }
+
+      if (e.target.closest('[data-sale-remove-single]') && state.saleModal && state.saleModal.productId) {
+        removeProductSale(state.saleModal.productId);
+        return;
+      }
+
+      if (e.target.closest('[data-sale-remove-bulk]') && state.saleModal) {
+        removeBulkSales(state.saleModal.selectedIds);
+        return;
+      }
+
+      const edSalePreset = e.target.closest('[data-ed-sale-preset]');
+      if (edSalePreset) {
+        syncEditorSaleFromPercent(Number(edSalePreset.getAttribute('data-ed-sale-preset')) || 15);
+        return;
+      }
+
       const saleBtn = e.target.closest('[data-adm-toggle-sale]');
       if (saleBtn) {
-        toggleProductSale(saleBtn.getAttribute('data-adm-toggle-sale'), saleBtn.getAttribute('data-val') === '1');
+        openSaleModal(saleBtn.getAttribute('data-adm-toggle-sale'));
         return;
       }
 
       if (e.target.closest('[data-adm-clear-glb]')) {
-        document.getElementById('ysEdGlbPath').value = '';
-        document.getElementById('ysEdGlbLabel').textContent = '';
-        document.getElementById('ysEdGlbClear').hidden = true;
+        const pathEl = document.getElementById('ysEdGlbPath');
+        const selEl = document.getElementById('ysEdModel3d');
+        if (pathEl) pathEl.value = '';
+        if (selEl) selEl.value = '';
+        syncEditor3dUi();
+        return;
+      }
+
+      if (e.target.closest('[data-adm-restore-glb]')) {
+        const origModel = document.getElementById('ysEdOrigModel3d')?.value || '';
+        const origGlb = document.getElementById('ysEdOrigGlbPath')?.value || '';
+        const pathEl = document.getElementById('ysEdGlbPath');
+        const selEl = document.getElementById('ysEdModel3d');
+        if (pathEl) pathEl.value = origGlb;
+        if (selEl) selEl.value = origGlb ? '' : origModel;
+        syncEditor3dUi();
         return;
       }
 
@@ -3313,6 +4320,9 @@
       } else if (id === 'ysAdmProdForm') {
         e.preventDefault();
         saveProductForm();
+      } else if (id === 'ysAdmSaleForm') {
+        e.preventDefault();
+        applySaleModalSubmit();
       } else if (id === 'ysAdmSiteForm') {
         e.preventDefault();
         saveSiteForm();
@@ -3368,6 +4378,10 @@
         handleFileUpload(e.target);
         return;
       }
+      if (e.target.matches('[data-adm-row-3d]')) {
+        replaceProduct3dFromRow(e.target);
+        return;
+      }
       if (e.target.matches('[data-adm-req-slot]')) {
         const reqId = e.target.getAttribute('data-adm-req-slot');
         state.pendingSlotChoices[reqId] = Number(e.target.value);
@@ -3379,11 +4393,38 @@
       } else if (e.target.id === 'ysAdmProdStock') {
         state.productFilter.stock = e.target.value;
         rerenderAll();
-      } else if (e.target.id === 'ysEdModel3d' && e.target.value) {
-        document.getElementById('ysEdGlbPath').value = '';
-        document.getElementById('ysEdGlbLabel').textContent = '';
-        const clr = document.getElementById('ysEdGlbClear');
-        if (clr) clr.hidden = true;
+      } else if (e.target.id === 'ysEdModel3d') {
+        if (e.target.value) {
+          const pathEl = document.getElementById('ysEdGlbPath');
+          if (pathEl) pathEl.value = '';
+        }
+        syncEditor3dUi();
+      } else if (e.target.id === 'ysEdOnSale') {
+        const checked = Boolean(e.target.checked);
+        const box = document.getElementById('ysEdSaleBalancer');
+        if (box) box.hidden = !checked;
+        const priceEl = document.getElementById('ysEdPrice');
+        const oldEl = document.getElementById('ysEdOldPrice');
+        if (checked) {
+          const pctNum = parseInt(document.getElementById('ysEdSalePctNum')?.value || '15', 10) || 15;
+          syncEditorSaleFromPercent(pctNum);
+        } else if (priceEl && oldEl && parsePriceNum(oldEl.value) > 0) {
+          priceEl.value = oldEl.value;
+          oldEl.value = '';
+        }
+      } else if (e.target.matches('[data-sale-pick-id]') && state.saleModal) {
+        const pid = e.target.getAttribute('data-sale-pick-id');
+        const set = new Set(state.saleModal.selectedIds || []);
+        if (e.target.checked) set.add(pid);
+        else set.delete(pid);
+        state.saleModal.selectedIds = Array.from(set);
+        const row = e.target.closest('.ys-adm-sale-pick-row');
+        if (row) row.classList.toggle('is-selected', e.target.checked);
+        // Rerender only if bulk-remove button visibility needs to toggle
+        const anyOnSale = getAllKnownProducts().some((p) => set.has(p.id) && p.on_sale);
+        const hasRemoveBtn = Boolean(document.getElementById('ysSaleRemoveBulkBtn'));
+        if (anyOnSale !== hasRemoveBtn) rerenderAll();
+        else syncSaleModalDom();
       }
     });
 
@@ -3398,6 +4439,41 @@
           next.focus();
           try { next.setSelectionRange(pos, pos); } catch {}
         }
+      } else if (e.target.id === 'ysSaleSearch' && state.saleModal) {
+        state.saleModal.search = e.target.value;
+        const pos = e.target.selectionStart;
+        rerenderAll();
+        const next = document.getElementById('ysSaleSearch');
+        if (next) {
+          next.focus();
+          try { next.setSelectionRange(pos, pos); } catch {}
+        }
+      } else if ((e.target.id === 'ysSalePctSlider' || e.target.id === 'ysSalePctInput') && state.saleModal) {
+        const raw = parseInt(e.target.value, 10);
+        if (!Number.isFinite(raw)) return;
+        const pct = Math.max(1, Math.min(90, raw));
+        state.saleModal.percent = pct;
+        if (state.saleModal.mode === 'single') {
+          state.saleModal.salePriceNum = computeDiscountedNum(state.saleModal.basePriceNum, pct, state.saleModal.roundStep);
+        }
+        syncSaleModalDom();
+      } else if (e.target.id === 'ysSaleBasePrice' && state.saleModal && state.saleModal.mode === 'single') {
+        const base = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.saleModal.basePriceNum = base;
+        state.saleModal.salePriceNum = computeDiscountedNum(base, state.saleModal.percent, state.saleModal.roundStep);
+        syncSaleModalDom();
+      } else if (e.target.id === 'ysSaleNewPrice' && state.saleModal && state.saleModal.mode === 'single') {
+        const cur = Math.max(0, parseInt(e.target.value, 10) || 0);
+        state.saleModal.salePriceNum = cur;
+        if (state.saleModal.basePriceNum > cur && cur > 0) {
+          state.saleModal.percent = Math.max(1, Math.min(90, Math.round(((state.saleModal.basePriceNum - cur) / state.saleModal.basePriceNum) * 100)));
+        }
+        syncSaleModalDom();
+      } else if (e.target.id === 'ysEdSalePctRange' || e.target.id === 'ysEdSalePctNum') {
+        const raw = parseInt(e.target.value, 10);
+        if (Number.isFinite(raw)) syncEditorSaleFromPercent(raw);
+      } else if (e.target.id === 'ysEdPrice' || e.target.id === 'ysEdOldPrice') {
+        if (document.getElementById('ysEdOnSale')?.checked) syncEditorPercentFromPrices();
       }
     });
 
@@ -3405,6 +4481,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (state.confirmData) closeLayer('confirm');
+      else if (state.saleModal) closeLayer('sale');
       else if (state.assignSlotNumber) closeLayer('assignSlot');
       else if (state.editSlotData) closeLayer('editAdmin');
       else if (state.editorProduct) closeLayer('editor');
@@ -3430,6 +4507,7 @@
 
   function closeLayer(layer) {
     if (layer === 'confirm') state.confirmData = null;
+    else if (layer === 'sale') state.saleModal = null;
     else if (layer === 'assignSlot') state.assignSlotNumber = null;
     else if (layer === 'editAdmin') state.editSlotData = null;
     else if (layer === 'editor') state.editorProduct = null;

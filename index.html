@@ -65,8 +65,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/style.css?v=20261228c" />
-  <link rel="stylesheet" href="css/admin-panel.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261230a" />
+  <link rel="stylesheet" href="css/admin-panel.css?v=20261230a" />
 
   <!-- Local Vendor Scripts -->
   <script defer src="js/vendor/three.min.js"></script>
@@ -78,9 +78,9 @@
 
   <!-- Application Scripts -->
   <script defer src="js/showroom-postfx.js"></script>
-  <script defer src="js/translations.js?v=20261228c"></script>
-  <script defer src="js/main.js?v=20261228c"></script>
-  <script defer src="js/admin-panel.js?v=20261228d"></script>
+  <script defer src="js/translations.js?v=20261230a"></script>
+  <script defer src="js/main.js?v=20261230a"></script>
+  <script defer src="js/admin-panel.js?v=20261230a"></script>
 </head>
 <body>
   <!-- Zarif Mevsimsel Atmosfer Efekti (Kış: Seyrek Kristal Kar / Yaz: Sakin Altın Parıltı) -->
@@ -537,6 +537,10 @@
                     <span data-i18n="catalog.sortAreaDesc">Otag meýdany: ulydan kiçä</span>
                     <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
                   </li>
+                  <li role="option" class="ys-select__option" data-value="discount-desc" aria-selected="false" tabindex="-1">
+                    <span data-i18n="catalog.sortDiscountDesc">Arzanladyş: iň uly (%)</span>
+                    <i data-lucide="check" class="ys-select__check" aria-hidden="true"></i>
+                  </li>
                 </ul>
               </div>
 
@@ -558,6 +562,66 @@
           <button type="button" class="calc-active-banner__clear" id="calcBannerResetBtn" data-i18n="catalog.calcClearFilter">
             Ähli modelleri görkez
           </button>
+        </div>
+
+        <!-- Steam-style Aksiýa Price & Discount Balancing Control Bar -->
+        <div class="sale-steam-panel" id="saleControlBar" hidden>
+          <div class="sale-steam-panel__head">
+            <div class="sale-steam-panel__summary">
+              <span class="sale-steam-panel__badge">
+                <i data-lucide="percent"></i>
+                <span data-i18n="catalog.catSale">Aksiýa</span>
+              </span>
+              <span class="sale-steam-panel__stats" id="saleBarSummary"></span>
+            </div>
+            <div class="sale-steam-panel__actions">
+              <button type="button" class="sale-steam-reset" id="saleFilterResetBtn" hidden>
+                <i data-lucide="rotate-ccw"></i>
+                <span data-i18n="catalog.saleResetFilters">Süzgüji arassala</span>
+              </button>
+              <button type="button" class="sale-admin-add-btn admin-only" id="saleAdminAddBtn" data-open-sale-manager="1">
+                <i data-lucide="plus"></i>
+                <span data-i18n="catalog.addSaleBtn">Aksiýa goş</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sale-steam-panel__grid" id="saleSteamControlsGrid">
+            <!-- Steam-style Dual Price Range Balancer -->
+            <div class="steam-ctrl">
+              <div class="steam-ctrl__top">
+                <span class="steam-ctrl__label" data-i18n="catalog.salePriceLabel">Baha denkleme (TMT)</span>
+                <strong class="steam-ctrl__value" id="salePriceRangeReadout">Ähli bahalar</strong>
+              </div>
+              <div class="steam-dual-slider" id="salePriceDualSlider">
+                <div class="steam-dual-slider__track"></div>
+                <div class="steam-dual-slider__fill" id="salePriceTrackFill"></div>
+                <input type="range" id="salePriceMinRange" class="steam-dual-slider__input steam-dual-slider__input--min" min="0" max="50000" step="100" value="0" aria-label="Min TMT" />
+                <input type="range" id="salePriceMaxRange" class="steam-dual-slider__input steam-dual-slider__input--max" min="0" max="50000" step="100" value="50000" aria-label="Max TMT" />
+              </div>
+              <div class="steam-ctrl__chips" id="salePricePresets"></div>
+            </div>
+
+            <!-- Steam-style Minimum Discount % Balancer -->
+            <div class="steam-ctrl">
+              <div class="steam-ctrl__top">
+                <span class="steam-ctrl__label" data-i18n="catalog.saleDiscountLabel">Arzanladyş derejesi (%)</span>
+                <strong class="steam-ctrl__value steam-ctrl__value--accent" id="saleDiscountReadout">Ählisi</strong>
+              </div>
+              <div class="steam-single-slider">
+                <div class="steam-dual-slider__track"></div>
+                <div class="steam-dual-slider__fill steam-dual-slider__fill--sale" id="saleDiscountTrackFill"></div>
+                <input type="range" id="saleMinDiscountRange" class="steam-dual-slider__input" min="0" max="70" step="5" value="0" aria-label="Min %" />
+              </div>
+              <div class="steam-ctrl__chips" id="saleDiscountPresets">
+                <button type="button" class="steam-chip is-active" data-sale-min-pct="0" data-i18n="catalog.saleAllDiscounts">Ählisi</button>
+                <button type="button" class="steam-chip" data-sale-min-pct="10">-10%+</button>
+                <button type="button" class="steam-chip" data-sale-min-pct="20">-20%+</button>
+                <button type="button" class="steam-chip" data-sale-min-pct="30">-30%+</button>
+                <button type="button" class="steam-chip" data-sale-min-pct="50">-50%+</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="catalog-grid" id="catalogGrid"></div>
@@ -589,9 +653,6 @@
                 <button type="button" class="model-tab" data-model="4" role="tab" aria-selected="false"><span data-i18n="showroom.model4">Lotus Dubleks</span></button>
                 <button type="button" class="model-tab" data-model="7" role="tab" aria-selected="false"><span data-i18n="showroom.model7">Grand Versailles</span></button>
                 <button type="button" class="model-tab" data-model="8" role="tab" aria-selected="false"><span data-i18n="showroom.model8">Aura Halo Halka</span></button>
-                <button type="button" class="model-tab" data-model="9" role="tab" aria-selected="false"><span data-i18n="showroom.model9">Solis Halo Aplik</span></button>
-                <button type="button" class="model-tab" data-model="10" role="tab" aria-selected="false"><span data-i18n="showroom.model10">Royal Kristal Aplik</span></button>
-                <button type="button" class="model-tab" data-model="11" role="tab" aria-selected="false"><span data-i18n="showroom.model11">Kristal Damjalar</span></button>
               </div>
               <button type="button" class="model-tabs-nav model-tabs-nav--next" id="modelTabsNext" aria-label="Indiki modeller" data-i18n-aria="a11y.nextSlide" hidden>
                 <i data-lucide="chevron-right"></i>
@@ -742,7 +803,7 @@
               </div>
               <div class="story-stat">
                 <span class="story-stat__num" data-i18n="video.stat3Num" data-text-reveal="curtain" data-text-delay="180">1 ýyl</span>
-                <span class="story-stat__label" data-i18n="video.stat3">LED çyralar üçin resmi kepillik</span>
+                <span class="story-stat__label" data-i18n="video.stat3">Diňe dahili LED lýustralar üçin kepillik</span>
               </div>
             </div>
           </div>
@@ -1032,7 +1093,7 @@
                 <span class="faq-item__icon" aria-hidden="true">+</span>
               </summary>
               <div class="faq-item__a">
-                <p data-ys-i18n="faq2a">Salonmyzda satylýan LED lýustralar üçin 1 ýyl resmi kepillik berilýär. Şeýle-de ätiýaçlyk LED zolaklary we draýwer bloklary elmydama bar — ussamyz gysga wagtda täzeläp berýär.</p>
+                <p data-ys-i18n="faq2a">1 ýyllyk resmi LED kepilligi diňe dahili LED ulgamly lýustralar üçin geçerlidir (lampa/patronly E14, E27, G9, G4, GU10 modellere degişli däldir). Ätiýaçlyk LED zolaklary we draýwer bloklary elmydama bar — ussamyz gysga wagtda täzeläp berýär.</p>
               </div>
             </details>
 
@@ -1308,8 +1369,10 @@
           </div>
           <h3 class="modal__title" id="modalTitle"></h3>
           <div class="modal__price-row">
+            <span class="steam-price-tag__pct steam-price-tag__pct--modal" id="modalDiscountPill" hidden>-20%</span>
             <p class="modal__price" id="modalPrice"></p>
             <span class="modal__old-price" id="modalOldPrice" hidden></span>
+            <span class="modal__savings-pill" id="modalSavingsBadge" hidden></span>
           </div>
           <p class="modal__desc" id="modalDesc"></p>
 
@@ -1355,7 +1418,7 @@
           <div class="modal__trust-strip">
             <span><i data-lucide="ruler"></i><em data-i18n="modal.trustMeasurement">Ýerinde ölçeg</em></span>
             <span><i data-lucide="truck"></i><em data-i18n="modal.trustDelivery">Eltip bermek &amp; gurnama</em></span>
-            <span><i data-lucide="shield-check"></i><em data-i18n="modal.trustWarranty">1 ýyl LED kepilligi</em></span>
+            <span id="modalTrustWarranty" hidden><i data-lucide="shield-check"></i><em data-i18n="modal.trustWarranty">1 ýyl LED kepilligi</em></span>
           </div>
 
           <div class="modal__actions">
@@ -1464,7 +1527,7 @@
 
       <div class="policy-sections">
         <div class="policy-card" id="policySectionWarranty">
-          <h4 data-i18n="policy.warrantyHeading">1 ýyllyk resmi LED kepilligi we ätiýaç şaýlary</h4>
+          <h4 data-i18n="policy.warrantyHeading">Diňe LED lýustralar üçin 1 ýyllyk resmi kepillik</h4>
           <p data-i18n="policy.warrantyBody"></p>
         </div>
         <div class="policy-card">
@@ -1497,6 +1560,6 @@
   </div>
 
   <!-- Core Scripts: Zarif Mevsimsel Efekt, Çok Dilli Metinler & Sade Kuyruk -->
-  <script defer src="js/atmosphere-and-faq.js?v=20261228d"></script>
+  <script defer src="js/atmosphere-and-faq.js?v=20261230a"></script>
 </body>
 </html>

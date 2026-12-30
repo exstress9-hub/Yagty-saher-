@@ -1,7 +1,7 @@
 /* ==========================================================================
    ÝAGTY ŞÄHER — Ana Uygulama Mantığı (OPTIMIZED GLB + Live Server + file://)
    - Three.js 3D Showroom (OrbitControls + GLTFLoader + YagtyPostFX AgX/Karis Bloom)
-   - Optimize edilmiş Blender modelleri: OPTIMIZED/avize1..11.glb (.glb.js) & models_3d_new/*.glb
+   - Optimize edilmiş Blender modelleri: OPTIMIZED/avize1..8.glb (.glb.js) & models_3d_new/*.glb
    - Lazy-init (IntersectionObserver + etkileşim anında başlatma) & idle prefetch
    - Gerçek Çift Kanallı LED Işık Kontrolü: Soğuk (6000K) / Sıcak (3000K) / Dual
    - Uyarlanabilir GPU Kalite Katmanı, Zero-GC döngü, tam GPU dispose()
@@ -36,9 +36,6 @@
     '4': 'OPTIMIZED/avize4.glb',
     '7': 'OPTIMIZED/avize7.glb',
     '8': 'OPTIMIZED/avize8.glb',
-    '9': 'OPTIMIZED/avize9.glb',
-    '10': 'OPTIMIZED/avize10.glb',
-    '11': 'OPTIMIZED/avize11.glb',
   };
 
   const NEW_BADGE_TTL_SEC = 24 * 3600;
@@ -108,6 +105,7 @@
       in_stock: p.in_stock !== false,
       on_sale: Boolean(p.on_sale),
       old_price: String(p.old_price || '').trim(),
+      discount_percent: Number.isFinite(Number(p.discount_percent)) ? Math.max(0, Math.min(95, Math.round(Number(p.discount_percent)))) : 0,
       created_at: createdAt,
       new_until: newUntil,
       is_new: Boolean(p.is_new),
@@ -282,6 +280,10 @@
     searchQuery: '',
     sortBy: 'featured',
     inStockOnly: false,
+    salePriceMin: null,
+    salePriceMax: null,
+    saleMinDiscount: 0,
+    saleBounds: { min: 0, max: 50000 },
     activeProductId: null,
     modalTemp: 'dual',
     activeModelId: '1',
@@ -963,7 +965,7 @@
   function openModelInShowroom(modelOrPath, customLabel) {
     closeModal();
     const target = String(modelOrPath || '1');
-    const isBuiltIn = /^(?:[124789]|1[01])$/.test(target);
+    const isBuiltIn = /^[12478]$/.test(target);
 
     if (!showroomInitialized) {
       ensureShowroomInitialized(isBuiltIn ? target : null, { immediate: true });
@@ -1614,16 +1616,204 @@
 
   const cardLightState = {};
 
-  function formatSaleBadgeText(item) {
-    const base = t('catalog.saleBadge');
-    if (!item || !item.old_price || !item.price) return base;
+  function getProductDiscountPercent(item) {
+    if (!item || !item.on_sale) return 0;
     const oldNum = parsePriceNumber(item.old_price);
     const curNum = parsePriceNumber(item.price);
     if (oldNum > curNum && curNum > 0) {
       const pct = Math.round(((oldNum - curNum) / oldNum) * 100);
-      if (pct >= 1 && pct <= 95) return `${base} -${pct}%`;
+      if (pct >= 1 && pct <= 95) return pct;
     }
-    return base;
+    const stored = Math.round(Number(item.discount_percent) || 0);
+    return stored >= 1 && stored <= 95 ? stored : 0;
+  }
+
+  function getProductSavingsAmount(item) {
+    if (!item || !item.on_sale) return 0;
+    const oldNum = parsePriceNumber(item.old_price);
+    const curNum = parsePriceNumber(item.price);
+    return oldNum > curNum && curNum > 0 ? oldNum - curNum : 0;
+  }
+
+  function formatSaleBadgeText(item) {
+    const base = t('catalog.saleBadge');
+    const pct = getProductDiscountPercent(item);
+    return pct > 0 ? `${base} -${pct}%` : base;
+  }
+
+  function getSalePriceBounds(saleList) {
+    const nums = (saleList || [])
+      .map((p) => parsePriceNumber(p.price))
+      .filter((n) => n > 0);
+    if (!nums.length) {
+      return { min: 0, max: 50000, step: 500, hasItems: false };
+    }
+    const rawMin = Math.min(...nums);
+    const rawMax = Math.max(...nums);
+    const step = rawMax <= 5000 ? 100 : rawMax <= 20000 ? 250 : 500;
+    let min = Math.floor(rawMin / step) * step;
+    let max = Math.ceil(rawMax / step) * step;
+    if (max <= min) {
+      min = Math.max(0, min - step);
+      max = min + step * 2;
+    }
+    return { min, max, step, hasItems: true };
+  }
+
+  function buildSalePricePresets(bounds) {
+    if (!bounds || !bounds.hasItems) return [];
+    const span = bounds.max - bounds.min;
+    const candidates = [3000, 5000, 10000, 15000, 25000, 35000].filter(
+      (cap) => cap > bounds.min + Math.max(200, span * 0.12) && cap < bounds.max - Math.max(200, span * 0.08)
+    );
+    if (!candidates.length && span >= 1000) {
+      const mid = Math.round((bounds.min + span * 0.5) / bounds.step) * bounds.step;
+      if (mid > bounds.min && mid < bounds.max) candidates.push(mid);
+    }
+    return candidates.slice(0, 3);
+  }
+
+  function isSaleSubFilterActive() {
+    const b = state.saleBounds || { min: 0, max: 50000 };
+    const priceChanged =
+      (state.salePriceMin !== null && state.salePriceMin > b.min) ||
+      (state.salePriceMax !== null && state.salePriceMax < b.max);
+    return Boolean(priceChanged || (state.saleMinDiscount || 0) > 0);
+  }
+
+  function resetSaleSubFilters(shouldRender) {
+    state.salePriceMin = null;
+    state.salePriceMax = null;
+    state.saleMinDiscount = 0;
+    if (shouldRender) renderCatalog();
+  }
+
+  function syncSaleControlBar(salePool) {
+    const bar = document.getElementById('saleControlBar');
+    if (!bar) return;
+    const isSaleTab = state.category === 'sale';
+    bar.hidden = !isSaleTab;
+    if (!isSaleTab) return;
+
+    const bounds = getSalePriceBounds(salePool);
+    state.saleBounds = bounds;
+
+    const controlsGrid = document.getElementById('saleSteamControlsGrid');
+    const summaryEl = document.getElementById('saleBarSummary');
+    const resetBtn = document.getElementById('saleFilterResetBtn');
+    const minRange = document.getElementById('salePriceMinRange');
+    const maxRange = document.getElementById('salePriceMaxRange');
+    const priceFill = document.getElementById('salePriceTrackFill');
+    const priceReadout = document.getElementById('salePriceRangeReadout');
+    const pricePresetsEl = document.getElementById('salePricePresets');
+    const discRange = document.getElementById('saleMinDiscountRange');
+    const discFill = document.getElementById('saleDiscountTrackFill');
+    const discReadout = document.getElementById('saleDiscountReadout');
+    const discPresetsEl = document.getElementById('saleDiscountPresets');
+
+    if (summaryEl) {
+      if (!salePool.length) {
+        summaryEl.textContent = t('catalog.saleSummaryEmpty');
+      } else {
+        const maxPct = salePool.reduce((m, p) => Math.max(m, getProductDiscountPercent(p)), 0);
+        const maxSave = salePool.reduce((m, p) => Math.max(m, getProductSavingsAmount(p)), 0);
+        const parts = [`${salePool.length} ${t('catalog.showingCount')}`];
+        if (maxPct > 0) {
+          parts.push(state.lang === 'tm' ? `-${maxPct}%${t('catalog.saleUpToPct')}` : `${t('catalog.saleUpToPct')} -${maxPct}%`);
+        }
+        if (maxSave > 0) {
+          parts.push(`${t('catalog.saleMaxSavePrefix')} ${formatTmtPrice(maxSave)}`);
+        }
+        summaryEl.textContent = parts.join(' · ');
+      }
+    }
+
+    if (controlsGrid) {
+      controlsGrid.hidden = !salePool.length;
+    }
+
+    if (!salePool.length) {
+      if (resetBtn) resetBtn.hidden = true;
+      return;
+    }
+
+    let effMin = state.salePriceMin !== null ? Math.max(bounds.min, Math.min(bounds.max, state.salePriceMin)) : bounds.min;
+    let effMax = state.salePriceMax !== null ? Math.max(bounds.min, Math.min(bounds.max, state.salePriceMax)) : bounds.max;
+    if (effMin > effMax) effMin = effMax;
+
+    if (minRange && maxRange) {
+      minRange.min = String(bounds.min);
+      minRange.max = String(bounds.max);
+      minRange.step = String(bounds.step);
+      minRange.value = String(effMin);
+
+      maxRange.min = String(bounds.min);
+      maxRange.max = String(bounds.max);
+      maxRange.step = String(bounds.step);
+      maxRange.value = String(effMax);
+
+      // Keep lower thumb grabbable when both thumbs meet at the right edge
+      minRange.style.zIndex = effMin >= bounds.max - bounds.step ? '5' : '3';
+      maxRange.style.zIndex = '4';
+    }
+
+    const span = Math.max(1, bounds.max - bounds.min);
+    const leftPct = ((effMin - bounds.min) / span) * 100;
+    const rightPct = ((effMax - bounds.min) / span) * 100;
+    if (priceFill) {
+      priceFill.style.left = `${leftPct}%`;
+      priceFill.style.width = `${Math.max(0, rightPct - leftPct)}%`;
+    }
+
+    if (priceReadout) {
+      if (effMin <= bounds.min && effMax >= bounds.max) {
+        priceReadout.textContent = t('catalog.saleAllPrices');
+      } else if (effMin <= bounds.min) {
+        priceReadout.textContent = `≤ ${formatTmtPrice(effMax)}`;
+      } else if (effMax >= bounds.max) {
+        priceReadout.textContent = `≥ ${formatTmtPrice(effMin)}`;
+      } else {
+        priceReadout.textContent = `${formatTmtPrice(effMin).replace(' TMT', '')} – ${formatTmtPrice(effMax)}`;
+      }
+    }
+
+    if (pricePresetsEl) {
+      const caps = buildSalePricePresets(bounds);
+      const isAllPrice = effMin <= bounds.min && effMax >= bounds.max;
+      const html = [
+        `<button type="button" class="steam-chip${isAllPrice ? ' is-active' : ''}" data-sale-max-price="all">${escapeHtml(t('catalog.saleAllPrices'))}</button>`,
+        ...caps.map((cap) => {
+          const active = effMin <= bounds.min && Math.abs(effMax - cap) < bounds.step;
+          return `<button type="button" class="steam-chip${active ? ' is-active' : ''}" data-sale-max-price="${cap}">≤ ${escapeHtml(formatTmtPrice(cap))}</button>`;
+        }),
+      ].join('');
+      if (pricePresetsEl.dataset.renderedSig !== `${state.lang}|${bounds.min}|${bounds.max}|${effMin}|${effMax}`) {
+        pricePresetsEl.innerHTML = html;
+        pricePresetsEl.dataset.renderedSig = `${state.lang}|${bounds.min}|${bounds.max}|${effMin}|${effMax}`;
+      }
+    }
+
+    const minPct = Math.max(0, Math.min(70, Math.round(Number(state.saleMinDiscount) || 0)));
+    if (discRange) {
+      discRange.value = String(minPct);
+    }
+    if (discFill) {
+      discFill.style.left = '0%';
+      discFill.style.width = `${(minPct / 70) * 100}%`;
+    }
+    if (discReadout) {
+      discReadout.textContent = minPct > 0 ? `-${minPct}%+` : t('catalog.saleAllDiscounts');
+    }
+    if (discPresetsEl) {
+      discPresetsEl.querySelectorAll('[data-sale-min-pct]').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-sale-min-pct')) || 0;
+        btn.classList.toggle('is-active', val === minPct);
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.hidden = !isSaleSubFilterActive();
+    }
   }
 
   function renderCatalog() {
@@ -1634,13 +1824,29 @@
     const baseFiltered = getBaseFilteredProducts();
     updateFilterCounts(baseFiltered);
 
+    const salePool = baseFiltered.filter((p) => Boolean(p.on_sale));
+    syncSaleControlBar(salePool);
+
     let filtered =
       state.category === 'all'
         ? baseFiltered.slice()
         : state.category === '3d'
           ? baseFiltered.filter((p) => Boolean(p.model3d || p.glbPath))
           : state.category === 'sale'
-            ? baseFiltered.filter((p) => Boolean(p.on_sale))
+            ? salePool.filter((p) => {
+                const b = state.saleBounds || { min: 0, max: 50000 };
+                const priceNum = parsePriceNumber(p.price);
+                if (state.salePriceMin !== null && state.salePriceMin > b.min && priceNum > 0 && priceNum < state.salePriceMin) {
+                  return false;
+                }
+                if (state.salePriceMax !== null && state.salePriceMax < b.max && priceNum > state.salePriceMax) {
+                  return false;
+                }
+                if ((state.saleMinDiscount || 0) > 0 && getProductDiscountPercent(p) < state.saleMinDiscount) {
+                  return false;
+                }
+                return true;
+              })
             : baseFiltered.filter((p) => p.category === state.category);
 
     if (state.sortBy === 'price-asc') {
@@ -1653,6 +1859,12 @@
         const rb = parseAreaRange(b.area);
         return (rb ? rb.max : 0) - (ra ? ra.max : 0);
       });
+    } else if (state.sortBy === 'discount-desc') {
+      filtered.sort((a, b) => {
+        const diff = getProductDiscountPercent(b) - getProductDiscountPercent(a);
+        if (diff !== 0) return diff;
+        return getProductSavingsAmount(b) - getProductSavingsAmount(a);
+      });
     }
 
     const resultCountEl = document.getElementById('catalogResultCount');
@@ -1663,16 +1875,23 @@
     syncCatalogTrashButtonState();
 
     if (!filtered.length) {
-      const emptyMsg =
-        state.category === 'sale' && !state.searchQuery.trim() && !state.inStockOnly && !state.calcFilterActive
-          ? t('catalog.noSaleMatches')
-          : t('catalog.noMatches');
+      const isEmptySaleTab =
+        state.category === 'sale' && !state.searchQuery.trim() && !state.inStockOnly && !state.calcFilterActive && !isSaleSubFilterActive();
+      const emptyMsg = isEmptySaleTab ? t('catalog.noSaleMatches') : t('catalog.noMatches');
+      const adminSaleEmptyBtn = state.category === 'sale'
+        ? `<button type="button" class="btn btn--primary btn--sm admin-only" data-open-sale-manager="1">
+             + ${escapeHtml(t('catalog.addSaleBtn'))}
+           </button>`
+        : '';
       grid.innerHTML = `
         <div class="catalog-empty">
           <p>${escapeHtml(emptyMsg)}</p>
-          <button type="button" class="btn btn--soft btn--sm" id="emptyResetFilterBtn">
-            ${escapeHtml(t('catalog.calcClearFilter'))}
-          </button>
+          <div class="catalog-empty__actions">
+            ${adminSaleEmptyBtn}
+            <button type="button" class="btn btn--soft btn--sm" id="emptyResetFilterBtn">
+              ${escapeHtml(t('catalog.calcClearFilter'))}
+            </button>
+          </div>
         </div>
       `;
       const emptyBtn = document.getElementById('emptyResetFilterBtn');
@@ -1707,7 +1926,7 @@
           ? 'product-card__img product-card__img--contain'
           : 'product-card__img';
         const imgSize = getProductImageSize(item);
-        const isBuiltin3d = /^(?:[124789]|1[01])$/.test(item.model3d || '');
+        const isBuiltin3d = /^[12478]$/.test(item.model3d || '');
         const usesStudioLight = isBuiltin3d && (!item.image || item.image.startsWith('assets/images/studio-avize'));
         const activeTemp = usesStudioLight ? (cardLightState[item.id] || 'dual') : '';
         const imgSrc = usesStudioLight
@@ -1769,10 +1988,26 @@
         const stockText = inStock ? inStockLabel : waitingLabel;
         const adminStockClass = inStock ? 'admin-chip-btn admin-chip-btn--stock-in' : 'admin-chip-btn admin-chip-btn--stock-out';
         const adminSaleClass = onSale ? 'admin-chip-btn admin-chip-btn--sale-on' : 'admin-chip-btn admin-chip-btn--sale-off';
-        const saleChipLabel = escapeHtml(t('catalog.catSale'));
-        const priceHtml = (onSale && item.old_price)
-          ? `<div class="product-card__price-group"><span class="product-card__old-price">${escapeHtml(item.old_price)}</span><span class="product-card__price product-card__price--sale">${escapeHtml(item.price)}</span></div>`
+        const salePct = getProductDiscountPercent(item);
+        const saleChipLabel = onSale
+          ? escapeHtml(salePct > 0 ? `${t('catalog.catSale')} -${salePct}%` : `${t('catalog.catSale')} ✓`)
+          : escapeHtml(t('catalog.saleCardAdd'));
+        const priceHtml = onSale && (salePct > 0 || item.old_price)
+          ? `<div class="steam-price-tag">
+               ${salePct > 0 ? `<span class="steam-price-tag__pct">-${salePct}%</span>` : ''}
+               <div class="steam-price-tag__nums">
+                 ${item.old_price ? `<span class="product-card__old-price">${escapeHtml(item.old_price)}</span>` : ''}
+                 <span class="product-card__price product-card__price--sale">${escapeHtml(item.price)}</span>
+               </div>
+             </div>`
           : `<span class="product-card__price${onSale ? ' product-card__price--sale' : ''}">${escapeHtml(item.price)}</span>`;
+
+        const powerText = localizePower(item.power).trim();
+        const dimText = localizeDimension(item.dimensions).trim();
+        const metaRowsHtml = [
+          powerText ? `<div class="meta-row">${sunIcon}<span>${escapeHtml(powerText)}</span></div>` : '',
+          dimText ? `<div class="meta-row">${rulerIcon}<span>${escapeHtml(dimText)}</span></div>` : '',
+        ].filter(Boolean).join('');
 
         return `
           <article class="${cardClass}" data-id="${escapeHtml(item.id)}"${activeTemp ? ` data-card-light="${escapeHtml(activeTemp)}"` : ''}>
@@ -1794,22 +2029,12 @@
             <div class="product-card__body">
               <div class="product-card__toprow">
                 <span class="product-card__cat-inline">${catLabel}</span>
-                <span class="product-card__area">${escapeHtml(localizeArea(item.area))}</span>
               </div>
               <div class="product-card__stock-row">
                 <span class="${stockClass}">${stockText}</span>
               </div>
               <h3 class="product-card__title">${title}</h3>
-              <div class="product-card__meta">
-                <div class="meta-row">
-                  ${sunIcon}
-                  <span>${escapeHtml(localizePower(item.power))}</span>
-                </div>
-                <div class="meta-row">
-                  ${rulerIcon}
-                  <span>${escapeHtml(localizeDimension(item.dimensions))}</span>
-                </div>
-              </div>
+              ${metaRowsHtml ? `<div class="product-card__meta">${metaRowsHtml}</div>` : ''}
               <div class="product-card__footer">
                 ${priceHtml}
                 <button type="button" class="product-card__btn" data-open-modal="${escapeHtml(item.id)}">
@@ -1850,6 +2075,7 @@
     'price-asc': 'catalog.sortPriceAsc',
     'price-desc': 'catalog.sortPriceDesc',
     'area-desc': 'catalog.sortAreaDesc',
+    'discount-desc': 'catalog.sortDiscountDesc',
   };
 
   function syncCustomSortDropdownUI() {
@@ -1876,7 +2102,8 @@
       state.category !== 'all' ||
       state.searchQuery.trim() !== '' ||
       state.sortBy !== 'featured' ||
-      state.inStockOnly
+      state.inStockOnly ||
+      isSaleSubFilterActive()
     );
     trashBtn.classList.toggle('has-active-filters', hasFilters);
     const label = t('catalog.clearAllFilters');
@@ -1890,6 +2117,9 @@
     state.searchQuery = '';
     state.sortBy = 'featured';
     state.inStockOnly = false;
+    state.salePriceMin = null;
+    state.salePriceMax = null;
+    state.saleMinDiscount = 0;
 
     const sInput = document.getElementById('catalogSearchInput');
     const sClear = document.getElementById('catalogSearchClear');
@@ -2036,6 +2266,67 @@
       });
     }
 
+    // Steam-style Aksiýa price & discount controls
+    const saleMinRange = document.getElementById('salePriceMinRange');
+    const saleMaxRange = document.getElementById('salePriceMaxRange');
+    const saleDiscRange = document.getElementById('saleMinDiscountRange');
+    const salePricePresets = document.getElementById('salePricePresets');
+    const saleDiscPresets = document.getElementById('saleDiscountPresets');
+    const saleResetBtn = document.getElementById('saleFilterResetBtn');
+
+    if (saleMinRange) {
+      saleMinRange.addEventListener('input', () => {
+        const b = state.saleBounds || { min: 0, max: 50000 };
+        const val = Number(saleMinRange.value) || b.min;
+        const curMax = state.salePriceMax !== null ? state.salePriceMax : b.max;
+        const clamped = Math.min(val, curMax);
+        state.salePriceMin = clamped <= b.min ? null : clamped;
+        renderCatalog();
+      });
+    }
+
+    if (saleMaxRange) {
+      saleMaxRange.addEventListener('input', () => {
+        const b = state.saleBounds || { min: 0, max: 50000 };
+        const val = Number(saleMaxRange.value) || b.max;
+        const curMin = state.salePriceMin !== null ? state.salePriceMin : b.min;
+        const clamped = Math.max(val, curMin);
+        state.salePriceMax = clamped >= b.max ? null : clamped;
+        renderCatalog();
+      });
+    }
+
+    if (salePricePresets) {
+      salePricePresets.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-sale-max-price]');
+        if (!chip) return;
+        const raw = chip.getAttribute('data-sale-max-price');
+        state.salePriceMin = null;
+        state.salePriceMax = raw === 'all' ? null : (Number(raw) || null);
+        renderCatalog();
+      });
+    }
+
+    if (saleDiscRange) {
+      saleDiscRange.addEventListener('input', () => {
+        state.saleMinDiscount = Math.max(0, Math.min(70, Number(saleDiscRange.value) || 0));
+        renderCatalog();
+      });
+    }
+
+    if (saleDiscPresets) {
+      saleDiscPresets.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-sale-min-pct]');
+        if (!chip) return;
+        state.saleMinDiscount = Math.max(0, Math.min(70, Number(chip.getAttribute('data-sale-min-pct')) || 0));
+        renderCatalog();
+      });
+    }
+
+    if (saleResetBtn) {
+      saleResetBtn.addEventListener('click', () => resetSaleSubFilters(true));
+    }
+
     grid.addEventListener('click', (e) => {
       if (e.target.closest('.product-card__admin-bar')) {
         return;
@@ -2098,6 +2389,45 @@
 
   let lastFocusedBeforeModal = null;
 
+  const BULB_SOCKET_RE = /(?:\b(?:E14|E27|E12|E40|G9|G4|GU10|GU5\.3|MR16|B22|R7S)\b|patron|duy|ampul|lampaly|под\s*ламп|bulb)/i;
+  const BUILTIN_LED_POWER_RE = /(?:\bLED\b|\b(?:3000|4000|5700|6000)\s*K\b|\b(?:tricolor|3\s*color)\b|\b\d+\s*W\b)/i;
+  const LED_WARRANTY_COPY_RE = /(?:\bLED\b|kepillik|kepilligi|garanti|гарант|warrant|1\s*(?:ýyl|yıl|год|yr|year))/i;
+
+  function isBuiltInLedProduct(product) {
+    if (!product || typeof product !== 'object') return false;
+    const power = String(product.power || '').trim();
+    const nameJoined = [
+      product.name && product.name.tm,
+      product.name && product.name.ru,
+      product.name && product.name.en,
+    ].filter(Boolean).join(' ');
+    const descJoined = [
+      product.desc && product.desc.tm,
+      product.desc && product.desc.ru,
+      product.desc && product.desc.en,
+    ].filter(Boolean).join(' ');
+
+    // Replaceable-bulb fixtures (E14, E27, G9, G4, GU10, etc.) NEVER qualify for built-in LED warranty
+    if (BULB_SOCKET_RE.test(power) || BULB_SOCKET_RE.test(nameJoined) || BULB_SOCKET_RE.test(descJoined)) {
+      return false;
+    }
+    if (BUILTIN_LED_POWER_RE.test(power)) return true;
+    if (/\bLED\b/i.test(nameJoined)) return true;
+    return false;
+  }
+
+  function resolveProductWarrantyText(product) {
+    const isLed = isBuiltInLedProduct(product);
+    const raw = product && product.warranty
+      ? String(product.warranty[state.lang] || product.warranty.tm || '').trim()
+      : '';
+    if (!isLed) {
+      if (!raw || LED_WARRANTY_COPY_RE.test(raw)) return '';
+      return raw;
+    }
+    return raw || t('modal.ledWarrantySpec');
+  }
+
   function setOptionalSpec(wrapId, valId, textVal) {
     const wrap = document.getElementById(wrapId);
     const val = document.getElementById(valId);
@@ -2138,7 +2468,7 @@
 
     const imgEl = document.getElementById('modalImage');
     const imgSize = getProductImageSize(product);
-    const isBuiltin3d = /^(?:[124789]|1[01])$/.test(product.model3d || '');
+    const isBuiltin3d = /^[12478]$/.test(product.model3d || '');
     const usesStudioLight = isBuiltin3d && (!product.image || product.image.startsWith('assets/images/studio-avize'));
     const activeTemp = usesStudioLight ? (cardLightState[product.id] || state.modalTemp || 'dual') : 'dual';
     state.modalTemp = activeTemp;
@@ -2202,23 +2532,58 @@
       modalPriceEl.textContent = product.price;
       modalPriceEl.classList.toggle('modal__price--sale', Boolean(product.on_sale));
     }
+    const modalPct = getProductDiscountPercent(product);
+    const modalDiscountPill = document.getElementById('modalDiscountPill');
+    if (modalDiscountPill) {
+      modalDiscountPill.hidden = !(product.on_sale && modalPct > 0);
+      if (modalPct > 0) modalDiscountPill.textContent = `-${modalPct}%`;
+    }
     const modalOldPriceEl = document.getElementById('modalOldPrice');
     if (modalOldPriceEl) {
       const showOld = Boolean(product.on_sale && product.old_price);
       modalOldPriceEl.hidden = !showOld;
       modalOldPriceEl.textContent = showOld ? product.old_price : '';
     }
-    document.getElementById('modalDesc').textContent = product.desc[state.lang] || product.desc.tm;
-    document.getElementById('modalPower').textContent = localizePower(product.power);
-    document.getElementById('modalDimensions').textContent = localizeDimension(product.dimensions);
-    document.getElementById('modalMaterial').textContent = product.material[state.lang] || product.material.tm;
-    document.getElementById('modalArea').textContent = localizeArea(product.area);
+    const modalSavingsEl = document.getElementById('modalSavingsBadge');
+    if (modalSavingsEl) {
+      const savedAmt = getProductSavingsAmount(product);
+      const showSave = Boolean(product.on_sale && savedAmt > 0);
+      modalSavingsEl.hidden = !showSave;
+      if (showSave) {
+        modalSavingsEl.textContent = state.lang === 'ru'
+          ? `${t('catalog.saleSaveWord')}: ${formatTmtPrice(savedAmt)}`
+          : `${formatTmtPrice(savedAmt)} ${t('catalog.saleSaveWord')}`;
+      }
+    }
+    const descText = String((product.desc && (product.desc[state.lang] || product.desc.tm)) || '').trim();
+    const modalDescEl = document.getElementById('modalDesc');
+    if (modalDescEl) {
+      modalDescEl.textContent = descText;
+      modalDescEl.hidden = !descText;
+    }
+    const setPrimarySpec = (valId, rawVal) => {
+      const el = document.getElementById(valId);
+      if (!el) return;
+      const text = String(rawVal || '').trim();
+      el.textContent = text;
+      const wrap = el.closest('.spec-item');
+      if (wrap) wrap.hidden = !text;
+    };
+    setPrimarySpec('modalPower', localizePower(product.power));
+    setPrimarySpec('modalDimensions', localizeDimension(product.dimensions));
+    setPrimarySpec('modalMaterial', product.material && (product.material[state.lang] || product.material.tm));
+    setPrimarySpec('modalArea', localizeArea(product.area));
 
     setOptionalSpec('modalWeightWrap', 'modalWeight', localizeWeight(product.weight));
     setOptionalSpec('modalDropWrap', 'modalDropRange', localizeDropRange(product.drop_range));
     setOptionalSpec('modalCeilingWrap', 'modalCeilingType', product.ceiling_type && (product.ceiling_type[state.lang] || product.ceiling_type.tm));
     setOptionalSpec('modalControlWrap', 'modalControl', product.control && (product.control[state.lang] || product.control.tm));
-    setOptionalSpec('modalWarrantyWrap', 'modalWarranty', product.warranty && (product.warranty[state.lang] || product.warranty.tm));
+    const isLedModel = isBuiltInLedProduct(product);
+    setOptionalSpec('modalWarrantyWrap', 'modalWarranty', resolveProductWarrantyText(product));
+    const trustWarrantyEl = document.getElementById('modalTrustWarranty');
+    if (trustWarrantyEl) {
+      trustWarrantyEl.hidden = !isLedModel;
+    }
 
     const stockBadge = document.getElementById('modalStockBadge');
     if (stockBadge) {
@@ -2366,7 +2731,7 @@
         const btn = e.target.closest('[data-modal-temp]');
         if (!btn || !state.activeProductId) return;
         const product = catalogProducts.find((p) => p.id === state.activeProductId);
-        const isBuiltin3d = Boolean(product && /^(?:[124789]|1[01])$/.test(product.model3d || ''));
+        const isBuiltin3d = Boolean(product && /^[12478]$/.test(product.model3d || ''));
         if (!product || !isBuiltin3d) return;
         const temp = btn.getAttribute('data-modal-temp');
         state.modalTemp = temp;
@@ -2616,7 +2981,7 @@
 
   /* ========================================================================
      5. INTERACTIVE 3D SHOWROOM — OPTIMIZED GLB + BLENDER CYCLES LOOK
-     - Gerçek Blender modelleri: OPTIMIZED/avize1..11.glb (.glb.js) & models_3d_new/*.glb
+     - Gerçek Blender modelleri: OPTIMIZED/avize1..8.glb (.glb.js) & models_3d_new/*.glb
        · Live Server / http  -> OPTIMIZED/avizeN.glb doğrudan yüklenir
        · file:/// (çift tık) -> OPTIMIZED/avizeN.glb.js kullanılır
      - Tam Optik Kalite:
@@ -2631,9 +2996,6 @@
     4: 'OPTIMIZED/avize4.glb',
     7: 'OPTIMIZED/avize7.glb',
     8: 'OPTIMIZED/avize8.glb',
-    9: 'OPTIMIZED/avize9.glb',
-    10: 'OPTIMIZED/avize10.glb',
-    11: 'OPTIMIZED/avize11.glb',
   };
 
   const MODEL_EMBED_PATHS = {
@@ -2642,9 +3004,6 @@
     4: 'OPTIMIZED/avize4.glb.js',
     7: 'OPTIMIZED/avize7.glb.js',
     8: 'OPTIMIZED/avize8.glb.js',
-    9: 'OPTIMIZED/avize9.glb.js',
-    10: 'OPTIMIZED/avize10.glb.js',
-    11: 'OPTIMIZED/avize11.glb.js',
   };
 
   const EMISSION_SCALE = 0.14;
@@ -5277,6 +5636,7 @@
           p.in_stock !== false ? '1' : '0',
           p.on_sale ? '1' : '0',
           p.old_price || '',
+          String(p.discount_percent || 0),
           isProductNew(p) ? '1' : '0',
           String(getProductNewUntilSec(p)),
           p.contain ? '1' : '0',
@@ -5517,33 +5877,57 @@
       if (!Array.isArray(list)) return;
       catalogProducts = list.map(normalizeProduct);
       renderCatalog();
+      syncShowroomModelTabs();
       syncFavoritesUI();
       syncHeroStageUI();
     },
     upsertProduct: (product) => {
       const normalized = normalizeProduct(product);
       const idx = catalogProducts.findIndex((p) => p.id === normalized.id);
+      const prevGlb = idx !== -1 ? (catalogProducts[idx].glbPath || '') : '';
       if (idx === -1) {
         catalogProducts.unshift(normalized);
       } else {
         catalogProducts[idx] = normalized;
       }
       renderCatalog();
+      syncShowroomModelTabs();
       syncFavoritesUI();
       if (state.activeProductId === normalized.id) {
         populateModal(normalized.id);
       }
+      if (showroomInitialized && state.viewerSourceMode === 'custom' && prevGlb && state.activeCustomGlbUrl === prevGlb) {
+        if (normalized.glbPath && normalized.glbPath !== prevGlb) {
+          const nextTitle = (normalized.name && (normalized.name[state.lang] || normalized.name.tm)) || normalized.id;
+          loadCustomGlbUrl(normalized.glbPath, nextTitle);
+        } else if (!normalized.glbPath && normalized.model3d && /^[12478]$/.test(normalized.model3d)) {
+          selectShowroomModel(normalized.model3d);
+        } else if (!normalized.glbPath) {
+          selectShowroomModel('1');
+        }
+      }
     },
     removeProduct: (productId) => {
+      const removed = catalogProducts.find((p) => p.id === productId);
+      const removedGlb = removed ? (removed.glbPath || '') : '';
       catalogProducts = catalogProducts.filter((p) => p.id !== productId);
       if (state.activeProductId === productId) closeModal();
       renderCatalog();
+      syncShowroomModelTabs();
       syncFavoritesUI();
+      if (showroomInitialized && state.viewerSourceMode === 'custom' && removedGlb && state.activeCustomGlbUrl === removedGlb) {
+        selectShowroomModel('1');
+      }
     },
     refreshCatalogFromServer,
     refreshSettingsFromServer,
     applySiteSettings,
     renderCatalog,
+    setCategory: (cat) => {
+      const filterWrap = document.getElementById('catalogFilters');
+      const pill = filterWrap && filterWrap.querySelector(`.filter-pill[data-category="${cat}"]`);
+      if (pill) pill.click();
+    },
     getLang: () => state.lang,
     setLang: (lang, opts) => applyLanguage(lang, opts || { persist: true }),
     getTheme: () => state.theme,
@@ -5590,10 +5974,20 @@
         const contactEl = document.getElementById('contact');
         if (contactEl) {
           e.preventDefault();
-          contactEl.scrollIntoView({
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-            block: 'start',
-          });
+          const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+          contactEl.scrollIntoView({ behavior, block: 'start' });
+          // Re-align once if content-visibility:auto catalog cards expand layout height mid-scroll
+          let settled = false;
+          const realign = () => {
+            if (settled) return;
+            settled = true;
+            const rect = contactEl.getBoundingClientRect();
+            if (rect.top > window.innerHeight * 0.5 || rect.bottom < 0) {
+              contactEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
+          };
+          window.addEventListener('scrollend', realign, { once: true });
+          window.setTimeout(realign, 1200);
         }
       });
     }

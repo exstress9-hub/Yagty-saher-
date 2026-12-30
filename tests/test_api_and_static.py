@@ -541,5 +541,370 @@ class TestNewBadge24HourExpiry(unittest.TestCase):
                 self.assertIsInstance(p["is_new"], bool)
 
 
+class TestSaleDiscountBalancer(unittest.TestCase):
+    """Verify discount %, Steam price balancing, rounding, restore, and bulk sale endpoints."""
+
+    def test_apply_sale_helper_single_change_and_restore(self) -> None:
+        from backend import api as api_mod
+
+        pdata = {"price": "19 400 TMT", "old_price": "", "on_sale": False}
+
+        # Apply 20% with 100 TMT rounding: 19400 * 0.8 = 15520 -> 15 500 TMT
+        api_mod._apply_sale_to_product_data(pdata, on_sale=True, discount_percent=20, round_step=100)
+        self.assertTrue(pdata["on_sale"])
+        self.assertEqual(pdata["old_price"], "19 400 TMT")
+        self.assertEqual(pdata["price"], "15 500 TMT")
+        self.assertEqual(pdata["discount_percent"], 20)
+
+        # Change from 20% to 30% -> MUST calculate from old_price (19 400), NOT compound on 15 500!
+        # 19400 * 0.7 = 13580 -> 13 600 TMT
+        api_mod._apply_sale_to_product_data(pdata, on_sale=True, discount_percent=30, round_step=100)
+        self.assertTrue(pdata["on_sale"])
+        self.assertEqual(pdata["old_price"], "19 400 TMT")
+        self.assertEqual(pdata["price"], "13 600 TMT")
+        self.assertEqual(pdata["discount_percent"], 30)
+
+        # Turn sale OFF -> restores original price cleanly
+        api_mod._apply_sale_to_product_data(pdata, on_sale=False, restore_price=True)
+        self.assertFalse(pdata["on_sale"])
+        self.assertEqual(pdata["price"], "19 400 TMT")
+        self.assertEqual(pdata["old_price"], "")
+        self.assertEqual(pdata["discount_percent"], 0)
+
+    def test_sale_and_bulk_sale_endpoints_with_isolated_db(self) -> None:
+        import tempfile
+        from unittest import mock
+        from backend import api as api_mod, db
+
+        fake_user = {"id": 1, "username": "director", "display_name": "Mudir", "role": "director", "slot_number": None}
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_db = Path(tmpdir) / "test_sale.db"
+            with mock.patch.object(db, "DB_PATH", tmp_db):
+                db.init_db()
+                db.seed_products_if_empty()
+                server.app.dependency_overrides[api_mod.current_user] = lambda: fake_user
+                try:
+                    with TestClient(server.app) as client:
+                        prods = client.get("/api/admin/products").json()["products"]
+                        self.assertGreaterEqual(len(prods), 2)
+                        p1, p2 = prods[0], prods[1]
+                        p1_orig = p1["price"]
+                        p2_orig = p2["price"]
+
+                        # Single product sale with explicit % and 50 TMT rounding
+                        r1 = client.patch(
+                            f"/api/admin/products/{p1['id']}/sale",
+                            json={"on_sale": True, "discount_percent": 25, "round_step": 50},
+                        )
+                        self.assertEqual(r1.status_code, 200, r1.text)
+                        u1 = r1.json()["product"]
+                        self.assertTrue(u1["on_sale"])
+                        self.assertEqual(u1["old_price"], p1_orig)
+                        self.assertEqual(u1["discount_percent"], 25)
+                        self.assertLess(api_mod._parse_price_amount(u1["price"]), api_mod._parse_price_amount(p1_orig))
+
+                        # Bulk sale apply across 2 products
+                        r_bulk = client.post(
+                            "/api/admin/products/sale-bulk",
+                            json={"product_ids": [p1["id"], p2["id"]], "on_sale": True, "discount_percent": 15, "round_step": 100},
+                        )
+                        self.assertEqual(r_bulk.status_code, 200, r_bulk.text)
+                        bulk_payload = r_bulk.json()
+                        self.assertEqual(bulk_payload["updated_count"], 2)
+                        by_id = {x["id"]: x for x in bulk_payload["products"]}
+                        self.assertEqual(by_id[p1["id"]]["old_price"], p1_orig)
+                        self.assertEqual(by_id[p2["id"]]["old_price"], p2_orig)
+                        self.assertTrue(by_id[p2["id"]]["on_sale"])
+
+                        # Bulk sale remove restores both original prices
+                        r_off = client.post(
+                            "/api/admin/products/sale-bulk",
+                            json={"product_ids": [p1["id"], p2["id"]], "on_sale": False, "restore_price": True},
+                        )
+                        self.assertEqual(r_off.status_code, 200, r_off.text)
+                        by_id_off = {x["id"]: x for x in r_off.json()["products"]}
+                        self.assertFalse(by_id_off[p1["id"]]["on_sale"])
+                        self.assertEqual(by_id_off[p1["id"]]["price"], p1_orig)
+                        self.assertEqual(by_id_off[p1["id"]]["old_price"], "")
+                        self.assertEqual(by_id_off[p2["id"]]["price"], p2_orig)
+                finally:
+                    server.app.dependency_overrides.pop(api_mod.current_user, None)
+
+
+class TestLedOnlyWarrantyPolicy(unittest.TestCase):
+    """Verify 1-year LED warranty appears ONLY on built-in LED chandeliers, never on bulb/socket models."""
+
+    def test_builtin_led_classification_and_sanitization(self) -> None:
+        from backend import db
+
+        led_product = {
+            "sku": "1234",
+            "power": "336W LED",
+            "name": {"tm": "Red Cube LED Lyustra", "ru": "Red Cube LED Lyustra", "en": "Red Cube LED Lyustra"},
+            "warranty": {"tm": "", "ru": "", "en": ""},
+        }
+        bulb_e14 = {
+            "sku": "748",
+            "power": "23×E14",
+            "name": {"tm": "Red Cube Crystal Lyustra", "ru": "Red Cube Crystal Lyustra", "en": "Red Cube Crystal Lyustra"},
+            "warranty": dict(db.DEFAULT_LED_WARRANTY),
+        }
+        bulb_g4_with_watt = {
+            "sku": "1644",
+            "power": "60W · 12×G4",
+            "name": {"tm": "Red Cube Lyustra", "ru": "Red Cube Lyustra", "en": "Red Cube Lyustra"},
+            "warranty": dict(db.DEFAULT_LED_WARRANTY),
+        }
+        bulb_e27_mislabeled = {
+            "sku": "1229",
+            "power": "8×E27",
+            "name": {"tm": "Red Cube LED Lyustra", "ru": "Red Cube LED Lyustra", "en": "Red Cube LED Lyustra"},
+            "warranty": dict(db.DEFAULT_LED_WARRANTY),
+        }
+        bulb_gu10 = {
+            "sku": "9001",
+            "power": "6×GU10",
+            "name": {"tm": "Spot Lyustra", "ru": "Spot Lyustra", "en": "Spot Lyustra"},
+            "warranty": dict(db.DEFAULT_LED_WARRANTY),
+        }
+
+        self.assertTrue(db.is_builtin_led_product(led_product))
+        self.assertFalse(db.is_builtin_led_product(bulb_e14))
+        self.assertFalse(db.is_builtin_led_product(bulb_g4_with_watt))
+        self.assertFalse(db.is_builtin_led_product(bulb_e27_mislabeled))
+        self.assertFalse(db.is_builtin_led_product(bulb_gu10))
+
+        self.assertTrue(db.sanitize_product_warranty(led_product))
+        self.assertEqual(led_product["warranty"], db.DEFAULT_LED_WARRANTY)
+
+        for bp in (bulb_e14, bulb_g4_with_watt, bulb_e27_mislabeled, bulb_gu10):
+            self.assertTrue(db.sanitize_product_warranty(bp))
+            self.assertEqual(bp["warranty"], {"tm": "", "ru": "", "en": ""})
+
+    def test_modal_trust_warranty_hidden_by_default_and_live_catalog_clean(self) -> None:
+        from backend import db
+
+        html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="modalTrustWarranty" hidden', html)
+
+        with TestClient(server.app) as client:
+            res = client.get("/api/catalog")
+            self.assertEqual(res.status_code, 200)
+            products = res.json()["products"]
+            self.assertGreaterEqual(len(products), 1)
+            led_count = 0
+            bulb_count = 0
+            for p in products:
+                w = p.get("warranty") or {}
+                joined = " ".join(str(w.get(k) or "").strip() for k in ("tm", "ru", "en")).strip()
+                if db.is_builtin_led_product(p):
+                    led_count += 1
+                    self.assertTrue(joined, f"Built-in LED product {p.get('sku')} missing LED warranty")
+                else:
+                    bulb_count += 1
+                    self.assertEqual(
+                        joined,
+                        "",
+                        f"Bulb product {p.get('sku')} ({p.get('power')}) must NOT have LED warranty: {w}",
+                    )
+            self.assertGreater(led_count, 0)
+            self.assertGreater(bulb_count, 0)
+
+    def test_all_product_names_are_digit_free(self) -> None:
+        with TestClient(server.app) as client:
+            res = client.get("/api/catalog")
+            self.assertEqual(res.status_code, 200)
+            products = res.json()["products"]
+            self.assertGreaterEqual(len(products), 1)
+            for p in products:
+                name_obj = p.get("name") or {}
+                for lang in ("tm", "ru", "en"):
+                    val = str(name_obj.get(lang) or "").strip()
+                    self.assertTrue(val, f"Empty {lang} name for SKU {p.get('sku')}")
+                    self.assertIsNone(
+                        re.search(r"\d", val),
+                        f"Digit found in {lang} name for SKU {p.get('sku')}: {val!r}",
+                    )
+
+
+class TestModel3dRemovalAndAdminControls(unittest.TestCase):
+    """Verify models 9/10/11 are completely removed and Admin 3D replace/delete controls work cleanly."""
+
+    def test_removed_models_9_10_11_absent_from_static_seeds_assets_and_api(self) -> None:
+        from backend import api as api_mod
+
+        self.assertEqual(api_mod.VALID_BUILTIN_MODELS, ("1", "2", "4", "7", "8"))
+
+        html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        for mid in ("9", "10", "11"):
+            self.assertNotIn(f'data-model="{mid}"', html)
+            self.assertFalse((REPO_ROOT / "OPTIMIZED" / f"avize{mid}.glb").exists())
+            self.assertFalse((REPO_ROOT / "OPTIMIZED" / f"avize{mid}.glb.js").exists())
+            for tone in ("cool", "dual", "warm"):
+                self.assertFalse((REPO_ROOT / "assets" / "images" / f"studio-avize{mid}-{tone}.jpg").exists())
+
+        seed_prods = json.loads((REPO_ROOT / "backend" / "seed_products.json").read_text(encoding="utf-8"))
+        seed_ids = {p["id"] for p in seed_prods}
+        for removed_id in ("ys-09", "ys-10", "ys-11"):
+            self.assertNotIn(removed_id, seed_ids)
+
+        tr_data = _load_translations_via_node()
+        tr_ids = {p["id"] for p in tr_data["PRODUCTS"]}
+        for removed_id in ("ys-09", "ys-10", "ys-11"):
+            self.assertNotIn(removed_id, tr_ids)
+        for lang in ("tm", "ru", "en"):
+            sr = tr_data["TRANSLATIONS"][lang]["showroom"]
+            for k in ("model9", "model10", "model11", "spec9", "spec10", "spec11"):
+                self.assertNotIn(k, sr)
+
+        admin_js = (REPO_ROOT / "js" / "admin-panel.js").read_text(encoding="utf-8")
+        for k in ("modelBuilt9", "modelBuilt10", "modelBuilt11"):
+            self.assertNotIn(k, admin_js)
+        for marker in ("data-adm-row-3d", "data-adm-del-3d", "data-adm-clear-glb", "data-adm-restore-glb"):
+            self.assertIn(marker, admin_js)
+
+        with TestClient(server.app) as client:
+            res = client.get("/api/catalog")
+            self.assertEqual(res.status_code, 200)
+            for p in res.json()["products"]:
+                self.assertNotIn(p.get("id"), ("ys-08", "ys-09", "ys-10", "ys-11"))
+                self.assertNotIn(str(p.get("model3d") or ""), ("3", "9", "10", "11"))
+
+    def test_admin_model3d_replace_and_delete_endpoint_with_isolated_db(self) -> None:
+        import struct
+        import tempfile
+        from unittest import mock
+        from backend import api as api_mod, config, db
+
+        fake_user = {"id": 1, "username": "director", "display_name": "Mudir", "role": "director", "slot_number": None}
+        # Minimal valid 20-byte GLB header (magic "glTF", version 2, length 20)
+        dummy_glb_a = b"glTF" + struct.pack("<II", 2, 20) + b"\x00" * 8
+        dummy_glb_b = b"glTF" + struct.pack("<II", 2, 24) + b"\x00" * 12
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_root = Path(tmpdir)
+            tmp_db = tmp_root / "test_model3d.db"
+            tmp_uploads = tmp_root / "uploads"
+            with mock.patch.object(db, "DB_PATH", tmp_db), mock.patch.object(config, "UPLOAD_DIR", tmp_uploads):
+                db.init_db()
+                db.seed_products_if_empty()
+                server.app.dependency_overrides[api_mod.current_user] = lambda: fake_user
+                try:
+                    with TestClient(server.app) as client:
+                        prods = client.get("/api/admin/products").json()["products"]
+                        target = next((p for p in prods if p.get("glbPath") or p.get("model3d")), prods[0])
+                        pid = target["id"]
+
+                        # Reject removed built-in models 9, 10, 11
+                        for bad in ("9", "10", "11"):
+                            r_bad = client.patch(f"/api/admin/products/{pid}/model3d", json={"model3d": bad})
+                            self.assertEqual(r_bad.status_code, 400)
+
+                        # Upload GLB #1 and attach to product
+                        up1 = client.post(
+                            "/api/admin/upload/model",
+                            files={"file": ("first.glb", dummy_glb_a, "model/gltf-binary")},
+                        )
+                        self.assertEqual(up1.status_code, 200, up1.text)
+                        glb1_url = up1.json()["url"]
+                        glb1_file = tmp_uploads / "models" / Path(glb1_url).name
+                        self.assertTrue(glb1_file.is_file())
+
+                        r_set1 = client.patch(
+                            f"/api/admin/products/{pid}/model3d",
+                            json={"model3d": None, "glbPath": glb1_url},
+                        )
+                        self.assertEqual(r_set1.status_code, 200, r_set1.text)
+                        self.assertEqual(r_set1.json()["product"]["glbPath"], glb1_url)
+                        self.assertIsNone(r_set1.json()["product"]["model3d"])
+
+                        # Upload GLB #2 and replace GLB #1 -> GLB #1 file must be cleaned up!
+                        up2 = client.post(
+                            "/api/admin/upload/model",
+                            files={"file": ("second.glb", dummy_glb_b, "model/gltf-binary")},
+                        )
+                        self.assertEqual(up2.status_code, 200, up2.text)
+                        glb2_url = up2.json()["url"]
+                        glb2_file = tmp_uploads / "models" / Path(glb2_url).name
+                        self.assertTrue(glb2_file.is_file())
+
+                        r_rep = client.patch(
+                            f"/api/admin/products/{pid}/model3d",
+                            json={"model3d": None, "glbPath": glb2_url},
+                        )
+                        self.assertEqual(r_rep.status_code, 200, r_rep.text)
+                        self.assertEqual(r_rep.json()["product"]["glbPath"], glb2_url)
+                        self.assertFalse(glb1_file.exists(), "Replaced old GLB upload was not cleaned up")
+                        self.assertTrue(glb2_file.is_file())
+
+                        # Delete 3D model -> GLB #2 cleaned up & stays deleted even after db.init_db()
+                        r_del = client.patch(
+                            f"/api/admin/products/{pid}/model3d",
+                            json={"model3d": None, "glbPath": None},
+                        )
+                        self.assertEqual(r_del.status_code, 200, r_del.text)
+                        self.assertIsNone(r_del.json()["product"]["model3d"])
+                        self.assertIsNone(r_del.json()["product"]["glbPath"])
+                        self.assertFalse(glb2_file.exists(), "Deleted GLB upload was not cleaned up")
+
+                        # Re-running init_db() must NOT resurrect deleted 3D model
+                        db.init_db()
+                        after_restart = next(
+                            p for p in client.get("/api/admin/products").json()["products"] if p["id"] == pid
+                        )
+                        self.assertIsNone(after_restart.get("model3d"))
+                        self.assertIsNone(after_restart.get("glbPath"))
+
+                        # Switch to valid built-in model #2
+                        r_bi = client.patch(f"/api/admin/products/{pid}/model3d", json={"model3d": "2"})
+                        self.assertEqual(r_bi.status_code, 200, r_bi.text)
+                        self.assertEqual(r_bi.json()["product"]["model3d"], "2")
+                        self.assertEqual(r_bi.json()["product"]["glbPath"], "OPTIMIZED/avize2.glb")
+                finally:
+                    server.app.dependency_overrides.pop(api_mod.current_user, None)
+
+    def test_fresh_render_deploy_has_all_139_stock_assets_valid_and_zero_404s(self) -> None:
+        import tempfile
+        from unittest import mock
+        from backend import api as api_mod, config, db
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_root = Path(tmpdir)
+            tmp_db = tmp_root / "render_fresh.db"
+            tmp_uploads = tmp_root / "uploads"
+            with mock.patch.object(db, "DB_PATH", tmp_db), mock.patch.object(config, "UPLOAD_DIR", tmp_uploads):
+                db.init_db()
+                with TestClient(server.app) as client:
+                    res = client.get("/api/catalog")
+                    self.assertEqual(res.status_code, 200)
+                    prods = res.json()["products"]
+                    # 5 studio + 139 stock = 144 products on fresh Render deploy
+                    self.assertEqual(len(prods), 144)
+                    for p in prods:
+                        img = str(p.get("image") or "")
+                        self.assertTrue(
+                            api_mod._validate_media_path(img, api_mod.IMAGE_PATH_RE),
+                            f"Image path rejected by IMAGE_PATH_RE: {img!r} (SKU {p.get('sku')})",
+                        )
+                        self.assertTrue(
+                            (REPO_ROOT / img.lstrip("/")).is_file(),
+                            f"Missing repo image for Render (would 404): {img!r}",
+                        )
+                        glb = p.get("glbPath")
+                        if glb:
+                            self.assertTrue(
+                                api_mod._validate_media_path(str(glb), api_mod.GLB_PATH_RE),
+                                f"GLB path rejected by GLB_PATH_RE: {glb!r}",
+                            )
+                            self.assertTrue(
+                                (REPO_ROOT / str(glb).lstrip("/")).is_file(),
+                                f"Missing repo GLB for Render (would 404): {glb!r}",
+                            )
+                        for lang in ("tm", "ru", "en"):
+                            nm = str((p.get("name") or {}).get(lang) or "").strip()
+                            self.assertTrue(nm)
+                            self.assertIsNone(re.search(r"\d", nm), f"Digit in Render name: {nm!r}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

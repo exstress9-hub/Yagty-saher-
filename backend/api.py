@@ -1110,11 +1110,11 @@ def change_password(body: PasswordIn, request: Request, user: dict[str, Any] = D
 # Ürünler
 # ===========================================================================
 
-VALID_BUILTIN_MODELS = ("1", "2", "4", "7", "8", "9", "10", "11")
+VALID_BUILTIN_MODELS = ("1", "2", "4", "7", "8")
 _SAFE_SEGMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-IMAGE_PATH_RE = re.compile(r"^(?:assets/images|/uploads/images)/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpg|jpeg|png|webp))$")
+IMAGE_PATH_RE = re.compile(r"^(?:assets/images(?:/stock)?|/uploads/images)/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpg|jpeg|png|webp))$")
 GLB_PATH_RE = re.compile(
-    r"^(?:OPTIMIZED/(avize(?:1|2|4|7|8|9|10|11)\.glb)|models_3d_new/([A-Za-z0-9][A-Za-z0-9._-]*\.glb)|/uploads/models/([A-Za-z0-9][A-Za-z0-9._-]*\.glb))$"
+    r"^(?:OPTIMIZED/(avize(?:1|2|4|7|8)\.glb)|models_3d_new/([A-Za-z0-9][A-Za-z0-9._-]*\.glb)|/uploads/models/([A-Za-z0-9][A-Za-z0-9._-]*\.glb))$"
 )
 VIDEO_PATH_RE = re.compile(r"^(?:assets/videos|/uploads/videos)/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:mp4|webm))$")
 
@@ -1213,6 +1213,7 @@ class ProductIn(BaseModel):
     price: str = Field(default="", max_length=40)
     old_price: str = Field(default="", max_length=40)
     on_sale: bool = False
+    discount_percent: int | None = Field(default=None, ge=0, le=95)
     power: str = Field(default="", max_length=80)
     dimensions: str = Field(default="", max_length=80)
     area: str = Field(default="", max_length=40)
@@ -1232,6 +1233,110 @@ class ProductIn(BaseModel):
 
 
 _VALID_ROOMS = ("living", "dining", "bedroom", "duplex", "hallway")
+
+
+def _parse_price_amount(raw: str | None) -> int:
+    digits = re.sub(r"[^\d]", "", str(raw or ""))
+    return int(digits) if digits else 0
+
+
+def _extract_price_suffix(raw: str | None) -> str:
+    text = str(raw or "").strip()
+    m = re.search(r"([A-Za-z$€₽£]+)\s*$", text)
+    if m:
+        return m.group(1)
+    return "TMT"
+
+
+def _format_price_amount(amount: int, suffix: str = "TMT") -> str:
+    n = max(0, int(round(amount)))
+    grouped = f"{n:,}".replace(",", " ")
+    return f"{grouped} {suffix}".strip()
+
+
+def _infer_discount_percent(old_price: str | None, price: str | None) -> int:
+    old_n = _parse_price_amount(old_price)
+    cur_n = _parse_price_amount(price)
+    if old_n > cur_n > 0:
+        pct = int(round(((old_n - cur_n) / old_n) * 100))
+        return max(1, min(95, pct))
+    return 0
+
+
+def _compute_discounted_amount(base_amount: int, pct: int, round_step: int = 0) -> int:
+    if base_amount <= 1:
+        return max(0, base_amount)
+    clamped_pct = max(1, min(95, int(pct)))
+    raw = int(round(base_amount * (100 - clamped_pct) / 100.0))
+    result = raw
+    if round_step and round_step > 1:
+        stepped = int(round(raw / round_step) * round_step)
+        if 1 <= stepped < base_amount:
+            result = stepped
+    return max(1, min(base_amount - 1, result))
+
+
+def _apply_sale_to_product_data(
+    pdata: dict[str, Any],
+    *,
+    on_sale: bool,
+    discount_percent: int | None = None,
+    price: str | None = None,
+    old_price: str | None = None,
+    round_step: int = 0,
+    restore_price: bool = True,
+) -> dict[str, Any]:
+    if not on_sale:
+        pdata["on_sale"] = False
+        if restore_price:
+            prev_old = str(pdata.get("old_price") or "").strip()
+            if _parse_price_amount(prev_old) > 0:
+                pdata["price"] = prev_old
+            pdata["old_price"] = ""
+        elif price is not None and price.strip():
+            pdata["price"] = price.strip()
+        pdata["discount_percent"] = 0
+        return pdata
+
+    pdata["on_sale"] = True
+    suffix = _extract_price_suffix(old_price or price or pdata.get("old_price") or pdata.get("price"))
+    explicit_price = (price or "").strip() if price is not None else ""
+    explicit_old = (old_price or "").strip() if old_price is not None else ""
+
+    if explicit_price or explicit_old:
+        if explicit_old:
+            pdata["old_price"] = explicit_old
+        elif not str(pdata.get("old_price") or "").strip() and str(pdata.get("price") or "").strip():
+            pdata["old_price"] = str(pdata["price"]).strip()
+        if explicit_price:
+            pdata["price"] = explicit_price
+        inferred = _infer_discount_percent(pdata.get("old_price"), pdata.get("price"))
+        if inferred > 0:
+            pdata["discount_percent"] = inferred
+        elif discount_percent is not None and 1 <= discount_percent <= 95:
+            pdata["discount_percent"] = int(discount_percent)
+        else:
+            pdata["discount_percent"] = 0
+        return pdata
+
+    if discount_percent is not None and 1 <= discount_percent <= 95:
+        existing_old = str(pdata.get("old_price") or "").strip()
+        existing_cur = str(pdata.get("price") or "").strip()
+        # Use old_price as the true base if already on sale so changing % never compounds discounts.
+        base_str = existing_old if _parse_price_amount(existing_old) > 0 else existing_cur
+        base_num = _parse_price_amount(base_str)
+        if base_num > 1:
+            new_num = _compute_discounted_amount(base_num, discount_percent, round_step=round_step)
+            pdata["old_price"] = _format_price_amount(base_num, suffix)
+            pdata["price"] = _format_price_amount(new_num, suffix)
+            pdata["discount_percent"] = _infer_discount_percent(pdata["old_price"], pdata["price"]) or int(discount_percent)
+        else:
+            pdata["discount_percent"] = int(discount_percent)
+        return pdata
+
+    inferred = _infer_discount_percent(pdata.get("old_price"), pdata.get("price"))
+    pdata["discount_percent"] = inferred
+    return pdata
 
 
 def _clean_product(body: ProductIn) -> dict[str, Any]:
@@ -1259,6 +1364,19 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
             if len(getattr(getattr(body, field), lang)) > 120:
                 raise fail(400, "name_too_long")
     clean_rooms = [r for r in body.rooms if r in _VALID_ROOMS]
+    clean_price = body.price.strip()
+    clean_old_price = body.old_price.strip()
+    on_sale = bool(body.on_sale)
+    if on_sale:
+        inferred_pct = _infer_discount_percent(clean_old_price, clean_price)
+        if inferred_pct > 0:
+            clean_pct = inferred_pct
+        elif body.discount_percent is not None and 1 <= body.discount_percent <= 95:
+            clean_pct = int(body.discount_percent)
+        else:
+            clean_pct = 0
+    else:
+        clean_pct = 0
     data = {
         "sku": body.sku.strip(),
         "category": body.category,
@@ -1266,9 +1384,10 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
         "gallery": clean_gallery,
         "glbPath": body.glbPath or None,
         "model3d": body.model3d or None,
-        "price": body.price.strip(),
-        "old_price": body.old_price.strip(),
-        "on_sale": bool(body.on_sale),
+        "price": clean_price,
+        "old_price": clean_old_price,
+        "on_sale": on_sale,
+        "discount_percent": clean_pct,
         "power": body.power.strip(),
         "dimensions": body.dimensions.strip(),
         "area": body.area.strip(),
@@ -1284,6 +1403,7 @@ def _clean_product(body: ProductIn) -> dict[str, Any]:
         "featured": body.featured,
         "contain": body.contain,
     }
+    db.sanitize_product_warranty(data)
     return data
 
 
@@ -1340,6 +1460,10 @@ def update_product(product_id: str, body: ProductIn, request: Request, user: dic
             if isinstance(old.get("gallery"), list):
                 old_uploads.extend(old["gallery"])
             merged = {**old, **data}  # 'studio' gibi panelde olmayan alanlar korunur
+            if merged.get("model3d") or merged.get("glbPath"):
+                merged.pop("model3d_removed", None)
+            elif old.get("model3d") or old.get("glbPath"):
+                merged["model3d_removed"] = True
             changed = sorted(k for k in data if old.get(k) != data[k])
             if row["in_stock"] != int(body.in_stock):
                 changed.append("in_stock")
@@ -1359,6 +1483,75 @@ class StockIn(BaseModel):
     in_stock: bool
 
 
+class Model3dPatchIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    model3d: str | None = Field(default=None, max_length=12)
+    glbPath: str | None = Field(default=None, max_length=240)
+
+
+@admin_router.patch("/products/{product_id}/model3d")
+def set_product_model3d(
+    product_id: str,
+    body: Model3dPatchIn,
+    request: Request,
+    user: dict[str, Any] = Depends(current_user),
+) -> dict[str, Any]:
+    clean_model3d = (body.model3d or "").strip() or None
+    clean_glb = (body.glbPath or "").strip() or None
+    if clean_model3d is not None and clean_model3d not in VALID_BUILTIN_MODELS:
+        raise fail(400, "invalid_model")
+    if clean_glb is not None and not _validate_media_path(clean_glb, GLB_PATH_RE):
+        raise fail(400, "invalid_model")
+    if clean_glb is not None:
+        m_builtin = re.fullmatch(r"OPTIMIZED/avize(1|2|4|7|8)\.glb", clean_glb)
+        if m_builtin:
+            clean_model3d = m_builtin.group(1)
+        else:
+            clean_model3d = None
+    elif clean_model3d is not None:
+        clean_glb = f"OPTIMIZED/avize{clean_model3d}.glb"
+
+    old_uploads: list[str | None] = []
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            row = _get_product(conn, product_id)
+            pdata = json.loads(row["data"])
+            old_glb = pdata.get("glbPath")
+            old_model3d = pdata.get("model3d")
+            had_3d = bool(old_model3d or old_glb)
+            old_uploads = [old_glb]
+            pdata["model3d"] = clean_model3d
+            pdata["glbPath"] = clean_glb
+            if clean_model3d or clean_glb:
+                pdata.pop("model3d_removed", None)
+                action = "product_model3d_replaced" if had_3d else "product_model3d_updated"
+            else:
+                pdata["model3d_removed"] = True
+                action = "product_model3d_removed"
+            conn.execute(
+                "UPDATE products SET data = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                (json.dumps(pdata, ensure_ascii=False), time.time(), user["username"], product_id),
+            )
+            name = pdata.get("name", {}).get("tm", "")
+            db.audit(
+                conn,
+                user,
+                action,
+                target=product_id,
+                details={
+                    "name": name,
+                    "old_model3d": old_model3d,
+                    "old_glb": old_glb,
+                    "model3d": clean_model3d,
+                    "glbPath": clean_glb,
+                },
+                ip=client_ip(request),
+            )
+            product = db.product_row_to_dict(_get_product(conn, product_id))
+        _cleanup_unused_upload_paths(conn, old_uploads)
+    return {"ok": True, "product": product}
+
+
 @admin_router.patch("/products/{product_id}/stock")
 def set_stock(product_id: str, body: StockIn, request: Request, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
     with db.get_db() as conn:
@@ -1376,6 +1569,19 @@ def set_stock(product_id: str, body: StockIn, request: Request, user: dict[str, 
 
 class SaleIn(BaseModel):
     on_sale: bool
+    discount_percent: int | None = Field(default=None, ge=0, le=95)
+    price: str | None = Field(default=None, max_length=40)
+    old_price: str | None = Field(default=None, max_length=40)
+    round_step: int = Field(default=0, ge=0, le=500)
+    restore_price: bool = True
+
+
+class BulkSaleIn(BaseModel):
+    product_ids: list[str] = Field(min_length=1, max_length=500)
+    on_sale: bool
+    discount_percent: int | None = Field(default=None, ge=0, le=95)
+    round_step: int = Field(default=0, ge=0, le=500)
+    restore_price: bool = True
 
 
 @admin_router.patch("/products/{product_id}/sale")
@@ -1384,15 +1590,81 @@ def set_sale(product_id: str, body: SaleIn, request: Request, user: dict[str, An
         with db.transaction(conn):
             row = _get_product(conn, product_id)
             pdata = json.loads(row["data"])
-            pdata["on_sale"] = bool(body.on_sale)
+            _apply_sale_to_product_data(
+                pdata,
+                on_sale=bool(body.on_sale),
+                discount_percent=body.discount_percent,
+                price=body.price,
+                old_price=body.old_price,
+                round_step=body.round_step,
+                restore_price=body.restore_price,
+            )
             conn.execute(
                 "UPDATE products SET data = ?, updated_at = ?, updated_by = ? WHERE id = ?",
                 (json.dumps(pdata, ensure_ascii=False), time.time(), user["username"], product_id),
             )
             name = pdata.get("name", {}).get("tm", "")
-            db.audit(conn, user, "sale_changed", target=product_id, details={"name": name, "on_sale": bool(body.on_sale)}, ip=client_ip(request))
+            db.audit(
+                conn,
+                user,
+                "sale_changed",
+                target=product_id,
+                details={
+                    "name": name,
+                    "on_sale": bool(pdata.get("on_sale")),
+                    "discount_percent": int(pdata.get("discount_percent") or 0),
+                    "price": pdata.get("price", ""),
+                    "old_price": pdata.get("old_price", ""),
+                },
+                ip=client_ip(request),
+            )
             product = db.product_row_to_dict(_get_product(conn, product_id))
     return {"product": product}
+
+
+@admin_router.post("/products/sale-bulk")
+def set_sale_bulk(body: BulkSaleIn, request: Request, user: dict[str, Any] = Depends(current_user)) -> dict[str, Any]:
+    if body.on_sale and (body.discount_percent is None or body.discount_percent < 1 or body.discount_percent > 95):
+        raise fail(400, "invalid_discount_percent")
+    unique_ids = list(dict.fromkeys(str(pid).strip() for pid in body.product_ids if str(pid).strip()))
+    if not unique_ids:
+        raise fail(400, "no_products_selected")
+    updated: list[dict[str, Any]] = []
+    now = time.time()
+    with db.get_db() as conn:
+        with db.transaction(conn):
+            for pid in unique_ids:
+                row = conn.execute("SELECT * FROM products WHERE id = ?", (pid,)).fetchone()
+                if not row:
+                    continue
+                pdata = json.loads(row["data"])
+                _apply_sale_to_product_data(
+                    pdata,
+                    on_sale=bool(body.on_sale),
+                    discount_percent=body.discount_percent,
+                    round_step=body.round_step,
+                    restore_price=body.restore_price,
+                )
+                conn.execute(
+                    "UPDATE products SET data = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+                    (json.dumps(pdata, ensure_ascii=False), now, user["username"], pid),
+                )
+                updated.append(db.product_row_to_dict(_get_product(conn, pid)))
+            if not updated:
+                raise fail(404, "product_not_found")
+            db.audit(
+                conn,
+                user,
+                "sale_bulk_changed",
+                target=f"{len(updated)} products",
+                details={
+                    "count": len(updated),
+                    "on_sale": bool(body.on_sale),
+                    "discount_percent": int(body.discount_percent or 0) if body.on_sale else 0,
+                },
+                ip=client_ip(request),
+            )
+    return {"products": updated, "updated_count": len(updated)}
 
 
 @admin_router.delete("/products/{product_id}")

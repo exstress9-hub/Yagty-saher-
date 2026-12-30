@@ -100,9 +100,6 @@ const TRANSLATIONS = {
       model4: 'Lotus Dubleks',
       model7: 'Grand Versailles',
       model8: 'Aura Halo Halka',
-      model9: 'Solis Halo Aplik',
-      model10: 'Royal Kristal Aplik',
-      model11: 'Kristal Damjalar',
       uploadGlb: '.GLB ýükle',
       fullscreen: 'Doly Ekran',
       exitFullscreen: 'Kiçelt',
@@ -131,9 +128,6 @@ const TRANSLATIONS = {
       spec4: 'Ø 120 × 210 sm · Murano Lotus Aýna · K9 Kristal',
       spec7: 'Ø 100 × 90 sm · Owal Tüsse K9 · 6 Gatly Prizma',
       spec8: 'Ø 70 × 120 sm · Çatlak Buz Aýna · LED Halka',
-      spec9: '26 × 26 sm · Buzly Aýna Halka · Diwar Apligi',
-      spec10: '18 × 52 sm · K9 Kristal Taýajyk · Diwar Apligi',
-      spec11: 'Ø 72 × 125 sm · K9 Kristal Damjalar · Spiral Kaskad',
     },
     catalog: {
       kicker: 'Kolleksiýa',
@@ -148,6 +142,7 @@ const TRANSLATIONS = {
       sortPriceAsc: 'Bahasy: arzandan gymmada',
       sortPriceDesc: 'Bahasy: gymmatdan arzana',
       sortAreaDesc: 'Otag meýdany: ulydan kiçä',
+      sortDiscountDesc: 'Arzanladyş: iň uly (%)',
       inStockOnly: 'Diňe stokda barlar',
       clearAllFilters: 'Ähli filterleri aýyr',
       showingCount: 'model',
@@ -156,6 +151,17 @@ const TRANSLATIONS = {
       catSale: 'Aksiýa',
       saleBadge: 'Aksiýa',
       noSaleMatches: 'Häzirlikçe aksiýada lýustra ýok. Ýakyn wagtda täze arzanladyşlar goşular.',
+      addSaleBtn: 'Aksiýa goş',
+      saleCardAdd: '+ Aksiýa goş',
+      salePriceLabel: 'Baha denkleme (TMT)',
+      saleDiscountLabel: 'Arzanladyş derejesi (%)',
+      saleAllPrices: 'Ähli bahalar',
+      saleAllDiscounts: 'Ählisi',
+      saleResetFilters: 'Süzgüji arassala',
+      saleSummaryEmpty: 'Häzirlikçe aksiýada önüm ýok',
+      saleUpToPct: '-e çenli arzanladyş',
+      saleSaveWord: 'tygşytlaýarsyňyz',
+      saleMaxSavePrefix: 'tygşyt:',
       catCrystal: 'Kristal Lýustralar',
       catModern: 'Döwrebap LED',
       catDuplex: 'Dubleks / Belent Potolok',
@@ -244,7 +250,7 @@ const TRANSLATIONS = {
       stat2Num: '1 800+',
       stat2: 'Tamamlanan taslama',
       stat3Num: '1 ýyl',
-      stat3: 'LED çyralar üçin resmi kepillik',
+      stat3: 'Diňe dahili LED lýustralar üçin kepillik',
       videoError: 'Wideo wagtlaýyn açylmady.',
       videoRetry: 'Gaýtadan synanyş',
     },
@@ -266,13 +272,14 @@ const TRANSLATIONS = {
       trustMeasurement: 'Ýerinde ölçeg',
       trustDelivery: 'Eltip bermek & gurnama',
       trustWarranty: '1 ýyl LED kepilligi',
+      ledWarrantySpec: '1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar',
       whatsappTemplate: 'Salam! «Ýagty Şäher» kolleksiýasyndan şu model barada giňişleýin maglumat almak isleýärin:',
     },
     policy: {
       kicker: 'Şertler we Kepillik',
       title: 'Kepillik, Eltip Bermek we Gizlinlik',
-      warrantyHeading: '1 ýyllyk resmi LED kepilligi we ätiýaç şaýlary',
-      warrantyBody: '«Ýagty Şäher» salonynda satylýan LED lýustralar üçin 1 ýyl resmi kepillik berilýär. LED zolaklary, draýwer bloklary we K9 kristal elementleri salonmyzda ätiýaçda saklanýar.',
+      warrantyHeading: 'Diňe LED lýustralar üçin 1 ýyllyk resmi kepillik',
+      warrantyBody: '1 ýyllyk resmi kepillik diňe dahili LED ulgamly lýustralar üçin berilýär. Lampa (patron: E14, E27, G9, G4, GU10) bilen işleýän lýustralara 1 ýyllyk LED kepilligi degişli däldir — olarda ýanan lampany islendik wagt aňsat çalşyp bilýärsiňiz. LED zolaklary, draýwer bloklary we K9 kristal elementleri salonmyzda ätiýaçda saklanýar.',
       deliveryHeading: 'Eltip bermek, barlag we gurnama',
       deliveryBody: 'Aşgabat şäheri we töweregi boýunça ýerinde ölçeg, howpsuz eltip bermek we tejribeli ussa gurnamasy hödürlenýär. Haryt eltilende guty we ähli kristal bölekleri müşderiniň gatnaşmagynda barlanýar; zaýalanan kristal bölegi dessine täzelenýär. Welaýatlara ibermek şertleri habarlaşylanda ylalaşylýar.',
       returnsHeading: 'Çalyşmak we gaýtarmak',
@@ -397,9 +404,6 @@ const TRANSLATIONS = {
       model4: 'Лотос Дуплекс',
       model7: 'Гранд Версаль',
       model8: 'Кольцо Aura Halo',
-      model9: 'Бра Solis Halo',
-      model10: 'Бра Золотая Призма',
-      model11: 'Хрустальные Капли',
       uploadGlb: 'Загрузить .GLB',
       fullscreen: 'На весь экран',
       exitFullscreen: 'Свернуть',
@@ -428,9 +432,6 @@ const TRANSLATIONS = {
       spec4: 'Ø 120 × 210 см · Муранское стекло Лотос · K9',
       spec7: 'Ø 100 × 90 см · Дымчатый овал K9 · 6 ярусов',
       spec8: 'Ø 70 × 120 см · Фактурное стекло · LED-кольцо',
-      spec9: '26 × 26 см · Матовое ледяное стекло · Бра',
-      spec10: '18 × 52 см · Хрустальные стержни K9 · Бра',
-      spec11: 'Ø 72 × 125 см · Хрустальные капли K9 · Каскад',
     },
     catalog: {
       kicker: 'Коллекция',
@@ -445,6 +446,7 @@ const TRANSLATIONS = {
       sortPriceAsc: 'Цена: сначала дешевле',
       sortPriceDesc: 'Цена: сначала дороже',
       sortAreaDesc: 'Площадь: от большей',
+      sortDiscountDesc: 'Скидка: сначала больше (%)',
       inStockOnly: 'Только в наличии',
       clearAllFilters: 'Сбросить все фильтры',
       showingCount: 'моделей',
@@ -453,6 +455,17 @@ const TRANSLATIONS = {
       catSale: 'Акция',
       saleBadge: 'Акция',
       noSaleMatches: 'Сейчас акционных люстр нет. Скоро появятся новые предложения.',
+      addSaleBtn: 'Добавить акцию',
+      saleCardAdd: '+ В акцию',
+      salePriceLabel: 'Балансировка цены (TMT)',
+      saleDiscountLabel: 'Размер скидки (%)',
+      saleAllPrices: 'Любая цена',
+      saleAllDiscounts: 'Любая',
+      saleResetFilters: 'Сбросить',
+      saleSummaryEmpty: 'Сейчас нет товаров по акции',
+      saleUpToPct: 'скидка до',
+      saleSaveWord: 'выгода',
+      saleMaxSavePrefix: 'экономия до',
       catCrystal: 'Хрустальные люстры',
       catModern: 'Современный LED',
       catDuplex: 'Дуплекс / Высокий потолок',
@@ -541,7 +554,7 @@ const TRANSLATIONS = {
       stat2Num: '1 800+',
       stat2: 'Сданных проектов',
       stat3Num: '1 год',
-      stat3: 'Официальная гарантия на LED',
+      stat3: 'Гарантия только на LED-люстры',
       videoError: 'Не удалось воспроизвести видео.',
       videoRetry: 'Повторить',
     },
@@ -563,13 +576,14 @@ const TRANSLATIONS = {
       trustMeasurement: 'Замер на объекте',
       trustDelivery: 'Доставка и монтаж',
       trustWarranty: 'Гарантия 1 год LED',
+      ledWarrantySpec: 'Официальная гарантия 1 год на LED · запчасти в наличии',
       whatsappTemplate: 'Здравствуйте! Интересует модель из коллекции «Ýagty Şäher»:',
     },
     policy: {
       kicker: 'Условия и гарантия',
       title: 'Гарантия, доставка и конфиденциальность',
-      warrantyHeading: 'Официальная гарантия 1 год на LED и запчасти',
-      warrantyBody: 'На все LED-люстры салона «Ýagty Şäher» предоставляется официальная гарантия 1 год. Запасные LED-ленты, драйверы и элементы хрусталя K9 всегда поддерживаются в наличии.',
+      warrantyHeading: 'Официальная гарантия 1 год (только для LED-люстр)',
+      warrantyBody: 'Официальная гарантия 1 год распространяется исключительно на люстры со встроенной LED-системой. На ламповые люстры с патронами (E14, E27, G9, G4, GU10) гарантия на LED не распространяется — перегоревшую лампу легко заменить самостоятельно. Запасные LED-ленты, драйверы и элементы хрусталя K9 всегда поддерживаются в наличии.',
       deliveryHeading: 'Доставка, проверка и монтаж',
       deliveryBody: 'Мы выполняем выезд на замер, бережную доставку и профессиональный монтаж по Ашхабаду и пригороду. При получении упаковка и все хрустальные элементы проверяются вместе с клиентом — повреждённые детали заменяются сразу. Отправка в велаяты согласуется индивидуально.',
       returnsHeading: 'Обмен и возврат',
@@ -694,9 +708,6 @@ const TRANSLATIONS = {
       model4: 'Duplex Lotus',
       model7: 'Grand Versailles',
       model8: 'Aura Halo Ring',
-      model9: 'Solis Halo Sconce',
-      model10: 'Royal Prism Sconce',
-      model11: 'Crystal Drops',
       uploadGlb: 'Load .GLB',
       fullscreen: 'Fullscreen',
       exitFullscreen: 'Exit Fullscreen',
@@ -725,9 +736,6 @@ const TRANSLATIONS = {
       spec4: 'Ø 120 × 210 cm · Murano Lotus Glass · K9 Crystal',
       spec7: 'Ø 100 × 90 cm · Smoked Oval K9 · 6-Tier Prisms',
       spec8: 'Ø 70 × 120 cm · Cracked-Ice Glass · Halo LED',
-      spec9: '26 × 26 cm · Cracked-Ice Halo · Wall Sconce',
-      spec10: '18 × 52 cm · Faceted K9 Crystal Rods · Wall Sconce',
-      spec11: 'Ø 72 × 125 cm · K9 Crystal Drops · Spiral Cascade',
     },
     catalog: {
       kicker: 'Collection',
@@ -742,6 +750,7 @@ const TRANSLATIONS = {
       sortPriceAsc: 'Price: Low to High',
       sortPriceDesc: 'Price: High to Low',
       sortAreaDesc: 'Room Area: Largest',
+      sortDiscountDesc: 'Discount: Highest First (%)',
       inStockOnly: 'In stock only',
       clearAllFilters: 'Clear all filters',
       showingCount: 'models',
@@ -750,6 +759,17 @@ const TRANSLATIONS = {
       catSale: 'Sale',
       saleBadge: 'Sale',
       noSaleMatches: 'No chandeliers are currently on sale. New offers coming soon.',
+      addSaleBtn: 'Add to Sale',
+      saleCardAdd: '+ Add Sale',
+      salePriceLabel: 'Price Range (TMT)',
+      saleDiscountLabel: 'Minimum Discount (%)',
+      saleAllPrices: 'Any price',
+      saleAllDiscounts: 'Any',
+      saleResetFilters: 'Reset',
+      saleSummaryEmpty: 'No items on sale yet',
+      saleUpToPct: 'up to',
+      saleSaveWord: 'saved',
+      saleMaxSavePrefix: 'save up to',
       catCrystal: 'Crystal Chandeliers',
       catModern: 'Modern LED',
       catDuplex: 'Duplex / High Ceiling',
@@ -838,7 +858,7 @@ const TRANSLATIONS = {
       stat2Num: '1 800+',
       stat2: 'Projects completed',
       stat3Num: '1 yr',
-      stat3: 'Official LED warranty',
+      stat3: 'Warranty on built-in LED only',
       videoError: 'Video could not be loaded right now.',
       videoRetry: 'Retry',
     },
@@ -860,13 +880,14 @@ const TRANSLATIONS = {
       trustMeasurement: 'On-site sizing',
       trustDelivery: 'Delivery & install',
       trustWarranty: '1-yr LED warranty',
+      ledWarrantySpec: '1-year official LED warranty · spare drivers in stock',
       whatsappTemplate: 'Hello! I would like to inquire about this chandelier from Ýagty Şäher:',
     },
     policy: {
       kicker: 'Policies & Care',
       title: 'Warranty, Delivery & Privacy',
-      warrantyHeading: '1-Year Official LED Warranty & Spare Parts',
-      warrantyBody: 'All LED chandeliers from Ýagty Şäher carry an official 1-year warranty. Spare LED strips, drivers, and K9 crystal elements are stocked at our showroom for fast service.',
+      warrantyHeading: '1-Year Official Warranty (Built-in LED Models Only)',
+      warrantyBody: 'The 1-year official warranty applies exclusively to chandeliers with built-in LED systems. Replaceable-bulb chandeliers (E14, E27, G9, G4, GU10 sockets) are not covered by the 1-year LED warranty, as individual bulbs can be replaced anytime. Spare LED strips, drivers, and K9 crystal elements are stocked at our showroom for fast service.',
       deliveryHeading: 'Delivery, Inspection & Installation',
       deliveryBody: 'We provide on-site measurement, safe delivery, and experienced technician installation across Ashgabat and surroundings. Packaging and crystal pieces are inspected with the customer on delivery, and any damaged element is replaced promptly. Delivery to other regions is arranged individually.',
       returnsHeading: 'Exchanges & Returns',
@@ -1004,108 +1025,6 @@ const PRODUCTS = [
       "tm": "El bilen işlenen mat aýna ýelekler we ýalpyldawuk kristal gatlaklaryň utgaşmasy neoklassiki interýerler üçin ajaýyp merkez bolýar.",
       "ru": "Уникальное сочетание рельефных матовых перьев и каскада прозрачных кристаллов идеально дополняет неоклассический интерьер.",
       "en": "Sculpted frosted glass feathers surround a radiant cascade of K9 crystal prisms, delivering soft luxury light for neoclassical spaces."
-    }
-  },
-  {
-    "id": "ys-09",
-    "sku": "YS-AP-201",
-    "model3d": "10",
-    "studio": true,
-    "category": "sconce",
-    "image": "assets/images/studio-avize10-dual.jpg",
-    "gallery": [],
-    "contain": false,
-    "power": "18W · 3000K–6000K Dual LED",
-    "dimensions": "18 × 52 sm",
-    "price": "3 400 TMT",
-    "area": "8–14 m²",
-    "weight": "~3.2 kg",
-    "drop_range": "Diwar gurnama · 12 sm çykýan",
-    "rooms": [
-      "bedroom",
-      "hallway",
-      "living"
-    ],
-    "ceiling_type": {
-      "tm": "Ähli diwar görnüşleri (gips, kerpiç, mermer we agaç panel)",
-      "ru": "Любые стены (гипсокартон, кирпич, мрамор и стеновые панели)",
-      "en": "All wall surfaces (drywall, brick, marble & timber panels)"
-    },
-    "control": {
-      "tm": "Diwar açary bilen 3 reňk (3000K / Dual / 6000K)",
-      "ru": "Настенный выключатель, 3 режима (3000K / Dual / 6000K)",
-      "en": "Wall switch, 3 color modes (3000K / Dual / 6000K)"
-    },
-    "warranty": {
-      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
-      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
-      "en": "1-year official LED warranty · spare drivers in stock"
-    },
-    "name": {
-      "tm": "Altyn Prizma Diwar Apligi",
-      "ru": "Бра Золотая Призма K9",
-      "en": "Gilded Prism Crystal Sconce"
-    },
-    "material": {
-      "tm": "Mat şampan altyny · K9 Kristal taýajyklar",
-      "ru": "Матовая латунь шампань · Хрустальные стержни K9",
-      "en": "Brushed Champagne Gold · K9 Crystal Rods"
-    },
-    "desc": {
-      "tm": "Ýokary we aşak tarapa ýumşak binagärlik şöhlesini ýaýýan dik kristal diwar apligi — koridorlar, ýatylýan otaglar we aýna gapdallary üçin.",
-      "ru": "Вертикальное хрустальное бра с двусторонней архитектурной подсветкой вверх и вниз для спален, холлов и зеркальных зон.",
-      "en": "Vertical faceted K9 crystal wall sconce casting warm dual-beam architectural light up and down luxury hallways and bedrooms."
-    }
-  },
-  {
-    "id": "ys-10",
-    "sku": "YS-AP-205",
-    "model3d": "9",
-    "studio": true,
-    "category": "sconce",
-    "image": "assets/images/studio-avize9-dual.jpg",
-    "gallery": [],
-    "contain": false,
-    "power": "16W · 3000K–6000K Dual LED",
-    "dimensions": "26 × 26 sm",
-    "price": "2 950 TMT",
-    "area": "6–12 m²",
-    "weight": "~2.6 kg",
-    "drop_range": "Diwar gurnama · 8 sm çykýan",
-    "rooms": [
-      "bedroom",
-      "hallway",
-      "living"
-    ],
-    "ceiling_type": {
-      "tm": "Ähli diwar görnüşleri (gips, kerpiç, mermer we agaç panel)",
-      "ru": "Любые стены (гипсокартон, кирпич, мрамор и стеновые панели)",
-      "en": "All wall surfaces (drywall, brick, marble & timber panels)"
-    },
-    "control": {
-      "tm": "Diwar açary bilen 3 reňk (3000K / Dual / 6000K)",
-      "ru": "Настенный выключатель, 3 режима (3000K / Dual / 6000K)",
-      "en": "Wall switch, 3 color modes (3000K / Dual / 6000K)"
-    },
-    "warranty": {
-      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
-      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
-      "en": "1-year official LED warranty · spare drivers in stock"
-    },
-    "name": {
-      "tm": "Solis Halo Diwar Apligi",
-      "ru": "Настенное Бра Solis Halo",
-      "en": "Solis Halo Modern Wall Sconce"
-    },
-    "material": {
-      "tm": "Altyn halka · Buzly kristal diffuzor",
-      "ru": "Золотое кольцо · Матовый хрустальный диффузор",
-      "en": "Brushed Gold Halo · Frosted Crystal Diffuser"
-    },
-    "desc": {
-      "tm": "Minimalistik altyn halka we dokumaly kristal aýnasy bilen döwrebap diwar panellerine we mermer bezeglerine nepis öwüşgin goşýar.",
-      "ru": "Минималистичное золотое кольцо с фактурным хрусталём мягко подчёркивает мраморные и декоративные стеновые панели.",
-      "en": "Minimalist brushed gold ring paired with a softly illuminated frosted crystal diffuser for refined marble and timber accent walls."
     }
   },
   {
@@ -1258,57 +1177,6 @@ const PRODUCTS = [
       "tm": "Belent potolokly willalar, dubleks merdiwan boşluklary we myhmanhana foýeleri üçin ýörite döredilen monumental lotus dizaýn.",
       "ru": "Монументальная двухуровневая люстра с янтарными лепестками лотоса для вилл, атриумов и лестничных пролётов с высокими потолками.",
       "en": "Monumental high-ceiling masterpiece featuring sculpted lotus petals, amber-gold accents, and cascading K9 crystal tiers for grand villas."
-    }
-  },
-  {
-    "id": "ys-11",
-    "sku": "YS-KR-820",
-    "model3d": "11",
-    "studio": true,
-    "category": "crystal",
-    "image": "assets/images/studio-avize11-dual.jpg",
-    "gallery": [],
-    "contain": false,
-    "power": "115W · 3000K–6000K Dual LED",
-    "dimensions": "Ø 72 × 125 sm",
-    "price": "21 800 TMT",
-    "area": "30–50 m²",
-    "weight": "~15 kg",
-    "drop_range": "110–180 sm (sazlanýan)",
-    "rooms": [
-      "living",
-      "duplex",
-      "dining"
-    ],
-    "ceiling_type": {
-      "tm": "Beton, gipsokarton we natýažnoý potolok (berkidiji platforma bilen)",
-      "ru": "Бетон, гипсокартон и натяжной потолок (с закладной)",
-      "en": "Concrete, gypsum & stretch ceilings (with reinforcement mount)"
-    },
-    "control": {
-      "tm": "Pult + diwar açary (3000K / 4000K / 6000K · Dimmer)",
-      "ru": "Пульт + выключатель (3000K / 4000K / 6000K · Диммер)",
-      "en": "Remote + wall switch (3000K / 4000K / 6000K · Dimmable)"
-    },
-    "warranty": {
-      "tm": "1 ýyl resmi LED kepilligi · ätiýaç şaýlary elmydama bar",
-      "ru": "Официальная гарантия 1 год на LED · запчасти в наличии",
-      "en": "1-year official LED warranty · spare drivers in stock"
-    },
-    "name": {
-      "tm": "Kristal Damjalar Kaskady",
-      "ru": "Каскад Хрустальные Капли",
-      "en": "Crystal Raindrop Cascade"
-    },
-    "material": {
-      "tm": "Aýna altyn disk · K9 Kristal damja we monjuklar",
-      "ru": "Зеркальный золотой диск · Хрустальные капли K9",
-      "en": "Mirror Champagne Gold Canopy · Faceted K9 Crystal Drops"
-    },
-    "desc": {
-      "tm": "Spiral görnüşinde aşak inýän K9 kristal damjalary we gizlin 3000K–6000K LED halkasy bilen merdiwan we myhman otagynda täsin ýagtylyk döredýär.",
-      "ru": "Спиральный водопад из огранённых хрустальных капель K9 со встроенной двухрежимной подсветкой 3000K–6000K.",
-      "en": "Spiral parabolic waterfall of diamond-cut K9 crystal teardrops and octagon beads suspended from a dual-tone LED mirror canopy."
     }
   }
 ];

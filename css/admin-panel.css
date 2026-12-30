@@ -365,6 +365,28 @@ body:not(.is-director) .director-only {
   border-color: rgba(239, 104, 104, 0.72);
 }
 
+.ys-adm-btn--3d {
+  border-color: rgba(217, 190, 137, 0.48);
+  background: rgba(217, 190, 137, 0.14);
+  color: #f2dfb7;
+}
+
+.ys-adm-btn--3d:hover:not(:disabled) {
+  background: rgba(217, 190, 137, 0.26);
+  border-color: rgba(217, 190, 137, 0.8);
+  color: #fff6e3;
+}
+
+.ys-adm-3d-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding: 0.72rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(217, 190, 137, 0.28);
+  background: rgba(12, 11, 10, 0.6);
+}
+
 .ys-adm-btn--sm {
   padding: 0.38rem 0.72rem;
   font-size: 0.77rem;
@@ -1075,4 +1097,535 @@ html[data-theme='emerald'] .ys-adm-lang-btn.is-active,
 html[data-theme='emerald'] .ys-adm-mode-btn.is-active {
   background: linear-gradient(135deg, #e8c973 0%, #c69f46 100%);
   color: #0d221a;
+}
+
+/* ==========================================================================
+   AKSİÝA GOŞ & STEAM FİYAT DENKLEME KONTROLCÜSÜ (Admin Panel)
+   ========================================================================== */
+.admin-dock__sale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid rgba(255, 165, 158, 0.42);
+  background: linear-gradient(135deg, #e0524c 0%, #b8322c 100%);
+  color: #fff8f6;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(184, 50, 44, 0.35);
+  transition: transform 0.18s, filter 0.18s;
+}
+
+.admin-dock__sale:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.ys-adm-tab__pill--sale {
+  background: #e0524c;
+  color: #fff8f6;
+}
+
+.ys-adm-btn--sale {
+  border-color: rgba(255, 165, 158, 0.44);
+  background: linear-gradient(135deg, #e0524c 0%, #b8322c 100%);
+  color: #fff8f6;
+  font-weight: 700;
+}
+
+.ys-adm-btn--sale:hover:not(:disabled) {
+  filter: brightness(1.09);
+  border-color: rgba(255, 195, 190, 0.68);
+}
+
+.ys-adm-btn--sale-soft {
+  border-color: rgba(224, 82, 76, 0.4);
+  background: rgba(224, 82, 76, 0.12);
+  color: #ffbcb7;
+}
+
+.ys-adm-btn--sale-soft:hover:not(:disabled) {
+  background: rgba(224, 82, 76, 0.24);
+  border-color: rgba(224, 82, 76, 0.7);
+  color: #ffe2df;
+}
+
+.ys-adm-sale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(224, 82, 76, 0.3);
+  background: linear-gradient(135deg, rgba(224, 82, 76, 0.12), rgba(217, 190, 137, 0.04));
+}
+
+.ys-adm-sale-banner__info,
+.ys-adm-sale-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ys-adm-steam-pct {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.48rem;
+  border-radius: 6px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #fff8f6;
+  background: linear-gradient(135deg, #e0524c 0%, #b32d27 100%);
+}
+
+.ys-adm-sale-prod-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 13px;
+  border: 1px solid rgba(217, 190, 137, 0.18);
+  background: rgba(12, 11, 10, 0.55);
+  margin-bottom: 1rem;
+}
+
+.ys-adm-steam-box,
+.ys-adm-ed-sale-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid rgba(224, 82, 76, 0.34);
+  background:
+    radial-gradient(circle at 8% 0%, rgba(224, 82, 76, 0.13), transparent 58%),
+    rgba(12, 11, 10, 0.72);
+}
+
+.ys-adm-ed-sale-box {
+  margin-bottom: 0.95rem;
+}
+
+.ys-adm-ed-sale-box[hidden] {
+  display: none !important;
+}
+
+.ys-adm-steam-box__top,
+.ys-adm-ed-sale-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.ys-adm-ed-sale-box__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffbdb7;
+}
+
+.ys-adm-pct-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 82, 76, 0.52);
+  background: linear-gradient(135deg, rgba(224, 82, 76, 0.24), rgba(179, 45, 39, 0.32));
+  color: #fff4f2;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ys-adm-pct-input-wrap--lg {
+  padding: 0.32rem 0.72rem;
+  font-size: 1.15rem;
+}
+
+.ys-adm-pct-num {
+  width: 2.8ch;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.ys-adm-pct-num::-webkit-outer-spin-button,
+.ys-adm-pct-num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ys-adm-steam-track-wrap {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.72rem;
+}
+
+.ys-adm-steam-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(244, 238, 228, 0.12);
+}
+
+.ys-adm-steam-fill {
+  position: absolute;
+  left: 0;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8322c, #f06d66);
+  box-shadow: 0 0 12px rgba(224, 82, 76, 0.45);
+  pointer-events: none;
+}
+
+.ys-adm-steam-range {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ys-adm-steam-range::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.ys-adm-ed-sale-box .ys-adm-steam-range::-webkit-slider-runnable-track {
+  background: rgba(244, 238, 228, 0.14);
+}
+
+.ys-adm-steam-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: #fff3e0;
+  border: 2.5px solid #b8322c;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.15s ease;
+}
+
+.ys-adm-steam-range::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.ys-adm-steam-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff3e0;
+  border: 2.5px solid #b8322c;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.ys-adm-steam-box__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ys-adm-preset-row,
+.ys-adm-round-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.ys-adm-preset-chip {
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 190, 137, 0.22);
+  background: rgba(244, 238, 228, 0.05);
+  color: #d6cab8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.ys-adm-preset-chip:hover {
+  border-color: rgba(224, 82, 76, 0.6);
+  color: #fff;
+}
+
+.ys-adm-preset-chip.is-active {
+  background: linear-gradient(135deg, #e0524c 0%, #b8322c 100%);
+  border-color: transparent;
+  color: #fff8f6;
+}
+
+.ys-adm-price-num {
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-adm-price-num--sale {
+  border-color: rgba(224, 82, 76, 0.45);
+  color: #ffb8b2;
+}
+
+.ys-adm-round-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.95rem;
+}
+
+.ys-adm-round-row__label {
+  font-size: 0.8rem;
+  color: #b4a998;
+}
+
+.ys-adm-steam-preview {
+  padding: 0.9rem 1rem;
+  border-radius: 13px;
+  border: 1px solid rgba(217, 190, 137, 0.22);
+  background: rgba(9, 8, 7, 0.7);
+}
+
+.ys-adm-steam-preview__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9e9382;
+  margin-bottom: 0.6rem;
+}
+
+.ys-adm-steam-preview__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ys-adm-steam-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.32rem 0.75rem 0.32rem 0.35rem;
+  border-radius: 11px;
+  border: 1px solid rgba(224, 82, 76, 0.38);
+  background: rgba(224, 82, 76, 0.14);
+}
+
+.ys-adm-steam-tag__pct {
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fff8f6;
+  background: linear-gradient(135deg, #e0524c 0%, #b32d27 100%);
+}
+
+.ys-adm-steam-tag__prices {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-adm-steam-tag__prices s {
+  font-size: 0.78rem;
+  color: #9e9382;
+}
+
+.ys-adm-steam-tag__prices strong {
+  font-size: 1.08rem;
+  color: #ff9c94;
+}
+
+.ys-adm-steam-preview__save {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.78rem;
+  color: #a9e5bb;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-adm-steam-preview__save strong {
+  font-size: 1rem;
+  color: #7ee8a3;
+}
+
+/* Multi-Product Picker in Aksiýa Goş Modal */
+.ys-adm-sale-picker-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.95rem 0 0.75rem;
+}
+
+.ys-adm-sale-picker-cats,
+.ys-adm-sale-picker-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  align-items: center;
+}
+
+.ys-adm-sale-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ys-adm-sale-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.56rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 190, 137, 0.14);
+  background: rgba(12, 11, 10, 0.56);
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.ys-adm-sale-pick-row:hover {
+  border-color: rgba(217, 190, 137, 0.36);
+}
+
+.ys-adm-sale-pick-row.is-selected {
+  border-color: rgba(224, 82, 76, 0.62);
+  background: rgba(224, 82, 76, 0.12);
+}
+
+.ys-adm-sale-pick-chk {
+  width: 17px;
+  height: 17px;
+  accent-color: #e0524c;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ys-adm-sale-pick-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(217, 190, 137, 0.18);
+}
+
+.ys-adm-sale-pick-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ys-adm-sale-pick-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.36rem;
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ys-adm-sale-pick-old {
+  color: #968b7a;
+  text-decoration: line-through;
+}
+
+.ys-adm-sale-pick-arrow {
+  color: #968b7a;
+}
+
+.ys-adm-sale-pick-new {
+  color: #ff9c94;
+  font-weight: 700;
+}
+
+@media (max-width: 680px) {
+  .ys-adm-sale-pick-row {
+    flex-wrap: wrap;
+  }
+  .ys-adm-sale-pick-preview {
+    width: 100%;
+    padding-left: 2.1rem;
+  }
+}
+
+/* Ivory & Emerald overrides for Admin Sale Modal */
+html[data-theme='ivory'] .ys-adm-steam-box,
+html[data-theme='ivory'] .ys-adm-ed-sale-box,
+html[data-theme='ivory'] .ys-adm-sale-prod-head,
+html[data-theme='ivory'] .ys-adm-steam-preview,
+html[data-theme='ivory'] .ys-adm-sale-pick-row {
+  background: #f8f2e8;
+  border-color: rgba(196, 62, 56, 0.25);
+}
+
+html[data-theme='ivory'] .ys-adm-sale-pick-row.is-selected {
+  background: #fdf0ee;
+  border-color: rgba(196, 62, 56, 0.56);
+}
+
+html[data-theme='ivory'] .ys-adm-preset-chip {
+  background: #f2e9db;
+  color: #3f362c;
+  border-color: rgba(170, 134, 78, 0.28);
+}
+
+html[data-theme='ivory'] .ys-adm-steam-tag__prices strong,
+html[data-theme='ivory'] .ys-adm-sale-pick-new,
+html[data-theme='ivory'] .ys-adm-price-num--sale,
+html[data-theme='ivory'] .ys-adm-ed-sale-box__title {
+  color: #b52b25;
+}
+
+html[data-theme='ivory'] .ys-adm-steam-preview__save,
+html[data-theme='ivory'] .ys-adm-steam-preview__save strong {
+  color: #1f6d40;
+}
+
+html[data-theme='ivory'] .ys-adm-btn--sale-soft {
+  background: #fdf0ee;
+  border-color: rgba(196, 62, 56, 0.36);
+  color: #a82b25;
+}
+
+html[data-theme='emerald'] .ys-adm-steam-box,
+html[data-theme='emerald'] .ys-adm-ed-sale-box,
+html[data-theme='emerald'] .ys-adm-sale-prod-head,
+html[data-theme='emerald'] .ys-adm-steam-preview,
+html[data-theme='emerald'] .ys-adm-sale-pick-row {
+  background: rgba(9, 27, 20, 0.88);
+}
+
+html[data-theme='emerald'] .ys-adm-sale-pick-row.is-selected {
+  background: rgba(185, 52, 48, 0.22);
+  border-color: rgba(226, 98, 92, 0.62);
 }
