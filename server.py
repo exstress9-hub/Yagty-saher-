@@ -329,10 +329,36 @@ def _detect_lan_ipv4() -> str | None:
     return None
 
 
+def _configure_app_logging() -> None:
+    ys_logger = logging.getLogger("ys")
+    ys_logger.setLevel(logging.INFO)
+    if not ys_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s [%(name)s] %(message)s"))
+        ys_logger.addHandler(handler)
+    ys_logger.propagate = False
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    _configure_app_logging()
     _ensure_upload_dirs()
     _init_db_once()
+    diag = mailer.get_mail_diagnostics()
+    if diag["configured"]:
+        log.info(
+            "E-posta 2FA hazır: provider=%s (providers=%s) -> %s",
+            diag["active_provider"],
+            ",".join(diag["providers"]),
+            diag["recipient"],
+        )
+    else:
+        log.warning(
+            "E-posta 2FA yapılandırılmadı (providers=%s, recipient_set=%s, DEV_PRINT_CODES=%s)",
+            ",".join(diag["providers"]) or "none",
+            diag["recipient_set"],
+            config.DEV_PRINT_CODES,
+        )
     yield
 
 
